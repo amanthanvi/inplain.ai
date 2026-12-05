@@ -1,0 +1,37 @@
+{
+  "commit": "6bbba34294042fc71776833f0564c214b8f122a0",
+  "company": "shopify",
+  "company_name": "Shopify",
+  "detected_at": "2026-12-05T04:25:12Z",
+  "doc": "tos",
+  "hunks": [
+    {
+      "added": [],
+      "context_after": [
+        "Last updated on: October 20, 2026",
+        "Welcome to Shopify! By signing up for a Shopify Account (as defined in Section 1) or by using any Shopify Services (as defined below), you are agreeing to be bound by the following terms and conditions (the \"Terms of Service\").",
+        "As used in these Terms of Service, \"we\", \"us\", \"our\" and \"Shopify\" means the applicable Shopify Contracting Party (as defined in Section 13 below), and \"you\" means the Shopify User (if registering for or using a Shopify Service as an individual), or the business employing the Shopify User (if registering for or using a Shopify Service as a business) and any of its affiliates."
+      ],
+      "context_before": [],
+      "id": "h1",
+      "new_start": 1,
+      "old_start": 1,
+      "removed": [
+        "Terms of Service"
+      ],
+      "word_spans": null
+    }
+  ],
+  "id": "shopify-tos-6bbba34",
+  "materiality": {
+    "added_chars": 0,
+    "effective_date_change": null,
+    "material": false,
+    "reason": "below_sentence_threshold",
+    "removed_chars": 16,
+    "similarity_badge": 0.9999
+  },
+  "parent_commit": "a4c447e11187a259646833c970c45afbbbde3357",
+  "schema_version": 1,
+  "source_url": "https://www.shopify.com/legal/terms"
+}

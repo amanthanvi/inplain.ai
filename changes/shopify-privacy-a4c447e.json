@@ -1,0 +1,41 @@
+{
+  "commit": "a4c447e11187a259646833c970c45afbbbde3357",
+  "company": "shopify",
+  "company_name": "Shopify",
+  "detected_at": "2026-12-05T04:25:09Z",
+  "doc": "privacy",
+  "hunks": [
+    {
+      "added": [],
+      "context_after": [
+        "Introduction",
+        "In our mission to make commerce better for everyone at Shopify, we collect and use information about you, our",
+        "- merchants using Shopify to power your business"
+      ],
+      "context_before": [],
+      "id": "h1",
+      "new_start": 1,
+      "old_start": 1,
+      "removed": [
+        "Updated July 7, 2026",
+        "Privacy Policy"
+      ],
+      "word_spans": null
+    }
+  ],
+  "id": "shopify-privacy-a4c447e",
+  "materiality": {
+    "added_chars": 0,
+    "effective_date_change": {
+      "from": "2026-07-07",
+      "to": null
+    },
+    "material": true,
+    "reason": "effective_date_change",
+    "removed_chars": 34,
+    "similarity_badge": 0.9991
+  },
+  "parent_commit": "b37bbae26273f5576fe94c9e18e79e274811d4bc",
+  "schema_version": 1,
+  "source_url": "https://www.shopify.com/legal/privacy"
+}
