@@ -1,0 +1,79 @@
+{
+  "commit": "2a54417513796d6db34b0c0363269182a4085755",
+  "company": "cloudflare",
+  "company_name": "Cloudflare",
+  "detected_at": "2026-12-15T04:29:28Z",
+  "doc": "tos",
+  "hunks": [
+    {
+      "added": [
+        "- ELIGIBILITY"
+      ],
+      "context_after": [
+        "By agreeing to these Terms, you represent and warrant to us: (i) that you have not previously been suspended or removed from the Websites and Online Services and (ii) that your use of the Websites and Online Services is in compliance with any and all applicable laws and regulations.",
+        "2. LICENSE GRANT TO CLOUDFLARE",
+        "By submitting, posting, or publishing your content, suggestions, enhancement requests, recommendations, feedback, information, data, or comments (“Content”) to any Website or Online Service, you are granting Cloudflare a perpetual, irrevocable, worldwide, non-exclusive, royalty-free right and license (with the right to sublicense) to use, incorporate, exploit, display, perform, reproduce, distribute, and prepare derivative works of your Content. You will retain ownership of your Content, however, any use of your Content by Cloudflare may be without any compensation paid to you. By submitting, posting, and publishing your Content, you represent and warrant that your Content, does not: (i) infringe, violate, or misappropriate any third-party right, including any copyright, trademark, patent, trade secret, moral right, privacy right, right of publicity, or any other intellectual property or proprietary right; or (ii) slander, defame, or libel any third-party."
+      ],
+      "context_before": [
+        "PLEASE READ THE FOLLOWING CAREFULLY AS IT AFFECTS YOUR LEGAL RIGHTS. These terms of use (“Terms”), along with Cloudflare’s Privacy Policy, govern your use of Cloudflare’s Websites and Online Services. For the purposes of these Terms, (i) “Websites” refers to www.cloudflare.com, as well as the other websites that Cloudflare operates and that link to these Terms, and (ii) “Online Services” means Cloudflare’s products and services that are publicly available without a subscription or a Cloudflare account, including, but not limited to, the 1.1.1.1 Public DNS Resolver service, including 1.1.1.1 for Families, Cloudflare Time Services, RPKI Portal, and Distributed Web Gateway and Resolver. If you do not agree to these Terms, you must not access or use our Websites or Online Services.",
+        "THESE TERMS DO NOT APPLY TO YOUR ACCESS AND USE OF THE CLOUDFLARE PRODUCTS AND SERVICES THAT ARE PROVIDED UNDER THE SELF-SERVE SUBSCRIPTION AGREEMENT, THE ENTERPRISE SUBSCRIPTION AGREEMENT, OR OTHER WRITTEN AGREEMENT SIGNED BETWEEN YOU AND CLOUDFLARE (IF APPLICABLE).",
+        "If there is a conflict between these Terms and additional terms applicable to a given Website or Online Service, the additional terms will control for that conflict."
+      ],
+      "id": "h1",
+      "new_start": 6,
+      "old_start": 6,
+      "removed": [
+        "ELIGIBILITY"
+      ],
+      "word_spans": null
+    },
+    {
+      "added": [
+        "Legal"
+      ],
+      "context_after": [
+        "Self-Serve Subscription Agreement"
+      ],
+      "context_before": [
+        "These Terms, together with the Privacy Policy and any applicable product limits, disclaimers, or other terms presented to you on our Website or documentation, each of which are incorporated by reference into the Agreement, constitute the entire and exclusive understanding and agreement between you and Cloudflare regarding your use of and access to the Websites and Online Services. Use of section headers in these Terms is for convenience only and will not have any impact on the interpretation of particular provisions. You may not assign or transfer these Terms or your rights hereunder, in whole or in part, by operation of law or otherwise, without our prior written consent. We may assign these Terms at any time without notice. The failure to require performance of any provision will not affect our right to require performance at any time thereafter, nor will a waiver of any breach or default of these Terms or any provision of these Terms constitute a waiver of any subsequent breach or default or a waiver of the provision itself. In the event that any part of these Terms is held to be invalid or unenforceable, the unenforceable part will be given effect to the greatest extent possible and the remaining parts will remain in full force and effect. You acknowledge that the Websites and Online Services are not intended to be technology protection measures that will help you comply with the Children’s Online Privacy Protection Act (COPPA) or Children's Internet Protection Act (CIPA).Upon termination of these Terms, any provision that by its nature or express terms should survive will survive such termination or expiration, including, but not limited to, Section 2 and Sections 7 through 14.",
+        "15. CONTACT INFORMATION",
+        "The Websites and Online Services are operated by Cloudflare, Inc., located at 101 Townsend St., San Francisco, California 94107. You may contact us by sending correspondence to the foregoing address or by emailing us at support@cloudflare.com. If you are a California resident, you may have these Terms mailed to you electronically by sending a letter to the foregoing address with your electronic mail address and a request for these Terms."
+      ],
+      "id": "h2",
+      "new_start": 43,
+      "old_start": 43,
+      "removed": [],
+      "word_spans": null
+    },
+    {
+      "added": [
+        "Have Questions?"
+      ],
+      "context_after": [
+        "If you have questions about these terms or anything else about Cloudflare, please don't hesitate to contact us:",
+        "+1 (650) 319-8930",
+        "Cloudflare, Inc."
+      ],
+      "context_before": [
+        "Self-Serve Subscription Agreement"
+      ],
+      "id": "h3",
+      "new_start": 45,
+      "old_start": 44,
+      "removed": [],
+      "word_spans": null
+    }
+  ],
+  "id": "cloudflare-tos-2a54417",
+  "materiality": {
+    "added_chars": 33,
+    "effective_date_change": null,
+    "material": false,
+    "reason": "below_sentence_threshold",
+    "removed_chars": 11,
+    "similarity_badge": 0.9984
+  },
+  "parent_commit": "a1b59e560e0f0f079cb0171cb461953527cd51e3",
+  "schema_version": 1,
+  "source_url": "https://www.cloudflare.com/website-terms/"
+}

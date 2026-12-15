@@ -1,0 +1,43 @@
+{
+  "commit": "4974db7933a61cc72a2ea83b266d3e7cddacb9ff",
+  "company": "proton",
+  "company_name": "Proton",
+  "detected_at": "2026-12-15T04:30:56Z",
+  "doc": "tos",
+  "hunks": [
+    {
+      "added": [
+        "The Company offers the Scribe writing assistant feature as part of the Services. Scribe writing assistant is a writing assistant which provides you with some suggestions for email or document drafting. Scribe writing assistant is not designed to provide answers and may not always provide factually correct information. The content provided byScribe writing assistant should not be relied upon for any specific purpose without verification of its accuracy or completeness. Proton does not offer any warranty about the accuracy or completeness of the content suggested by Scribe writing assistant."
+      ],
+      "context_after": [
+        "The Company has no obligation to store or forward the contents of terminated Accounts. We also have no obligation to store messages or contents for accounts that exceed their storage quotas. Furthermore, you will not hold the Company liable or seek indemnification if confidential material is unintentionally released as the result of a security failure or vulnerability in the performance of the Services or if data is deleted for an inactive account (see section 3). Due to the encrypted nature of the Services, you acknowledge that the Company has no ability or obligation to recover your data if you misplace your password.",
+        "To the extent not prohibited by law, you acknowledge and agree that in no event will the Company be responsible or liable to you or any third party, under any theory of responsibility or liability, for any indirect, special, exemplary, incidental, consequential, or punitive damages (including, but not limited to, procurement of substitute goods or services; loss of data, use, or profits; business interruptions; or any other damages or losses), for any multiplier on or increase to damages, or for any costs or fees (including attorneys’ fees), whether under these Terms or otherwise, arising in any way in connection with your Account, the Services, or these Terms, whether arising at law, in equity, or otherwise, and whether based in contract, strict liability, tort (including negligence or otherwise), common law, statute, equity, or otherwise, even if we have been advised of the possibility of such damage, or for any other claim, demand, or damages whatsoever, arising out of or related to your use or inability to use your Account or the Services.",
+        "Without limitation of the foregoing, and to the extent not prohibited by law, the total liability of the Company’s parties for any reason whatsoever arising out of or related to the use of, or inability to use, your Account or the Services, or these Terms, shall not exceed $100, or the amount you paid us, if any, for use of your Account or the Services, whichever amount is greater. This liability, if any, shall be complete and exclusive. The foregoing limitations will apply even if the above stated remedy fails of its essential purpose."
+      ],
+      "context_before": [
+        "If you are subject to insurmountable circumstances that won't allow you to stay active on your Account in a period of 12 months, please contact our Customer Support so that they can prevent deletion under this section.",
+        "4. Limited warranties and liability",
+        "The Company reserves the right, at its sole discretion, to modify, suspend, or discontinue any of our Services, or any feature or component thereof, with or without notice to you. Where practicable, the Company will endeavor to provide reasonable advance notice of a material discontinuation of any of its Services of which you are a user, through the relevant Service's interface, email, or a posting on our website. However, the Company has no obligation to provide such notice, and is not liable to you or any third party for any modification, suspension, or discontinuation of a Service or feature to the extent permissible by applicable law."
+      ],
+      "id": "h1",
+      "new_start": 46,
+      "old_start": 46,
+      "removed": [
+        "The Company offers the Proton Scribe feature as part of the Services. Proton Scribe is a writing assistant which provides you with some suggestions for email or document drafting. Proton Scribe is not designed to provide answers and may not always provide factually correct information. The content provided by Proton Scribe should not be relied upon for any specific purpose without verification of its accuracy or completeness. Proton does not offer any warranty about the accuracy or completeness of the content suggested by Proton Scribe."
+      ],
+      "word_spans": null
+    }
+  ],
+  "id": "proton-tos-4974db7",
+  "materiality": {
+    "added_chars": 596,
+    "effective_date_change": null,
+    "material": true,
+    "reason": "added_prose_exceeds_sentence_threshold",
+    "removed_chars": 542,
+    "similarity_badge": 0.9876
+  },
+  "parent_commit": "dbceefaba0fdcb39ee119cd2e8b6e2128978eb09",
+  "schema_version": 1,
+  "source_url": "https://proton.me/legal/terms"
+}
