@@ -1,0 +1,48 @@
+{
+  "commit": "ae485c71a98b60356cbd092cc0bd936a1adcfd98",
+  "company": "shopify",
+  "company_name": "Shopify",
+  "detected_at": "2026-12-23T04:26:02Z",
+  "doc": "privacy",
+  "hunks": [
+    {
+      "added": [
+        "The Sidings, 4th Floor ",
+        "Grand Canal Quay ",
+        "Dublin D02 E7K8 "
+      ],
+      "context_after": [
+        "Ireland ",
+        "If you are located in Asia, Australia, or New Zealand, your Personal Data is received by:",
+        "Shopify Commerce Singapore Pte. Ltd. "
+      ],
+      "context_before": [
+        "If you are located in the EEA, the UK, the Middle East, South America, or Africa, your Personal Data is received by:",
+        "Shopify International Ltd. ",
+        "Attn: Data Protection Officer "
+      ],
+      "id": "h1",
+      "new_start": 62,
+      "old_start": 62,
+      "removed": [
+        "c/o Intertrust Ireland ",
+        "2nd Floor 1-2 Victoria Buildings ",
+        "Haddington Road ",
+        "Dublin 4, D04 XN32 "
+      ],
+      "word_spans": null
+    }
+  ],
+  "id": "shopify-privacy-ae485c7",
+  "materiality": {
+    "added_chars": 53,
+    "effective_date_change": null,
+    "material": true,
+    "reason": "removed_prose_exceeds_sentence_threshold",
+    "removed_chars": 87,
+    "similarity_badge": 0.9961
+  },
+  "parent_commit": "42f47e41abd5d5dab26695f8eaf327ed8fee47ff",
+  "schema_version": 1,
+  "source_url": "https://www.shopify.com/legal/privacy"
+}
