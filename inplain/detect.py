@@ -21,9 +21,9 @@ Decisions, each traceable to a verified v0.2.0 defect:
   similarity; a ratio gate drops exactly the changes that matter most. The
   whole-document ratio is computed from the same single diff and stored ONLY
   as ``materiality.similarity_badge``.
-* **Effective-date lines are signal, not noise** (AC-5). They are detected in
-  the changed lines, surfaced as ``materiality.effective_date_change``, and an
-  effective-date-only change is material. They are never treated as cosmetic.
+* **Effective-date lines are signal, not noise** (AC-5). A changed one is
+  material on its own and never cosmetic. ``materiality.effective_date_change``
+  states the Document's own date before and after (:func:`stated_date`).
 * **Known-cosmetic suppression** covers copyright lines and page numbers only.
 * **A spacing-only Hunk buys nothing**: when its Sides differ only in
   whitespace or line breaks it is left out of the gate (:func:`spacing_only`,
@@ -93,6 +93,14 @@ COSMETIC_PATTERNS = (
 _EFFECTIVE_KEYWORDS = re.compile(
     r"\b(effective(\s+date)?|last\s+(updated|modified|revised)|updated|revised"
     r"|date\s+of\s+last\s+revision)\b",
+    re.IGNORECASE,
+)
+# The line that states the Document's OWN date opens with the keyword ("Last
+# updated: …", "This Privacy Policy is effective as of …"). A banner about a
+# coming change or a link to an old version carries a keyword and a date too,
+# but they are not this version's date.
+_OWN_DATE_LINE = re.compile(
+    rf"^\W*(this\s+[\w' ]{{1,40}}?\s+(is|was)\s+)?{_EFFECTIVE_KEYWORDS.pattern}",
     re.IGNORECASE,
 )
 _MONTHS = {
@@ -187,12 +195,16 @@ def spacing_only(removed: Sequence[str], added: Sequence[str]) -> bool:
     )
 
 
-def _first_effective_date(lines: Sequence[str]) -> str | None:
-    """The date from the first effective-date line among ``lines``, or None."""
+def stated_date(lines: Sequence[str]) -> str | None:
+    """The date a whole Snapshot gives for itself, or None."""
     for line in lines:
-        if _EFFECTIVE_KEYWORDS.search(line) and (date := parse_effective_date(line)):
+        if _OWN_DATE_LINE.search(line) and (date := parse_effective_date(line)):
             return date
     return None
+
+
+def _effective_dates(lines: Sequence[str]) -> set[str | None]:
+    return {parse_effective_date(line) for line in lines if is_effective_date_line(line)}
 
 
 # --------------------------------------------------------------------------
@@ -207,6 +219,7 @@ class Diff:
     removed_lines: list[str]
     added_lines: list[str]
     similarity_badge: float
+    effective_date_change: dict[str, str | None] | None
 
 
 def diff_lines(old_lines: Sequence[str], new_lines: Sequence[str]) -> Diff:
@@ -254,7 +267,9 @@ def diff_lines(old_lines: Sequence[str], new_lines: Sequence[str]) -> Diff:
         len(line) + 1 for line in new_lines
     )
     similarity = 1.0 if total_chars == 0 else (2.0 * equal_chars) / total_chars
-    return Diff(hunks, removed_all, added_all, round(similarity, 4))
+    before, after = stated_date(old_lines), stated_date(new_lines)
+    date_change = {"from": before, "to": after} if before != after else None
+    return Diff(hunks, removed_all, added_all, round(similarity, 4), date_change)
 
 
 def assess_materiality(diff: Diff) -> Materiality:
@@ -276,13 +291,9 @@ def assess_materiality(diff: Diff) -> Materiality:
     added_chars = normalized_chars(added_prose)
     removed_chars = normalized_chars(removed_prose)
 
-    date_from = _first_effective_date(removed_lines)
-    date_to = _first_effective_date(added_lines)
-    effective_touched = date_from is not None or date_to is not None
-    # One-sided is real: a date line added where none was, or removed with no
-    # replacement, still describes what happened to the date — the absent side
-    # is recorded as null so the renderer can say so.
-    effective_date_change = {"from": date_from, "to": date_to} if effective_touched else None
+    # Any effective date counts here, a banner's included. Rewording a dated
+    # line without changing its date does not.
+    effective_touched = _effective_dates(removed_lines) != _effective_dates(added_lines)
 
     if diff.hunks and not changed:
         material, reason = False, REASON_SPACING
@@ -305,7 +316,7 @@ def assess_materiality(diff: Diff) -> Materiality:
         added_chars=added_chars,
         removed_chars=removed_chars,
         similarity_badge=diff.similarity_badge,
-        effective_date_change=effective_date_change,
+        effective_date_change=diff.effective_date_change,
     )
 
 
