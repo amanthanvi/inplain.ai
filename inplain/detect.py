@@ -7,40 +7,14 @@ have a record yet. **Existence of ``changes/<id>.json`` is the ledger** — the
 id is derived from the immutable document commit, so re-running is idempotent
 and an interrupted run resumes where it stopped.
 
-Decisions, each traceable to a verified v0.2.0 defect:
+One ``difflib.SequenceMatcher`` pass over the two git blobs feeds the Hunks, the
+Materiality counts and the similarity badge. difflib rather than ``git diff``:
+its output is a data structure, not text to re-parse, and it does not change
+with the git version or its diff settings. A Document's first Snapshot is where
+tracking starts, not a change, so it gets no record.
 
-* **The diff is computed once.** One ``difflib.SequenceMatcher`` pass over the
-  two git blobs feeds the hunks, the materiality counts, AND the similarity
-  badge. difflib over blob contents beats shelling to ``git diff`` because its
-  output is a data structure, not text to re-parse, and it is deterministic
-  across git versions and diff-algorithm settings. v0.2.0 ran SequenceMatcher
-  *and* diff_match_patch in one module, then recomputed both in another.
-* **Materiality is absolute changed content, never a ratio**
-  (:data:`SENTENCE_CHARS`). A 67-character "we now sell your personal
-  information" insert into a 65k policy scores ~0.997 whole-document
-  similarity; a ratio gate drops exactly the changes that matter most. The
-  whole-document ratio is computed from the same single diff and stored ONLY
-  as ``materiality.similarity_badge``.
-* **Effective-date lines are signal, not noise** (AC-5). A changed one is
-  material on its own and never cosmetic. ``materiality.effective_date_change``
-  states the Document's own date before and after (:func:`stated_date`).
-* **Known-cosmetic suppression** covers copyright lines and page numbers only.
-* **A spacing-only Hunk buys nothing**: when its Sides differ only in
-  whitespace or line breaks it is left out of the gate (:func:`spacing_only`,
-  the same rule the site uses to say "Only spacing or line breaks changed").
-* **Every suppression records its reason**: an immaterial change still gets a
-  record, with ``material: false`` and a machine-readable reason. Suppressed
-  means unpublished, never unrecorded.
-* ``detected_at`` is the document commit's author date — deterministic and
-  resume-safe — never the wall clock at detection time.
-* A document's FIRST snapshot produces no change record: track-start is not a
-  change. It is logged, not silently skipped.
-
-Run it: ``python -m inplain.detect [--root PATH] [--documents PATH]
-[--changes PATH] [--limit N] [-v]``
+Run it: ``python -m inplain.detect [--root PATH] [--changes PATH]``
 """
-
-from __future__ import annotations
 
 import argparse
 import difflib
@@ -86,11 +60,9 @@ _COPYRIGHT_NOTICE = re.compile(
     r"^\s*(copyright\s*(©|\(c\))?|©|\(c\))([\s–-]*(19|20)\d{2})+\b", re.IGNORECASE
 )
 
-# Known-cosmetic patterns: copyright lines and page numbers, and NOTHING that
-# could match an effective-date line (v0.2.0 stripped those as noise, which
-# made the most legally meaningful line in a policy structurally invisible).
-# Deliberately narrow: a cosmetic line the patterns miss just counts as prose,
-# which errs toward material — the safe direction.
+# Known-cosmetic patterns: copyright lines and page numbers. Deliberately
+# narrow: a cosmetic line the patterns miss just counts as prose, which errs
+# toward material — the safe direction.
 COSMETIC_PATTERNS = (
     _COPYRIGHT_NOTICE,
     re.compile(r"^\s*page\s+\d+(\s+of\s+\d+)?\s*$", re.IGNORECASE),
@@ -101,7 +73,7 @@ COSMETIC_PATTERNS = (
 # toward material, which is the safe direction for a trust product. A line
 # counts only when a keyword AND a parseable date appear together.
 _EFFECTIVE_KEYWORDS = re.compile(
-    r"\b(effective(\s+date)?|last\s+(updated|modified|revised)|updated|revised"
+    r"\b(effective|last\s+(updated|modified|revised)|updated|revised"
     r"|date\s+of\s+last\s+revision)\b",
     re.IGNORECASE,
 )
@@ -150,7 +122,7 @@ _DATE_PATTERNS = (
     re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"),
 )
 
-_DOCUMENT_FILE = re.compile(r"^(?P<company>[a-z0-9-]+)/(?P<doc>[a-z0-9-]+)\.txt$")
+_DOCUMENT_FILE = re.compile(r"^documents/(?P<company>[a-z0-9-]+)/(?P<doc>[a-z0-9-]+)\.txt$")
 
 
 # --------------------------------------------------------------------------
@@ -166,9 +138,9 @@ def parse_effective_date(line: str) -> str | None:
             if a.isdigit() and len(a) == 4:
                 date = datetime(int(a), int(b), int(c))
             elif a.isdigit():
-                date = datetime(int(c), _MONTHS[b.lower().rstrip(".")], int(a))
+                date = datetime(int(c), _MONTHS[b.lower()], int(a))
             else:
-                date = datetime(int(c), _MONTHS[a.lower().rstrip(".")], int(b))
+                date = datetime(int(c), _MONTHS[a.lower()], int(b))
         except (KeyError, ValueError):
             continue
         return date.strftime("%Y-%m-%d")
@@ -233,11 +205,9 @@ def _effective_dates(lines: Sequence[str]) -> set[str | None]:
 
 @dataclass(frozen=True)
 class Diff:
-    """One SequenceMatcher pass: hunks, changed lines, and the badge."""
+    """One SequenceMatcher pass: the hunks and the badge."""
 
     hunks: list[Hunk]
-    removed_lines: list[str]
-    added_lines: list[str]
     similarity_badge: float
     effective_date_change: dict[str, str | None] | None
 
@@ -254,8 +224,6 @@ def diff_lines(old_lines: Sequence[str], new_lines: Sequence[str]) -> Diff:
     """
     matcher = difflib.SequenceMatcher(None, list(old_lines), list(new_lines), autojunk=False)
     hunks: list[Hunk] = []
-    removed_all: list[str] = []
-    added_all: list[str] = []
     equal_chars = 0
     opcodes = matcher.get_opcodes()
     # Old-side bounds of the neighbouring changes, for each hunk's context.
@@ -265,10 +233,6 @@ def diff_lines(old_lines: Sequence[str], new_lines: Sequence[str]) -> Diff:
         if tag == "equal":
             equal_chars += sum(len(line) + 1 for line in old_lines[i1:i2])
             continue
-        removed = list(old_lines[i1:i2])
-        added = list(new_lines[j1:j2])
-        removed_all.extend(removed)
-        added_all.extend(added)
         context = schema.MAX_CONTEXT_LINES
         next_start = next_starts[len(hunks)]
         hunks.append(
@@ -277,35 +241,29 @@ def diff_lines(old_lines: Sequence[str], new_lines: Sequence[str]) -> Diff:
                 old_start=i1 + 1,
                 new_start=j1 + 1,
                 context_before=list(old_lines[max(prev_end, i1 - context) : i1]),
-                removed=removed,
-                added=added,
+                removed=list(old_lines[i1:i2]),
+                added=list(new_lines[j1:j2]),
                 context_after=list(old_lines[i2 : min(next_start, i2 + context)]),
             )
         )
         prev_end = i2
-    total_chars = sum(len(line) + 1 for line in old_lines) + sum(
-        len(line) + 1 for line in new_lines
-    )
-    similarity = 1.0 if total_chars == 0 else (2.0 * equal_chars) / total_chars
+    total_chars = sum(len(line) + 1 for line in [*old_lines, *new_lines])
+    similarity = 2.0 * equal_chars / total_chars
     before, after = stated_date(old_lines), stated_date(new_lines)
     date_change = {"from": before, "to": after} if before != after else None
-    return Diff(hunks, removed_all, added_all, round(similarity, 4), date_change)
+    return Diff(hunks, round(similarity, 4), date_change)
 
 
 def assess_materiality(diff: Diff, *, returned: bool = False) -> Materiality:
     """The gate, in absolute normalized characters of changed prose.
 
-    Known-cosmetic lines are excluded from the gated counts (they are what the
-    suppression exists for); effective-date lines are always included and are
-    material on their own (AC-5). ``added_chars``/``removed_chars`` record
-    exactly what was gated. The document-similarity ratio takes no part in the
-    decision — it is stored as a display badge and nothing more.
-    Spacing-only Hunks are left out entirely: their Sides carry the same
-    words, so they add and remove nothing. So is a line both Sides carry,
-    whichever Hunks it is in: it moved. difflib picks which of two swapped
-    lines "moved", so counting it would make the verdict depend on direction.
-    A return to a recent version (``returned``) is immaterial whatever it
-    changes; the counts still say what.
+    Cosmetic lines and spacing-only Hunks add and remove nothing. Neither does
+    a line both Sides carry, whichever Hunks it is in: it moved, and difflib
+    picks which of two swapped lines did, so counting it would make the verdict
+    depend on direction. A changed effective date is material on its own
+    (AC-5). A return to a recent version (``returned``) never is.
+    ``added_chars`` and ``removed_chars`` record what was measured, whatever
+    the verdict.
     """
     changed = [h for h in diff.hunks if not spacing_only(h.removed, h.added)]
     removed_lines = [line for hunk in changed for line in hunk.removed]
@@ -323,15 +281,13 @@ def assess_materiality(diff: Diff, *, returned: bool = False) -> Materiality:
 
     if returned:
         material, reason = False, REASON_RETURN
-    elif diff.hunks and not changed:
+    elif not changed:
         material, reason = False, REASON_SPACING
     elif added_chars >= SENTENCE_CHARS:
         material, reason = True, REASON_ADDED
     elif removed_chars >= SENTENCE_CHARS:
         material, reason = True, REASON_REMOVED
     elif effective_touched:
-        # An effective-date-only change IS material (AC-5), and the reason
-        # records exactly that.
         material, reason = True, REASON_EFFECTIVE_DATE
     elif sorted(map(_normalized, removed_lines)) == sorted(map(_normalized, added_lines)):
         material, reason = False, REASON_MOVED
@@ -362,56 +318,20 @@ class DetectReport:
 
 
 class Detector:
-    def __init__(
-        self,
-        root: Path,
-        *,
-        documents_dir: Path | None = None,
-        changes_dir: Path | None = None,
-    ) -> None:
+    def __init__(self, root: Path, *, changes_dir: Path | None = None) -> None:
         self.root = Path(root)
-        self.documents_dir = Path(documents_dir or self.root / "documents")
         self.changes_dir = Path(changes_dir or self.root / "changes")
         self.git = Git(self.root)
-        self._catalog: dict[str, dict[str, object]] | None = None
-
-    def _docs_relpath(self) -> str:
-        try:
-            return (
-                self.documents_dir.resolve()
-                .relative_to(self.root.resolve())
-                .as_posix()
-            )
-        except ValueError as exc:
-            raise GitError(
-                f"documents dir {self.documents_dir} is not inside the repository "
-                f"root {self.root}"
-            ) from exc
-
-    # -- identity fallbacks -------------------------------------------------
-
-    def _catalog_entry(self, company: str) -> dict[str, object]:
-        if self._catalog is None:
-            self._catalog = {}
-            path = self.root / "catalog.json"
-            if path.exists():
-                try:
-                    self._catalog = {e["slug"]: e for e in schema.load_catalog(path)}
-                except ValueError as exc:
-                    log.warning("could not read catalog.json for names: %s", exc)
-        return self._catalog.get(company, {})
 
     def _identity(self, company: str, doc: str, message: str) -> tuple[str, str]:
         """(company_name, source_url): the T1 commit message is authoritative
         (it is immutable alongside the snapshot); catalog.json is the fallback."""
         name, url = message_identity(message)
         if name is None or url is None:
-            entry = self._catalog_entry(company)
-            if name is None:
-                name = str(entry.get("name") or company)
-            if url is None:
-                urls = entry.get("policy_urls")
-                url = str(urls.get(doc, "")) if isinstance(urls, dict) else ""
+            catalog = {e["slug"]: e for e in schema.load_catalog(self.root / "catalog.json")}
+            entry = catalog.get(company, {"name": company, "policy_urls": {}})
+            name = name or entry["name"]
+            url = url or entry["policy_urls"].get(doc, "")
         return name, url
 
     # -- one commit ---------------------------------------------------------
@@ -445,15 +365,12 @@ class Detector:
                 sha[:7],
             )
             return None
-        old_text = self.git.blob_text(parent_sha, relpath)
-        new_text = self.git.blob_text(sha, relpath)
-        if old_text == new_text:
+        old_lines = self.git.blob_text(parent_sha, relpath).splitlines()
+        new_lines = self.git.blob_text(sha, relpath).splitlines()
+        if old_lines == new_lines:
             log.info("no content change for %s/%s at %s", company, doc, sha[:7])
             return None
-        diff = diff_lines(old_text.splitlines(), new_text.splitlines())
-        if not diff.hunks:
-            log.info("empty diff for %s/%s at %s", company, doc, sha[:7])
-            return None
+        diff = diff_lines(old_lines, new_lines)
         company_name, source_url = self._identity(company, doc, message)
         return ChangeRecord(
             company=company,
@@ -469,17 +386,13 @@ class Detector:
 
     # -- the run --------------------------------------------------------------
 
-    def run(self, limit: int | None = None) -> DetectReport:
+    def run(self) -> DetectReport:
         report = DetectReport()
-        docs_relpath = self._docs_relpath()
-        prefix = docs_relpath + "/"
         replaced_at: dict[tuple[str, str], datetime] = {}  # by (path, blob)
-        for sha, author_date, message, files in self.git.document_commits(docs_relpath):
+        for sha, author_date, message, files in self.git.document_commits("documents"):
             made_at = datetime.fromisoformat(author_date)
             for relpath, old_blob, new_blob in files:
-                if not relpath.startswith(prefix):
-                    continue
-                match = _DOCUMENT_FILE.match(relpath[len(prefix) :])
+                match = _DOCUMENT_FILE.match(relpath)
                 if not match:
                     continue
                 company, doc = match.group("company"), match.group("doc")
@@ -488,13 +401,10 @@ class Detector:
                 last_seen = replaced_at.get((relpath, new_blob))
                 returned = last_seen is not None and made_at - last_seen <= RETURN_WINDOW
                 replaced_at[relpath, old_blob] = made_at
-                if limit is not None and report.created + report.suppressed >= limit:
-                    return report
                 rid = schema.record_id(company, doc, sha)
                 out_path = self.changes_dir / f"{rid}.json"
                 if out_path.exists():
                     # The ledger: this commit's change is already recorded.
-                    log.debug("already recorded %s", rid)
                     report.skipped += 1
                     continue
                 record = self.detect_one(
@@ -503,30 +413,21 @@ class Detector:
                 if record is None:
                     report.skipped += 1
                     continue
-                payload = record.to_dict()
-                schema.dump_record(payload, out_path)
+                schema.dump_record(record.to_dict(), out_path)
                 materiality = record.materiality
                 if materiality.material:
                     report.created += 1
-                    log.info(
-                        "created %s (%s, +%d/-%d chars, %d hunks)",
-                        record.id,
-                        materiality.reason,
-                        materiality.added_chars,
-                        materiality.removed_chars,
-                        len(record.hunks),
-                    )
                 else:
-                    # Suppressed means unpublished, not unrecorded: the record
-                    # exists, carries material:false, and names its reason.
                     report.suppressed += 1
-                    log.info(
-                        "suppressed %s (%s, +%d/-%d chars) — recorded, unpublished",
-                        record.id,
-                        materiality.reason,
-                        materiality.added_chars,
-                        materiality.removed_chars,
-                    )
+                log.info(
+                    "%s %s (%s, +%d/-%d chars, %d hunks)",
+                    "created" if materiality.material else "suppressed",
+                    rid,
+                    materiality.reason,
+                    materiality.added_chars,
+                    materiality.removed_chars,
+                    len(record.hunks),
+                )
         return report
 
 
@@ -543,30 +444,18 @@ def build_parser() -> argparse.ArgumentParser:
             "Idempotent: existing records are the ledger."
         ),
     )
-    parser.add_argument("--root", type=Path, default=None, help="repository root")
-    parser.add_argument("--documents", type=Path, default=None, help="documents/ dir")
+    parser.add_argument("--root", type=Path, default=REPO_ROOT, help="repository root")
     parser.add_argument("--changes", type=Path, default=None, help="changes/ output dir")
-    parser.add_argument(
-        "--limit",
-        type=int,
-        default=None,
-        metavar="N",
-        help="write at most N records this run (oldest commits first)",
-    )
-    parser.add_argument("-v", "--verbose", action="store_true")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    setup_cli_logging(log, args.verbose)
-    root = args.root or REPO_ROOT
-    detector = Detector(
-        root, documents_dir=args.documents, changes_dir=args.changes
-    )
+    setup_cli_logging(log, verbose=False)
+    detector = Detector(args.root, changes_dir=args.changes)
     try:
-        report = detector.run(limit=args.limit)
-    except (GitError, schema.SchemaError, OSError, ValueError) as exc:
+        report = detector.run()
+    except (GitError, OSError, ValueError) as exc:
         print(f"detect aborted: {exc}", file=sys.stderr)
         return 2
     print(
@@ -576,5 +465,5 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
-if __name__ == "__main__":  # pragma: no cover
+if __name__ == "__main__":
     sys.exit(main())

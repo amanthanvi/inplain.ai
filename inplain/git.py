@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from .crawl import Document
 
 _MESSAGE_COMPANY = re.compile(r"^company:\s*(?P<name>.+?)\s*\((?P<slug>[^)]+)\)\s*$", re.M)
@@ -64,9 +64,6 @@ class Git:
 
     # -- writing (T1) -------------------------------------------------------
 
-    def head(self) -> str:
-        return self._run("rev-parse", "HEAD").decode("ascii", "replace").strip()
-
     def has_changes(self, relpath: str) -> bool:
         """True when the working tree copy differs from what is committed."""
         return bool(self._run("status", "--porcelain", "--", relpath).strip())
@@ -79,7 +76,7 @@ class Git:
         """
         self._run("add", "--", relpath)
         self._run("commit", "--no-verify", "-m", message, "--", relpath)
-        return self.head()
+        return self._run("rev-parse", "HEAD").decode().strip()
 
     # -- reading (T2) -------------------------------------------------------
 

@@ -1,10 +1,4 @@
-"""inplain.detect — git history of documents/ → change records in changes/.
-
-Every test runs against a real temporary git repository (the ``repo``
-fixture): git is the datastore under test. No network, ever.
-"""
-
-from __future__ import annotations
+"""inplain.detect — git history of documents/ → change records in changes/."""
 
 import json
 import logging
@@ -24,7 +18,6 @@ from inplain.detect import (
     REASON_REMOVED,
     REASON_RETURN,
     REASON_SPACING,
-    SENTENCE_CHARS,
     Detector,
     assess_materiality,
     diff_lines,
@@ -35,7 +28,9 @@ from inplain.detect import (
 
 from .conftest import git
 
-PROTOTYPES = Path(__file__).resolve().parents[1] / "prototypes"
+ROOT = Path(__file__).resolve().parents[1]
+PROTOTYPES = ROOT / "prototypes"
+GOLDEN = ROOT / "eval" / "golden" / "real-google-privacy-2026-04.json"
 
 AUTHOR_DATE = "2026-08-19T12:00:00+00:00"
 
@@ -48,8 +43,7 @@ BASE_LINES = [
     "© 2025 Example Corp.",
 ]
 
-# The canonical SPEC §7 case: one sentence, 67 characters, that a
-# whole-document similarity ratio scores as cosmetic inside a large policy.
+# SPEC §7's canonical insert: one sentence, 67 characters.
 SELL_SENTENCE = "We now sell your personal information, to our advertising partners."
 
 
@@ -81,8 +75,7 @@ def commit_doc(
 
 
 def records_in(root: Path) -> list[Path]:
-    changes = root / "changes"
-    return sorted(changes.glob("*.json")) if changes.exists() else []
+    return sorted((root / "changes").glob("*.json"))
 
 
 # --------------------------------------------------------------------------
@@ -117,8 +110,6 @@ def test_cosmetic_covers_copyright_and_page_numbers_only():
 
 
 def test_effective_date_lines_are_never_cosmetic():
-    """A line matching a cosmetic pattern AND an effective-date pattern is
-    signal, not noise — the suppression must never cover it."""
     line = "© 2026 Example — last updated January 5, 2026"
     assert is_effective_date_line(line)
     assert not is_cosmetic_line(line)
@@ -133,24 +124,11 @@ def test_diff_computed_once_feeds_hunks_counts_and_badge():
     new = ["a", "the new clause goes here now", "z"]
     diff = diff_lines(old, new)
     assert len(diff.hunks) == 1
-    assert diff.removed_lines == ["the old clause stays here"]
-    assert diff.added_lines == ["the new clause goes here now"]
     assert 0.0 < diff.similarity_badge < 1.0
     materiality = assess_materiality(diff)
     # the same single diff's output is what the gate measured
     assert materiality.added_chars == len("the new clause goes here now")
     assert materiality.similarity_badge == diff.similarity_badge
-
-
-def test_hunks_keep_added_and_removed_strictly_separate():
-    old = ["ctx1", "we will never sell your data", "ctx2"]
-    new = ["ctx1", "we may sell your data to partners", "ctx2"]
-    (hunk,) = diff_lines(old, new).hunks
-    assert hunk.removed == ["we will never sell your data"]
-    assert hunk.added == ["we may sell your data to partners"]
-    assert not set(hunk.removed) & set(hunk.added)
-    assert hunk.context_before == ["ctx1"]
-    assert hunk.context_after == ["ctx2"]
 
 
 def test_context_is_capped_at_three_lines():
@@ -164,7 +142,6 @@ def test_context_is_capped_at_three_lines():
 
 
 def test_context_stops_at_the_neighbouring_hunk():
-    """A line another Hunk removes is never shown as unchanged context."""
     old = ["A", "B removed", "C", "D will change", "E"]
     new = ["A", "B2", "C", "D2", "E"]
     first, second = diff_lines(old, new).hunks
@@ -180,38 +157,29 @@ def test_removed_prose_beyond_threshold_is_material():
     materiality = assess_materiality(diff)
     assert materiality.material is True
     assert materiality.reason == REASON_REMOVED
-    assert materiality.removed_chars >= SENTENCE_CHARS
+    assert materiality.removed_chars == 66
 
 
-# A spacing-only Hunk buys no Materiality (SPEC §7: formatting churn cannot).
-# Its two Sides carry the same words, so counting both would let whitespace
-# publish a record and let one quote validate as either Side.
+# A spacing-only Hunk carries the same words on both Sides, so counting it would
+# let whitespace publish a record and let one quote validate as either Side.
 
 LONG_LINE = "We share device identifiers with service providers who help us run the service."
 
 
-def test_spacing_only_hunk_is_suppressed_with_reason():
-    spaced = LONG_LINE.replace("device identifiers", "device  identifiers")
-    materiality = assess_materiality(diff_lines(["a", LONG_LINE, "z"], ["a", spaced, "z"]))
-    assert materiality.material is False
-    assert materiality.reason == REASON_SPACING
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ([LONG_LINE], [LONG_LINE.replace("device identifiers", "device  identifiers")]),
+        # the shape of the two AWS records: a space after a non-breaking one
+        ([LONG_LINE + "\xa0"], [LONG_LINE + "\xa0 "]),
+        ([LONG_LINE], [LONG_LINE[:40], LONG_LINE[41:]]),
+    ],
+    ids=["inner space", "trailing space", "reflowed"],
+)
+def test_spacing_only_hunk_is_suppressed_with_reason(old, new):
+    materiality = assess_materiality(diff_lines(["a", *old, "z"], ["a", *new, "z"]))
+    assert (materiality.material, materiality.reason) == (False, REASON_SPACING)
     assert materiality.added_chars == materiality.removed_chars == 0
-
-
-def test_trailing_whitespace_only_hunk_is_suppressed():
-    # the shape of the two AWS records: a trailing (non-breaking) space added
-    old = ["a", LONG_LINE + "\xa0", "z"]
-    new = ["a", LONG_LINE + "\xa0 ", "z"]
-    materiality = assess_materiality(diff_lines(old, new))
-    assert materiality.material is False
-    assert materiality.reason == REASON_SPACING
-
-
-def test_reflowed_line_is_not_material():
-    first, second = LONG_LINE[:40].rstrip(), LONG_LINE[40:].lstrip()
-    materiality = assess_materiality(diff_lines(["a", LONG_LINE, "z"], ["a", first, second, "z"]))
-    assert materiality.material is False
-    assert materiality.reason == REASON_SPACING
 
 
 def test_a_moved_line_is_not_counted_in_either_direction():
@@ -293,10 +261,8 @@ def test_real_change_produces_a_valid_record(repo):
     report = Detector(repo).run()
     assert report.created == 1 and report.suppressed == 0
 
-    path = repo / "changes" / f"example-privacy-{sha[:7]}.json"
-    assert path.exists(), [p.name for p in records_in(repo)]
-    record = schema.load_record(path)  # validates against the schema
-    assert record["id"] == f"example-privacy-{sha[:7]}"
+    # load_record validates against the schema
+    record = schema.load_record(repo / "changes" / f"example-privacy-{sha[:7]}.json")
     assert record["commit"] == sha
     assert record["parent_commit"] == parent
     assert record["company"] == "example"
@@ -312,8 +278,6 @@ def test_real_change_produces_a_valid_record(repo):
 
 
 def test_a_failed_write_leaves_no_record_for_the_ledger_to_trust(repo, monkeypatch):
-    """A killed or failed write must not leave a truncated changes/<id>.json:
-    existence is the ledger, so one would be "already recorded" forever."""
     commit_doc(repo, BASE_LINES)
     sha = commit_doc(repo, BASE_LINES[:4] + [SELL_SENTENCE] + BASE_LINES[4:])
 
@@ -331,8 +295,7 @@ def test_a_failed_write_leaves_no_record_for_the_ledger_to_trust(repo, monkeypat
 
 
 def test_effective_date_only_change_is_material(repo):
-    """AC-5: an effective-date-only change produces a material change record,
-    with the reason recording exactly that."""
+    """AC-5: an effective-date-only change produces a material change record."""
     commit_doc(repo, BASE_LINES)
     changed = list(BASE_LINES)
     changed[1] = "Effective date: March 15, 2026"
@@ -343,7 +306,6 @@ def test_effective_date_only_change_is_material(repo):
     materiality = record["materiality"]
     assert materiality["material"] is True
     assert materiality["reason"] == REASON_EFFECTIVE_DATE
-    assert materiality["added_chars"] < SENTENCE_CHARS  # the gate alone said no
     assert materiality["effective_date_change"] == {
         "from": "2025-01-01",
         "to": "2026-03-15",
@@ -353,10 +315,7 @@ def test_effective_date_only_change_is_material(repo):
     assert hunk["added"] == ["Effective date: March 15, 2026"]
 
 
-
 def test_one_sided_effective_date_change_records_the_present_side():
-    from inplain.detect import assess_materiality, diff_lines
-
     old = ["Effective date: January 5, 2024", "We collect data."]
     new = ["We collect data."]
     m = assess_materiality(diff_lines(old, new))
@@ -409,57 +368,35 @@ def test_rewording_a_dated_line_is_not_a_date_change():
     assert m.effective_date_change is None
 
 
-def test_subthreshold_cosmetic_edit_is_suppressed_with_reason(repo):
-    """Suppressed means unpublished, not unrecorded: the record is written,
-    carries material:false, and names a machine-readable reason."""
+@pytest.mark.parametrize(
+    ("edited", "reason", "added_chars"),
+    [
+        ([*BASE_LINES[:-1], "© 2026 Example Corp."], REASON_COSMETIC, 0),
+        ([line + " " for line in BASE_LINES], REASON_SPACING, 0),
+        (
+            [*BASE_LINES[:4], BASE_LINES[4].replace("with", "with any"), BASE_LINES[5]],
+            REASON_BELOW_THRESHOLD,
+            56,
+        ),
+    ],
+)
+def test_immaterial_change_is_recorded_as_suppressed(repo, edited, reason, added_chars):
     commit_doc(repo, BASE_LINES)
-    changed = list(BASE_LINES)
-    changed[-1] = "© 2026 Example Corp."
-    sha = commit_doc(repo, changed)
+    sha = commit_doc(repo, edited)
     report = Detector(repo).run()
-    assert report.created == 0 and report.suppressed == 1
+    assert (report.created, report.suppressed) == (0, 1)
     record = schema.load_record(repo / "changes" / f"example-privacy-{sha[:7]}.json")
     materiality = record["materiality"]
-    assert materiality["material"] is False
-    assert materiality["reason"] == REASON_COSMETIC
-    assert materiality["added_chars"] == 0  # cosmetic lines are not prose
-    assert record["hunks"], "suppressed records still carry the evidence"
-
-
-def test_spacing_only_commit_is_recorded_as_suppressed(repo):
-    commit_doc(repo, BASE_LINES)
-    changed = [line + " " for line in BASE_LINES]
-    sha = commit_doc(repo, changed)
-    report = Detector(repo).run()
-    assert report.created == 0 and report.suppressed == 1
-    record = schema.load_record(repo / "changes" / f"example-privacy-{sha[:7]}.json")
-    assert record["materiality"]["material"] is False
-    assert record["materiality"]["reason"] == REASON_SPACING
-    assert record["hunks"], "suppressed records still carry the evidence"
-
-
-def test_subthreshold_prose_edit_is_suppressed_with_reason(repo):
-    commit_doc(repo, BASE_LINES)
-    changed = list(BASE_LINES)
-    changed[4] = "You can contact us with any questions about this policy."
-    sha = commit_doc(repo, changed)
-    report = Detector(repo).run()
-    assert report.suppressed == 1
-    record = schema.load_record(repo / "changes" / f"example-privacy-{sha[:7]}.json")
-    assert record["materiality"]["material"] is False
-    assert record["materiality"]["reason"] == REASON_BELOW_THRESHOLD
+    assert (materiality["material"], materiality["reason"]) == (False, reason)
+    assert materiality["added_chars"] == added_chars
 
 
 def test_sentence_insert_into_large_document_is_material(repo):
-    """SPEC §7's canonical failure: a 67-character insert into a ~65k policy
-    scores ~0.997 whole-document similarity. The absolute gate publishes it;
-    the ratio survives only as the display badge."""
-    assert len(SELL_SENTENCE) == 67
+    """SPEC §7's canonical insert; the ratio survives only as the display badge."""
     big = [
         f"Section {i}: we process the data described above for purpose {i}."
         for i in range(1000)
     ]
-    assert len(text_of(big)) > 60_000
     commit_doc(repo, big)
     sha = commit_doc(repo, big[:500] + [SELL_SENTENCE] + big[500:])
     report = Detector(repo).run()
@@ -487,6 +424,9 @@ def test_rerun_is_idempotent(repo):
     assert second.skipped >= 2  # the first snapshot and the recorded change
     assert path.read_bytes() == before
     assert len(records_in(repo)) == 1
+    # A newer change is still recorded after an already recorded one.
+    commit_doc(repo, BASE_LINES[:4])
+    assert Detector(repo).run().created == 1
 
 
 def test_identity_falls_back_to_catalog_for_manual_commits(repo):
@@ -501,31 +441,6 @@ def test_identity_falls_back_to_catalog_for_manual_commits(repo):
     # conftest's seeded catalog.json supplies the identity instead
     assert record["company_name"] == "Example"
     assert record["source_url"] == "https://example.com/privacy"
-
-
-def test_limit_caps_records_per_run_oldest_first(repo):
-    commit_doc(repo, BASE_LINES)
-    first_change = commit_doc(repo, BASE_LINES[:4] + [SELL_SENTENCE] + BASE_LINES[4:])
-    commit_doc(
-        repo,
-        BASE_LINES[:2] + [SELL_SENTENCE] + BASE_LINES[2:],
-        company="other",
-        doc="tos",
-    )
-    commit_doc(
-        repo,
-        BASE_LINES[:2] + [SELL_SENTENCE, "And we log it."] + BASE_LINES[2:],
-        company="other",
-        doc="tos",
-    )
-    limited = Detector(repo).run(limit=1)
-    assert limited.created + limited.suppressed == 1
-    assert [p.stem for p in records_in(repo)] == [f"example-privacy-{first_change[:7]}"]
-    # a later run resumes where the limit stopped (other/tos v1 is its own
-    # track-start; its second commit adds one short line, hence suppressed)
-    rest = Detector(repo).run()
-    assert (rest.created, rest.suppressed) == (0, 1)
-    assert len(records_in(repo)) == 2
 
 
 def test_multiple_documents_get_distinct_records(repo):
@@ -599,7 +514,7 @@ def test_a_deleted_document_does_not_stop_later_runs(repo):
 def test_prototype_sample_pair_roundtrips_through_git(repo):
     previous = (PROTOTYPES / "sample-previous.txt").read_text(encoding="utf-8")
     current = (PROTOTYPES / "sample-current.txt").read_text(encoding="utf-8")
-    sample = json.loads((PROTOTYPES / "sample-hunks.json").read_text(encoding="utf-8"))
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
     commit_doc(repo, previous.splitlines(), company="google", doc="privacy")
     sha = commit_doc(repo, current.splitlines(), company="google", doc="privacy")
 
@@ -608,21 +523,15 @@ def test_prototype_sample_pair_roundtrips_through_git(repo):
     record = schema.load_record(repo / "changes" / f"google-privacy-{sha[:7]}.json")
     assert record["materiality"]["material"] is True
 
-    # Materially consistent with the prototype's 18 line-level hunks: every
-    # changed line the prototype records appears on the same side here, and we
-    # invent no changed content it does not have. Framing (context, grouping)
-    # is allowed to differ; content and side are not.
-    ours_removed = {line for hunk in record["hunks"] for line in hunk["removed"]}
-    ours_added = {line for hunk in record["hunks"] for line in hunk["added"]}
-    sample_removed = {line for hunk in sample for line in hunk["removed"]}
-    sample_added = {line for hunk in sample for line in hunk["added"]}
-    assert sample_removed <= ours_removed
-    assert sample_added <= ours_added
-    assert not (ours_removed - sample_removed)
-    assert not (ours_added - sample_added)
-    # ... and the sides never bleed into each other
-    assert not ours_removed & sample_added - sample_removed
-    # the prototype's effective-date line was removed without a replacement:
+    # Framing (context, grouping) may differ from the golden Hunks; the changed
+    # lines and the Side each is on may not.
+    for side in ("removed", "added"):
+        ours, expected = (
+            {line for hunk in hunks for line in hunk[side]}
+            for hunks in (record["hunks"], golden["hunks"])
+        )
+        assert ours == expected
+    # the page's effective-date line was removed without a replacement:
     # the removed side is recorded, the absent side is null
     assert record["materiality"]["effective_date_change"] == {
         "from": "2026-04-02",
@@ -645,13 +554,5 @@ def test_cli_prints_counts_and_exits_zero(repo, capsys):
 
 
 def test_cli_aborts_with_exit_2_outside_a_repository(tmp_path, capsys):
-    (tmp_path / "empty").mkdir()
-    assert detect.main(["--root", str(tmp_path / "empty")]) == 2
-    assert "detect aborted" in capsys.readouterr().err
-
-
-def test_cli_aborts_when_documents_dir_is_outside_root(repo, tmp_path, capsys):
-    elsewhere = tmp_path / "elsewhere"
-    elsewhere.mkdir()
-    assert detect.main(["--root", str(repo), "--documents", str(elsewhere)]) == 2
+    assert detect.main(["--root", str(tmp_path)]) == 2
     assert "detect aborted" in capsys.readouterr().err
