@@ -887,7 +887,7 @@
           "new": true
         },
         {
-          "line": "Same as before: the summary only restates the 13 and 18 age rules",
+          "line": "Same as before: you must be 13 or older, or 18 for mature content",
           "new": false
         },
         {
@@ -899,7 +899,7 @@
           "new": true
         },
         {
-          "line": "Same as before: building a similar or competing service was already banned",
+          "line": "Same as before: you can't build a similar or competing service",
           "new": false
         },
         {
@@ -919,7 +919,7 @@
           "new": true
         },
         {
-          "line": "Same as before: the same address was already listed for UK users",
+          "line": "Same as before: the address for UK users",
           "new": false
         }
       ]

@@ -95,7 +95,7 @@
       "overview": "The business has to switch it on. It covers Zoom's Virtual Agent and Contact Center tools, and personal data is removed first. Zoom still doesn't train AI on Meetings or Chat.",
       "points": [
         {
-          "line": "Same as before: the page date now reads December 7, 2026, but that is not a term change",
+          "line": "The policy is now dated December 7, 2026",
           "new": false
         },
         {
@@ -111,7 +111,7 @@
           "new": true
         },
         {
-          "line": "Same as before: wording and examples changed, but Zoom's data handling stays the same",
+          "line": "Wording and examples changed, but not how Zoom handles data",
           "new": false
         }
       ]

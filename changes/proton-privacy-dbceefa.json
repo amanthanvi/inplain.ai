@@ -53,7 +53,7 @@
           "new": false
         },
         {
-          "line": "Same as before: the no-training commitment carries the new name but is otherwise unchanged",
+          "line": "Same as before: your text isn't used for training, under the feature's new name",
           "new": false
         }
       ]
