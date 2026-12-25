@@ -331,6 +331,7 @@ def test_entry_id_never_embeds_anything_mutable(tmp_path: Path) -> None:
     # The injection record gains a validated summary; the wholesale record's
     # coverage and bullet count change. Neither may move an id.
     injection = records["injection"]
+    side = "added" if injection["hunks"][0]["added"] else "removed"
     injection["summary"] = {
         "model": "later-model",
         "generated_at": "2026-08-10T00:00:00Z",
@@ -341,8 +342,8 @@ def test_entry_id_never_embeds_anything_mutable(tmp_path: Path) -> None:
                 "citations": [
                     {
                         "hunk": injection["hunks"][0]["id"],
-                        "side": "added" if injection["hunks"][0]["added"] else "removed",
-                        "quote": "later",
+                        "side": side,
+                        "quote": injection["hunks"][0][side][0],
                     }
                 ],
             }
