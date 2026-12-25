@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import gzip
 import http.server
+import io
 import shutil
 import socket
 import ssl
@@ -12,6 +14,7 @@ import tracemalloc
 
 import pytest
 import requests.adapters
+import urllib3
 
 from inplain import net
 from inplain.net import (
@@ -187,16 +190,19 @@ def test_many_tiny_chunks_cost_the_cap_not_a_multiple_of_it():
 
 
 @pytest.mark.parametrize(
-    "preamble",
+    ("preamble", "refusal"),
     [
-        b"",  # an endless chunk-size line
-        b"1\r\nx\r\n0\r\n",  # a valid body, then an endless trailer line
+        (b"", "exceeded maximum"),  # an endless chunk-size line
+        # a valid body, then an endless trailer line
+        (b"1\r\nx\r\n0\r\n", "exceeded maximum"),
+        (b"-1\r\n", "InvalidChunkLength"),  # "read to the end of the stream"
     ],
 )
-def test_a_chunk_line_without_end_is_refused_without_buffering_it(preamble):
-    # Lines of chunked framing are read by urllib3 before any body byte reaches
-    # read_capped, so the cap cannot bound them; urllib3 >= 2.8.0 does
-    # (GHSA-vxq7-64xx-v4gw). This holds the pin to that floor.
+def test_hostile_chunked_framing_is_refused_without_buffering_it(preamble, refusal):
+    # Chunked framing is read by urllib3 before any body byte reaches
+    # read_capped, so the cap cannot bound it; urllib3 does, from 2.8.0 for
+    # endless lines (GHSA-vxq7-64xx-v4gw) and from 2.8.1 for a negative size
+    # (GHSA-3964-798m-7ccq). This holds the pin to that floor.
     flood = 32 * 1024 * 1024
     server = socket.socket()
     server.bind(("127.0.0.1", 0))
@@ -222,7 +228,7 @@ def test_a_chunk_line_without_end_is_refused_without_buffering_it(preamble):
     thread.start()
     tracemalloc.start()
     try:
-        with pytest.raises(TransportError, match="exceeded maximum"):
+        with pytest.raises(TransportError, match=refusal):
             net.PinnedTransport().get(_target(port), {}, 10, MAX_BYTES)
         _, peak = tracemalloc.get_traced_memory()
     finally:
@@ -230,6 +236,20 @@ def test_a_chunk_line_without_end_is_refused_without_buffering_it(preamble):
         thread.join(10)
         server.close()
     assert peak < MAX_BYTES
+
+
+def test_a_multi_member_gzip_body_is_decoded_once():
+    # Below urllib3 2.8.1 a gzip member that ends exactly on a read boundary is
+    # fed back into the finished decoder: two members already repeat data
+    # without end, and three buffer it until memory runs out
+    # (GHSA-8qhf-47q9-4g2j).
+    want = b"a" * net.CHUNK_BYTES + b"b" * net.CHUNK_BYTES
+    body = gzip.compress(want[: net.CHUNK_BYTES]) + gzip.compress(want[net.CHUNK_BYTES :])
+    response = requests.Response()
+    response.raw = urllib3.HTTPResponse(
+        io.BytesIO(body), headers={"Content-Encoding": "gzip"}, preload_content=False
+    )
+    assert read_capped(response, MAX_BYTES) == want
 
 
 def test_cap_is_exact():
