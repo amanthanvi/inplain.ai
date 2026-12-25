@@ -85,12 +85,14 @@ class Git:
 
     def document_commits(self, docs_relpath: str) -> list[tuple[str, str, str, list[str]]]:
         """(sha, author_date_iso, message, files) for every commit that
-        touched ``docs_relpath``, oldest first."""
+        touched ``docs_relpath``, oldest first. A deleted file is not listed:
+        it has no Snapshot to read."""
         out = self._run(
             "log",
             "--reverse",
             "--format=%x1e%H%x1f%aI%x1f%B%x1f",
             "--name-only",
+            "--diff-filter=d",
             "--",
             docs_relpath,
         ).decode("utf-8", "replace")

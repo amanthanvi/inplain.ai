@@ -521,6 +521,17 @@ def test_non_document_paths_are_ignored(repo):
     assert records_in(repo) == []
 
 
+def test_a_deleted_document_does_not_stop_later_runs(repo):
+    commit_doc(repo, BASE_LINES)
+    sha = commit_doc(repo, BASE_LINES[:4] + [SELL_SENTENCE] + BASE_LINES[4:])
+    git(repo, "rm", "documents/example/privacy.txt")
+    git(repo, "commit", "-m", "drop example/privacy")
+    commit_doc(repo, BASE_LINES)  # tracked again: a first Snapshot, not a change
+    report = Detector(repo).run()
+    assert (report.created, report.suppressed, report.skipped) == (1, 0, 2)
+    assert [p.stem for p in records_in(repo)] == [f"example-privacy-{sha[:7]}"]
+
+
 # --------------------------------------------------------------------------
 # the prototype pair: a real Google privacy diff, end to end
 
