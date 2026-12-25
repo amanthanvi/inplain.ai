@@ -1,11 +1,13 @@
-"""The crawl workflow's alert says what each stage did, and never guesses.
+"""The crawl workflow's alert says what each stage did, and never guesses, and
+the crawl publishes what it has.
 
-Runs the alert step's own script, lifted out of crawl.yml, against a stub gh.
+Runs the steps' own scripts, lifted out of crawl.yml, against stub commands.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import textwrap
 
@@ -13,9 +15,33 @@ import pytest
 
 from inplain import REPO_ROOT
 
+from .conftest import git
+
 WORKFLOW = (REPO_ROOT / ".github/workflows/crawl.yml").read_text(encoding="utf-8")
-STEP = WORKFLOW.split("- name: Create or update the pinned failure issue", 1)[1]
-SCRIPT = textwrap.dedent(STEP.split("        run: |\n", 1)[1])
+
+
+def step(name):
+    return WORKFLOW.split(f"- name: {name}", 1)[1].split("- name: ", 1)[0]
+
+
+def run_step(name, stubs, env, cwd=None):
+    """Run the step's script in the runner's shell, with stubs first on PATH."""
+    script = step(name).split("        run: ", 1)[1].removeprefix("|\n")
+    return subprocess.run(
+        ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", textwrap.dedent(script)],
+        check=True,
+        capture_output=True,
+        cwd=cwd,
+        env={"PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}", **env},
+    )
+
+
+def stub(folder, name, script):
+    (folder / name).write_text(f"#!/usr/bin/env bash\n{script}")
+    (folder / name).chmod(0o755)
+
+
+ALERT = "Create or update the pinned failure issue"
 RUN_URL = "https://github.test/runs/1"
 
 # The same whatever failed, so it always covers the stage that did.
@@ -29,27 +55,26 @@ and `written` above 0 if any alert on this issue says summaries failed
 A green run alone is not proof, because it stays green when summaries fail or \
 are skipped. See docs/operations.md."""
 
-STUB_GH = """#!/usr/bin/env bash
-if [ "$1 $2" = "issue list" ]; then echo "$OPEN_ISSUE"; exit; fi
-if [ "$1" = "issue" ]; then
-  echo "$2" >> "$LOG/calls"
-  while [ $# -gt 0 ]; do [ "$1" = "--body" ] && printf %s "$2" > "$LOG/body"; shift; done
-  echo "https://github.test/issues/7"
+STUB_GH = """
+if [ "$1 $2" = "issue list" ]; then
+  # A stranger's open issue 66 has the same title.
+  case "$*" in *" author:app/github-actions"*) echo "$OPEN_ISSUE" ;; *) echo 66 ;; esac
+  exit
 fi
+echo "$2 ${3%--repo}" >> "$LOG/calls"
+if [ "$2" = "pin" ]; then exit 1; fi
+while [ $# -gt 0 ]; do [ "$1" = "--body" ] && printf %s "$2" > "$LOG/body"; shift; done
+echo "https://github.test/issues/7"
 """
 
 
 def alert(tmp_path, archive_push, summarize_failed, summaries_push, deploy, open_issue):
     """Run the step; return (issue commands made, the body posted)."""
-    gh = tmp_path / "gh"
-    gh.write_text(STUB_GH)
-    gh.chmod(0o755)
-    subprocess.run(
-        ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", SCRIPT],
-        check=True,
-        capture_output=True,
-        env={
-            "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
+    stub(tmp_path, "gh", STUB_GH)
+    run_step(
+        ALERT,
+        tmp_path,
+        {
             "LOG": str(tmp_path),
             "OPEN_ISSUE": open_issue,
             "GITHUB_REPOSITORY": "o/r",
@@ -61,7 +86,8 @@ def alert(tmp_path, archive_push, summarize_failed, summaries_push, deploy, open
             "DEPLOY": deploy,
         },
     )
-    return (tmp_path / "calls").read_text().split(), (tmp_path / "body").read_text()
+    calls = [line.strip() for line in (tmp_path / "calls").read_text().splitlines()]
+    return calls, (tmp_path / "body").read_text()
 
 
 FAILED = "failed, so some records have no summary or the primary model was withdrawn"
@@ -118,7 +144,7 @@ UNKNOWN = "unknown, check the run"
 )
 def test_the_alert_reports_each_stage(tmp_path, outcomes, archive, summaries, site):
     calls, body = alert(tmp_path, *outcomes, open_issue="101")
-    assert calls == ["comment"]  # one incident: never a second open issue
+    assert calls == ["comment 101", "pin 101"]  # one incident: never a second open issue
     assert body == (
         f"Still failing: {RUN_URL}\n\n"
         f"- Archive: {archive}\n- Summaries: {summaries}\n- Site: {site}\n\n"
@@ -128,15 +154,12 @@ def test_the_alert_reports_each_stage(tmp_path, outcomes, archive, summaries, si
 
 def test_a_first_alert_opens_the_issue_with_the_same_report(tmp_path):
     calls, body = alert(tmp_path, "success", "true", "success", "success", open_issue="")
-    assert calls == ["create"]
+    assert calls == ["create", "pin 7"]
     assert body.startswith(f"The scheduled crawl needs attention: {RUN_URL}\n\n- Archive: ")
     assert body.endswith(CLOSING_RULE)
 
 
 def test_the_alert_is_wired_to_the_stages_it_reports():
-    def step(name):
-        return WORKFLOW.split(f"- name: {name}", 1)[1].split("- name: ", 1)[0]
-
     assert "id: push_archive\n" in step("Push the archive")
     assert "id: push_summaries\n" in step("Commit and push summaries")
     summarize = step("Summarize new change records")
@@ -157,6 +180,46 @@ def test_the_alert_is_wired_to_the_stages_it_reports():
         "SUMMARIES_PUSH: ${{ needs.crawl.outputs.summaries_push }}",
         "DEPLOY: ${{ needs.deploy.result }}",
     ):
-        assert line in STEP
+        assert line in step(ALERT)
     # Only a real failure raises an alert by itself, not a missing key.
     assert "needs.crawl.outputs.summarize_failed == 'true')" in WORKFLOW
+
+
+def test_a_long_summarize_is_cut_off_in_time_to_publish(tmp_path):
+    stub(tmp_path, "python", "")
+    stub(tmp_path, "timeout", 'echo "$1" > "$RUNNER_TEMP/limit"; exit 124')
+    run_step(
+        "Summarize new change records",
+        tmp_path,
+        {
+            "MODEL_API_KEY": "test",
+            "RUNNER_TEMP": str(tmp_path),
+            "GITHUB_OUTPUT": str(tmp_path / "output"),
+            "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),
+        },
+    )
+    assert (tmp_path / "output").read_text() == "summarize_failed=true\n"
+    limit = int((tmp_path / "limit").read_text().removesuffix("m\n"))
+    # The crawl and everything else take about 5 minutes; leave them 8.
+    assert limit + 8 <= int(re.search(r"timeout-minutes: (\d+)", WORKFLOW)[1])
+
+
+def test_a_run_builds_the_site_from_the_latest_main(repo, tmp_path):
+    # A run queued behind another starts from what that one pushed.
+    assert "ref: ${{ github.ref_name }}\n" in step("Check out full history")
+
+    # So does the build, after a merge during a run with no summaries to push.
+    (repo / "changes").mkdir()
+    (repo / "changes/a.json").write_text("{}")
+    git(repo, "add", "changes")
+    git(repo, "commit", "-m", "change records")
+    git(tmp_path, "clone", str(repo), "run")
+    git(repo, "commit", "--allow-empty", "-m", "a merge")
+    stub(tmp_path, "python", 'git rev-parse HEAD > "$BUILT"')
+    built = tmp_path / "built"
+    rest = WORKFLOW[WORKFLOW.index("- name: Commit and push summaries") :]
+    for name in re.findall("- name: (.+)", rest.split("inplain.site", 1)[0]):
+        run_step(
+            name, tmp_path, {"GITHUB_REF_NAME": "main", "BUILT": str(built)}, tmp_path / "run"
+        )
+    assert built.read_text() == git(repo, "rev-parse", "HEAD")

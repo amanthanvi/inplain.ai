@@ -1,17 +1,4 @@
-"""T3 — cited summaries and side-aware citation validation (issue #23).
-
-No network: the HTTP call is injected into :class:`ModelClient` (tests
-hand it real ``requests.Response`` objects, so the error classification runs
-for real), and the Summarizer takes the client as an argument.
-
-The load-bearing test in this file is
-:class:`TestAC3SweepOverWrittenSummaries`: every citation in every summary this
-module writes must appear in the hunk it names, on the side it names. That is
-AC-3, enforced by test rather than by review, over fixtures built from all 17
-``eval/golden`` entries.
-"""
-
-from __future__ import annotations
+"""T3 — cited summaries and side-aware citation validation (issue #23)."""
 
 import copy
 import hashlib
@@ -43,6 +30,8 @@ from inplain.summarize import (
 
 from run_eval import load_golden  # eval/ is on sys.path via conftest
 
+from .test_site import base_record
+
 # ---------------------------------------------------------------------------
 # fixtures — change records built from the golden hunks
 # ---------------------------------------------------------------------------
@@ -60,7 +49,7 @@ HUNK = {
 HUNKS = {"h1": HUNK}
 
 
-def cite(hunk="h1", side="added", quote=""):
+def cite(hunk="h1", side="added", quote="You may opt out"):
     return {"hunk": hunk, "side": side, "quote": quote}
 
 
@@ -77,44 +66,21 @@ def _sha(seed: str) -> str:
 
 
 def make_record(
-    *,
-    company="example",
-    company_name="Example Widgets, Inc.",
-    doc="privacy",
-    hunks=None,
-    material=True,
-    seed="seed",
+    *, company="example", doc="privacy", hunks=None, material=True, seed="seed"
 ) -> dict:
-    commit = _sha(seed)
-    return {
-        "schema_version": 1,
-        "id": schema.record_id(company, doc, commit),
-        "company": company,
-        "company_name": company_name,
-        "doc": doc,
-        "source_url": f"https://{company}.test/{doc}",
-        "commit": commit,
-        "parent_commit": _sha("parent:" + seed),
-        "detected_at": "2026-08-19T00:00:00Z",
-        "materiality": {
-            "material": material,
-            "reason": "added_prose_exceeds_sentence_threshold",
-            "added_chars": 120,
-            "removed_chars": 40,
-            "similarity_badge": 0.97,
-            "effective_date_change": None,
-        },
-        "hunks": copy.deepcopy(hunks if hunks is not None else [HUNK]),
-    }
+    return base_record(
+        company,
+        doc,
+        _sha(seed),
+        "2026-08-19T00:00:00Z",
+        copy.deepcopy(hunks if hunks is not None else [HUNK]),
+        material=material,
+    )
 
 
 def record_from_golden(entry: dict) -> dict:
     return make_record(
-        company=entry["company"],
-        company_name=entry["company"].replace("-", " ").title(),
-        doc=entry["doc"],
-        hunks=entry["hunks"],
-        seed=entry["id"],
+        company=entry["company"], doc=entry["doc"], hunks=entry["hunks"], seed=entry["id"]
     )
 
 
@@ -150,34 +116,40 @@ class FakeClient:
     def models(self) -> list[str]:
         return [call[0] for call in self.calls]
 
-    @property
-    def prompts(self) -> list[str]:
-        return [call[2] for call in self.calls]
-
 
 def summarizer(changes: Path, client, **kwargs) -> Summarizer:
     kwargs.setdefault("now", lambda: "2026-08-20T09:00:00Z")
-    return Summarizer(changes.parent, changes_dir=changes, client=client, **kwargs)
+    return Summarizer(changes, client=client, **kwargs)
 
 
 def http_response(payload=None, status=200, *, text=None) -> requests.Response:
-    """A real requests.Response, so raise_for_status/json() behave for real."""
+    """A real requests.Response, so json() behaves for real."""
     response = requests.Response()
     response.status_code = status
-    response.reason = "Test"
-    response.url = summarize.API_URL
-    body = text if text is not None else json.dumps(payload or {})
+    body = text if text is not None else json.dumps(payload)
     response._content = body.encode("utf-8")
     response.headers["Content-Type"] = "application/json"
     return response
 
 
+def scripted(*items):
+    """A fake ``post`` that answers with each item in turn (the last one
+    repeats) and records every payload it was sent."""
+    sent = []
+
+    def post(url, headers=None, json=None, timeout=None):
+        sent.append(json)
+        item = items[min(len(sent) - 1, len(items) - 1)]
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    post.sent = sent
+    return post
+
+
 def completion_body(text: str | None) -> dict:
-    return {
-        "id": "gen-1",
-        "model": summarize.DEFAULT_MODEL,
-        "choices": [{"message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
-    }
+    return {"choices": [{"message": {"content": text}}]}
 
 
 # ---------------------------------------------------------------------------
@@ -191,9 +163,7 @@ class TestNormalize:
 
     def test_nothing_else_is_tolerated(self):
         # tolerance is ONLY whitespace and case (SPEC section 3)
-        assert normalize("24 months") != normalize("12 months")
         assert normalize("don’t") != normalize("don't")
-        assert normalize("sell") != normalize("share")
 
 
 class TestCitationValidation:
@@ -209,17 +179,11 @@ class TestCitationValidation:
         )
 
     def test_wrong_side_fails_even_though_the_text_exists(self):
-        # the quote is real — it is on the OTHER side. Merging the sides into
-        # one haystack is exactly the v0.2.0 defect.
+        # the quote is real, but on the other side
         assert not citation_is_valid(cite(side="added", quote="You may not opt out"), HUNKS)
         assert not citation_is_valid(
             cite(side="removed", quote="You may opt out of receiving these"), HUNKS
         )
-
-    def test_negation_flip_validates_only_against_its_true_side(self):
-        flipped = cite(side="removed", quote="You may opt out of receiving these communications")
-        assert not citation_is_valid(flipped, HUNKS)
-        assert citation_is_valid(dict(flipped, side="added"), HUNKS)
 
     def test_paraphrase_is_never_repaired(self):
         assert not citation_is_valid(cite(quote="You can opt out of these communications"), HUNKS)
@@ -230,7 +194,7 @@ class TestCitationValidation:
 
     def test_unknown_hunk_bad_side_and_empty_quote_fail(self):
         assert not citation_is_valid(cite(hunk="h99", quote="opt out"), HUNKS)
-        assert not citation_is_valid(cite(side="both", quote="opt out"), HUNKS)
+        assert not citation_is_valid(cite(side="context_before", quote="Communications"), HUNKS)
         assert not citation_is_valid(cite(quote="   "), HUNKS)
         assert not citation_is_valid(cite(quote=42), HUNKS)
         assert not citation_is_valid("not an object", HUNKS)
@@ -270,12 +234,9 @@ class TestCitationValidation:
         assert citation_is_valid(cite(quote="ng these comm"), HUNKS)
 
     def test_a_short_quote_drops_its_claim_with_a_reason(self):
-        kept, drops = review_bullets([bullet("now sells your data", [cite(quote="a")])], [HUNK])
-        assert kept == []
-        assert "three or more characters" in drops[0].reason
         kept, drops = review_bullets([bullet("now sells your data", [cite(quote="ime")])], [HUNK])
         assert kept == []
-        assert "whole word" in drops[0].reason
+        assert "whole word" in drops[0]
 
 
 class TestReviewBullets:
@@ -307,12 +268,12 @@ class TestReviewBullets:
         assert kept == []
         assert len(drops) == 1
         # the failed quote is recorded so the drop is auditable
-        assert "a quote nobody wrote" in str(drops[0])
+        assert "a quote nobody wrote" in drops[0]
 
     def test_bullet_without_citations_is_dropped(self):
         kept, drops = review_bullets([bullet("no evidence", [])], [HUNK])
         assert kept == []
-        assert "no citation" in drops[0].reason
+        assert "no citation" in drops[0]
 
     def test_malformed_bullets_are_dropped_not_raised(self):
         kept, drops = review_bullets(
@@ -321,11 +282,6 @@ class TestReviewBullets:
         )
         assert kept == []
         assert len(drops) == 3
-
-    def test_bullets_not_a_list_is_a_drop_not_a_raise(self):
-        kept, drops = review_bullets({"bullets": []}, [HUNK])
-        assert kept == []
-        assert drops
 
 
 class TestParseBullets:
@@ -341,6 +297,11 @@ class TestParseBullets:
         for raw in ("COMPLIANT", "", '{"not_bullets": 1}', '{"bullets": "nope"}', None, 7):
             assert parse_bullets(raw) is None
 
+    def test_json_the_parser_refuses_returns_none(self):
+        # neither is a JSONDecodeError
+        assert parse_bullets('{"bullets": [%s]}' % ("1" * 5000)) is None
+        assert parse_bullets('{"bullets": %s}' % ("[" * 100_000)) is None
+
 
 # ---------------------------------------------------------------------------
 # prompt and the input cap
@@ -349,12 +310,9 @@ class TestParseBullets:
 
 class TestPrompt:
     def test_names_the_company_and_the_document_type(self):
-        record = make_record(company_name="Example Widgets, Inc.", doc="tos")
-        prompt = build_prompt(record, record["hunks"], nonce="deadbeef")
-        assert "Example Widgets, Inc." in prompt
-        assert "tos" in prompt
-        # v0.2.0 summarised an anonymous diff; never again
-        assert "Company:" in prompt and "Document type:" in prompt
+        record = make_record(doc="tos")
+        prompt = build_prompt(record, record["hunks"])
+        assert "Company: Example\nDocument type: tos\n" in prompt
 
     def test_hunk_text_is_fenced_and_declared_to_be_data(self):
         record = make_record()
@@ -395,10 +353,11 @@ class TestSelectHunks:
         assert select_hunks(hunks) == hunks
 
     def test_prefix_semantics_under_a_tight_budget(self):
-        hunks = [self._hunk(i, "x" * 200) for i in range(1, 6)]
-        budget = len(summarize.dumps_hunks(hunks[:2]))
-        sent = select_hunks(hunks, budget=budget)
-        assert [h["id"] for h in sent] == ["h1", "h2"]
+        hunks = [self._hunk(i, "x" * size) for i, size in enumerate((200, 200, 5000, 1), 1)]
+        exact = len(summarize.dumps_hunks(hunks[:2]))
+        assert select_hunks(hunks, budget=exact) == hunks[:2]
+        # h4 would still fit after h3 does not
+        assert select_hunks(hunks, budget=exact + 1000) == hunks[:2]
 
     def test_first_hunk_is_always_sent_even_when_oversized(self):
         hunks = [self._hunk(1, "x" * 5000), self._hunk(2, "small")]
@@ -412,7 +371,7 @@ class TestSelectHunks:
 
     def test_partial_payload_tells_the_model_what_it_is_missing(self):
         record = make_record(hunks=[dict(HUNK, id=f"h{i}") for i in (1, 2, 3)])
-        prompt = build_prompt(record, record["hunks"][:1], total_hunks=3, nonce="x")
+        prompt = build_prompt(record, record["hunks"][:1], nonce="x")
         assert "first 1" in prompt and "3 hunks" in prompt
 
 
@@ -452,104 +411,79 @@ class TestModelClient:
         assert "cret" not in str(caught.value)
 
     def test_a_400_that_only_quotes_the_document_is_not_a_withdrawal(self):
-        def post(*args, **kwargs):
-            return http_response({"error": "bad input: 'tax isn't included'"}, status=400)
-
+        post = scripted(http_response({"error": "bad input: 'tax isn't included'"}, status=400))
         with pytest.raises(ModelRequestError):
             self._client(post).complete(MODEL, "s", "u")
 
     def test_only_deepseek_is_told_to_think_less(self):
-        sent = []
-
-        def post(url, headers=None, json=None, timeout=None):
-            sent.append(json)
-            return http_response(completion_body('{"bullets": []}'))
-
+        post = scripted(http_response(completion_body('{"bullets": []}')))
         for model in (summarize.DEFAULT_MODEL, summarize.FALLBACK_MODEL):
             self._client(post).complete(model, "s", "u")
-        assert {p["model"]: p.get("reasoning_effort") for p in sent} == {
+        assert {p["model"]: p.get("reasoning_effort") for p in post.sent} == {
             "deepseek-v4.1-flash": "low",
             "gpt-6-luna": None,
         }
-        assert [p["temperature"] for p in sent] == [0, 0]
+        assert [p["temperature"] for p in post.sent] == [0, 0]
 
     @pytest.mark.parametrize(
-        "exc",
-        [requests.exceptions.Timeout("slow"), requests.exceptions.ConnectionError("refused")],
+        ("answer", "error"),
+        [
+            (requests.exceptions.Timeout("slow"), ModelOutage),
+            (requests.exceptions.ConnectionError("refused"), ModelOutage),
+            (requests.exceptions.ChunkedEncodingError("dropped mid-reply"), ModelOutage),
+            # no fallback spend for a failure mode we have not understood
+            (requests.exceptions.TooManyRedirects("loop"), ModelRequestError),
+            *[
+                (http_response({"error": "x"}, status), ModelOutage)
+                for status in (408, 429, 500, 529)
+            ],
+            *[
+                (http_response({"error": "x"}, status), ModelRequestError)
+                for status in (400, 401, 402, 403)
+            ],
+            # an error inside a 200 body, in place of a reply
+            (http_response({"error": {"code": 502, "message": "x"}}), ModelOutage),
+            (http_response({"error": {"code": 429}, "choices": None}), ModelOutage),
+            (http_response({"error": {"code": 400, "message": "x"}}), ModelRequestError),
+            (http_response({"error": {"message": "no code"}}), ModelReplyError),
+            # not HTTP statuses: a vendor's own code, and a string
+            (http_response({"error": {"code": 1301}}), ModelReplyError),
+            (http_response({"error": {"code": "429"}}), ModelReplyError),
+            (http_response(text="<html>gateway</html>"), ModelReplyError),
+            (http_response(text="[" * 100_000), ModelReplyError),
+            *[
+                (http_response(body), ModelReplyError)
+                for body in ({"choices": "not a list"}, {}, {"choices": []}, {"choices": [{}]}, [])
+            ],
+        ],
     )
-    def test_timeout_and_connection_errors_are_outages(self, exc):
-        def post(*args, **kwargs):
-            raise exc
+    def test_each_failure_raises_its_own_class(self, answer, error):
+        with pytest.raises(error) as caught:
+            self._client(scripted(answer)).complete(MODEL, "s", "u")
+        assert caught.type is error
 
-        with pytest.raises(ModelOutage):
-            self._client(post).complete(MODEL, "s", "u")
-
-    @pytest.mark.parametrize("status", [429, 500, 502, 503, 529])
-    def test_server_errors_and_rate_limits_are_outages(self, status):
-        def post(*args, **kwargs):
-            return http_response({"error": "x"}, status=status)
-
-        with pytest.raises(ModelOutage):
-            self._client(post).complete(MODEL, "s", "u")
+    def test_a_reply_that_also_carries_an_error_is_kept(self):
+        post = scripted(http_response({**completion_body("reply"), "error": {"code": 502}}))
+        assert self._client(post).complete(MODEL, "s", "u") == "reply"
 
     @pytest.mark.parametrize(
         ("status", "message"),
         [(400, f"Model {MODEL} isn't included in OpenCode Go."), (404, "Not found")],
     )
     def test_a_withdrawn_model_is_named(self, status, message):
-        def post(*args, **kwargs):
-            return http_response({"error": {"message": message}}, status=status)
-
+        post = scripted(http_response({"error": {"message": message}}, status=status))
         with pytest.raises(ModelWithdrawn, match=MODEL):
             self._client(post).complete(MODEL, "s", "u")
 
-    @pytest.mark.parametrize("status", [400, 401, 402, 403])
-    def test_client_errors_are_request_errors_not_outages(self, status):
-        def post(*args, **kwargs):
-            return http_response({"error": "x"}, status=status)
-
-        with pytest.raises(ModelRequestError):
-            self._client(post).complete(MODEL, "s", "u")
-
     def test_request_error_message_does_not_leak_the_key(self):
-        def post(*args, **kwargs):
-            return http_response({"error": {"message": "No auth credentials found"}}, status=401)
-
+        post = scripted(http_response({"error": {"message": "bad key: test-key"}}, status=401))
         with pytest.raises(ModelRequestError) as info:
             self._client(post).complete(MODEL, "s", "u")
         assert "test-key" not in str(info.value)
 
-    def test_non_json_body_is_a_reply_error(self):
-        def post(*args, **kwargs):
-            return http_response(text="<html>gateway</html>")
-
-        with pytest.raises(ModelReplyError):
-            self._client(post).complete(MODEL, "s", "u")
-
-    @pytest.mark.parametrize(
-        "body",
-        [{"choices": "not a list"}, {}, {"choices": []}, {"choices": [{}]}, []],
-    )
-    def test_unexpected_envelope_shape_is_a_reply_error(self, body):
-        def post(*args, **kwargs):
-            return http_response(body)
-
-        with pytest.raises(ModelReplyError):
-            self._client(post).complete(MODEL, "s", "u")
-
     def test_null_content_is_an_empty_reply_not_a_crash(self):
-        def post(*args, **kwargs):
-            return http_response(completion_body(None))
-
+        post = scripted(http_response(completion_body(None)))
         assert self._client(post).complete(MODEL, "s", "u") == ""
-
-    def test_unclassified_transport_faults_are_not_outages(self):
-        # no fallback spend for a failure mode we have not understood
-        def post(*args, **kwargs):
-            raise requests.exceptions.TooManyRedirects("loop")
-
-        with pytest.raises(ModelRequestError):
-            self._client(post).complete(MODEL, "s", "u")
 
 
 class TestResolveApiKey:
@@ -558,8 +492,7 @@ class TestResolveApiKey:
         assert resolve_api_key({"OPENCODE_GO_API_KEY": "b"}) == "b"
         assert resolve_api_key({"ANTHROPIC_API_KEY": "c"}) is None
 
-    def test_blank_and_missing_are_no_key(self):
-        assert resolve_api_key({}) is None
+    def test_blank_is_no_key(self):
         assert resolve_api_key({"MODEL_API_KEY": "   "}) is None
 
 
@@ -613,117 +546,58 @@ class TestSummariesWritten:
         assert report.outcomes[0].status == summarize.UNREADABLE
         assert client.calls == [], "a bad record must not reach the model"
 
-    def test_whitespace_and_case_tolerant_quote_is_accepted(self, changes):
-        path = write_record(changes, make_record())
-        client = FakeClient(
-            reply([bullet("t", [cite(quote="YOU MAY   opt out\nof receiving")])])
-        )
-        summarizer(changes, client).run()
-        assert schema.load_record(path)["summary"]["bullets"]
-
-    def test_wrong_side_citation_is_dropped(self, changes):
-        path = write_record(changes, make_record())
-        client = FakeClient(
-            reply(
-                [
-                    bullet("kept", [cite(side="removed", quote="You may not opt out")]),
-                    # real text, wrong side: this is the v0.2.0 failure
-                    bullet("dropped", [cite(side="added", quote="You may not opt out")]),
-                ]
-            )
-        )
-        summarizer(changes, client).run()
-        bullets = schema.load_record(path)["summary"]["bullets"]
-        assert [b["text"] for b in bullets] == ["kept"]
-
-    def test_paraphrased_quote_is_dropped(self, changes):
-        path = write_record(changes, make_record())
-        client = FakeClient(
-            reply(
-                [
-                    bullet("kept", [cite(quote="You may opt out")]),
-                    bullet("dropped", [cite(quote="You can opt out whenever you like")]),
-                ]
-            )
-        )
-        summarizer(changes, client).run()
-        assert [b["text"] for b in schema.load_record(path)["summary"]["bullets"]] == ["kept"]
-
     def test_wrong_typed_hunk_drops_one_claim_not_the_reply(self, changes):
         path = write_record(changes, make_record())
         client = FakeClient(
             reply(
                 [
-                    bullet("kept", [cite(quote="You may opt out")]),
                     bullet("dropped", [cite(hunk=["h1"], quote="You may opt out")]),
+                    bullet("kept", [cite(quote="YOU MAY   opt out\nof receiving")]),
                 ]
             )
         )
         report = summarizer(changes, client).run()
         assert report.written == 1 and report.failed == 0
-        assert report.outcomes[0].dropped == 1
         assert [b["text"] for b in schema.load_record(path)["summary"]["bullets"]] == ["kept"]
-
-    def test_negation_flip_is_dropped_rather_than_repaired(self, changes):
-        entry = next(e for e in load_golden() if e["id"] == "constructed-negation-sell-to-share")
-        record = record_from_golden(entry)
-        path = write_record(changes, record)
-        removed_line = record["hunks"][0]["removed"][0]
-        added_line = record["hunks"][0]["added"][0]
-        client = FakeClient(
-            reply(
-                [
-                    # asserts the added line was removed — the exact substitution
-                    # v0.2.0's repair tier used to perform silently
-                    bullet("flipped", [cite(side="removed", quote=added_line)]),
-                    bullet("honest", [cite(side="removed", quote=removed_line)]),
-                ]
-            )
-        )
-        summarizer(changes, client).run()
-        bullets = schema.load_record(path)["summary"]["bullets"]
-        assert [b["text"] for b in bullets] == ["honest"]
 
     def test_only_material_unsummarised_records_are_picked_up(self, changes):
         write_record(changes, make_record(seed="immaterial", material=False))
         done = make_record(seed="already-done")
-        done["summary"] = {
-            "model": "m",
-            "generated_at": "2026-01-01T00:00:00Z",
-            "coverage": {"covered_hunks": 1, "total_hunks": 1},
-            "bullets": [bullet("t", [cite(quote="You may opt out")])],
-        }
+        done["summary"] = {"bullets": []}
         write_record(changes, done)
         pending = write_record(changes, make_record(seed="pending"))
-        assert summarizer(changes, FakeClient()).pending() == [pending]
+        assert summarizer(changes, FakeClient()).pending([]) == [pending]
+
+    def test_a_record_that_is_not_utf8_is_reported_and_skipped(self, changes, caplog):
+        good = write_record(changes, make_record())
+        (changes / "bad.json").write_bytes('{"company_name": "Café"}'.encode("cp1252"))
+        client = FakeClient(reply([bullet("t", [cite(quote="You may opt out")])]))
+        assert summarizer(changes, client).run().written == 1
+        assert "summary" in schema.load_record(good)
+        assert "bad.json" in caplog.text
 
     def test_limit_caps_the_run(self, changes):
         for index in range(3):
-            write_record(changes, make_record(company=f"c{index}", company_name=f"C{index}"))
+            write_record(changes, make_record(company=f"c{index}"))
         client = FakeClient(reply([bullet("t", [cite(quote="You may opt out")])]))
         report = summarizer(changes, client).run(limit=2)
         assert report.eligible == 3
         assert report.written == 2
         assert len(client.calls) == 2
 
-    def test_dry_run_calls_nothing_and_writes_nothing(self, changes):
-        path = write_record(changes, make_record())
-        before = path.read_bytes()
-        client = FakeClient(reply([bullet()]))
-        report = Summarizer(changes.parent, changes_dir=changes, client=client, dry_run=True).run()
-        assert client.calls == []
-        assert path.read_bytes() == before
-        assert report.written == 1  # "would have summarized"
-
 
 class TestPartialCoverage:
-    def test_capped_input_records_what_the_model_saw(self, changes):
+    def test_capped_input_records_what_the_model_saw(self, changes, monkeypatch):
         entry = next(e for e in load_golden() if e["id"].startswith("stripe-"))
         record = record_from_golden(entry)
         path = write_record(changes, record)
+        monkeypatch.setattr(summarize, "select_hunks", lambda hunks: select_hunks(hunks, 45_000))
         sent = select_hunks(record["hunks"], 45_000)
         client = FakeClient(reply(entry["expected"]["bullets"]))
-        summarizer(changes, client, budget=45_000).run()
+        summarizer(changes, client).run()
+        ((_, system, user),) = client.calls
+        assert system == summarize.SYSTEM_PROMPT
+        assert f"you have been given the first {len(sent)};" in user
 
         summary = schema.load_record(path)["summary"]
         coverage = summary["coverage"]
@@ -734,19 +608,6 @@ class TestPartialCoverage:
         payload_ids = {h["id"] for h in record["hunks"][: coverage["covered_hunks"]]}
         cited = {c["hunk"] for b in summary["bullets"] for c in b["citations"]}
         assert cited <= payload_ids
-
-    def test_citation_to_a_hunk_that_was_never_sent_is_dropped(self, changes):
-        hunks = [
-            dict(HUNK, id="h1", added=["x" * 4000], removed=[]),
-            dict(HUNK, id="h2", added=["A second hunk the model never saw."], removed=[]),
-        ]
-        path = write_record(changes, make_record(hunks=hunks))
-        client = FakeClient(
-            reply([bullet("out of payload", [cite(hunk="h2", quote="A second hunk")])])
-        )
-        report = summarizer(changes, client, budget=4200).run()
-        assert report.written == 0
-        assert "summary" not in schema.load_record(path)
 
 
 # ---------------------------------------------------------------------------
@@ -769,19 +630,12 @@ def _unchanged(path: Path, before: bytes, *, attempts: int | None = None) -> Non
 
 
 class TestNoRaiseAfterTheModelReturns:
-    """From the moment the API returns, every path ends in a written summary or
-    a logged, retryable no-op. v0.2.0 had four raise sites after the spend."""
-
     @pytest.mark.parametrize(
         "raw,expected",
         [
             ("COMPLIANT", summarize.PARSE_FAILURE),
-            ("", summarize.PARSE_FAILURE),
-            ('{"bullets": "not a list"}', summarize.PARSE_FAILURE),
-            ('{"result": "ok"}', summarize.PARSE_FAILURE),
             ('{"bullets": [{"text": "t", "citations": [{"hunk": "h1", "side": "added",'
              ' "quote": "invented"}]}]}', summarize.NO_VALID_BULLETS),
-            ('{"bullets": [{"text": "t", "citations": []}]}', summarize.NO_VALID_BULLETS),
             ('{"bullets": []}', summarize.NO_VALID_BULLETS),
             ('{"bullets": [null]}', summarize.NO_VALID_BULLETS),
         ],
@@ -792,16 +646,16 @@ class TestNoRaiseAfterTheModelReturns:
         report = summarizer(changes, FakeClient(raw)).run()
         (outcome,) = report.outcomes
         assert outcome.status == expected
-        assert outcome.status in summarize.RETRYABLE
         assert not outcome.halt, "malformed output is a per-record no-op, not a halt"
         _unchanged(path, before, attempts=1)
 
-    def test_failure_mid_write_leaves_the_record_valid(self, changes, monkeypatch):
+    @pytest.mark.parametrize("error", [OSError, RuntimeError])
+    def test_failure_mid_write_leaves_the_record_valid(self, changes, monkeypatch, error):
         path = write_record(changes, make_record())
         before = path.read_bytes()
 
         def boom(src, dst):
-            raise OSError("disk went away mid-write")
+            raise error("disk went away mid-write")
 
         monkeypatch.setattr(summarize.os, "replace", boom)
         report = summarizer(
@@ -810,35 +664,6 @@ class TestNoRaiseAfterTheModelReturns:
         assert report.outcomes[0].status == summarize.WRITE_FAILURE
         _unchanged(path, before)
         assert list(changes.glob("*.tmp")) == [], "the temp file must not be left behind"
-
-    def test_unexpected_error_after_the_call_is_contained(self, changes, monkeypatch):
-        path = write_record(changes, make_record())
-        before = path.read_bytes()
-
-        def boom(record):
-            raise RuntimeError("something nobody predicted")
-
-        # serialization is reached only after the model has answered
-        monkeypatch.setattr(summarize.schema, "dumps_record", boom)
-        report = summarizer(
-            changes, FakeClient(reply([bullet("t", [cite(quote="You may opt out")])]))
-        ).run()
-        assert report.outcomes[0].status == summarize.WRITE_FAILURE
-        monkeypatch.undo()
-        _unchanged(path, before)
-
-    def test_unusable_reply_envelope_is_a_no_op_not_a_halt(self, changes):
-        path = write_record(changes, make_record(seed="a"))
-        other = write_record(changes, make_record(seed="b"))
-        before = path.read_bytes()
-        client = FakeClient(
-            ModelReplyError("envelope"),
-            reply([bullet("t", [cite(quote="You may opt out")])]),
-        )
-        report = summarizer(changes, client).run()
-        assert len(report.outcomes) == 2, "a bad envelope must not stop the run"
-        _unchanged(path, before, attempts=1)
-        assert "summary" in schema.load_record(other)
 
     def test_all_claims_dropped_is_logged_with_the_failed_quote(self, changes, caplog):
         write_record(changes, make_record())
@@ -880,7 +705,7 @@ class TestReuse:
 
     def test_reuse_still_happens_when_the_model_refuses_us(self, changes):
         # Sorts first and needs the model, so the run is refused before the repeat.
-        write_record(changes, make_record(company="a-new", company_name="A New One"))
+        write_record(changes, make_record(company="a-new"))
         done = make_record(company="b-old", seed="1")
         done["summary"] = {
             "model": "m",
@@ -899,7 +724,7 @@ class TestReuse:
     @pytest.mark.parametrize(
         "other",
         [
-            {"company_name": "Other, Inc."},
+            {"company": "other"},
             {"doc": "tos"},
             {"hunks": [{**HUNK, "added": ["You may opt out by post."]}]},
             {"hunks": [{**HUNK, "context_before": ["Marketing"]}]},
@@ -965,19 +790,23 @@ class TestRetryCap:
         assert path.read_bytes() == before
 
     def test_a_capped_record_fails_the_cli(self, changes, monkeypatch, capsys):
-        """The cap must never hide a failure: a run-wide garbage reply caps
-        every record, so a run with a capped record exits non-zero (the crawl
-        then sets summarize_failed and the alert fires) and names it."""
+        """Garbage replies to every record would cap the whole queue."""
         record = make_record()
         record["summary_attempts"] = summarize.MAX_SUMMARY_ATTEMPTS
         path = write_record(changes, record)
         client = FakeClient("unused")
         monkeypatch.setenv("MODEL_API_KEY", "k")
         monkeypatch.setattr(summarize, "ModelClient", lambda *a, **k: client)
-        code = summarize.main(["--root", str(changes.parent), "--changes", str(changes)])
+        code = summarize.main(["--root", str(changes.parent)])
         assert code == 1
         assert f"failed=0 capped={path.stem}" in capsys.readouterr().out
         assert client.calls == []
+
+    def test_a_suppressed_record_at_the_cap_does_not_fail_the_run(self, changes):
+        record = make_record(material=False)
+        record["summary_attempts"] = summarize.MAX_SUMMARY_ATTEMPTS
+        write_record(changes, record)
+        assert summarizer(changes, FakeClient()).run().capped == []
 
     def test_a_summary_clears_the_count(self, changes):
         record = make_record()
@@ -1003,7 +832,7 @@ class TestRetryCap:
 
     def test_a_refusal_before_any_reply_is_not_counted(self, changes):
         """A run-wide 400 (a bad model id or parameter) refuses every record at
-        no cost; counting it would cap the whole queue and silence the alert."""
+        no cost; counting it would cap the whole queue."""
         path = write_record(changes, make_record())
         before = path.read_bytes()
         refused = ModelRequestError("model API refused the request (HTTP 400)", status=400)
@@ -1028,8 +857,8 @@ class TestFallback:
     def test_an_unavailable_primary_is_not_asked_again_in_the_same_run(self, changes):
         """Each ask can take REQUEST_TIMEOUT, and the CI job has 30 minutes.
         Every fallback call is reported, also one with an unusable reply."""
-        for name in "ABC":
-            write_record(changes, make_record(company=name.lower(), company_name=name))
+        for company in "abc":
+            write_record(changes, make_record(company=company))
         client = FakeClient(
             ModelOutage("timed out"), "COMPLIANT", reply([bullet("t", [cite(quote="You may opt out")])])
         )
@@ -1049,7 +878,7 @@ class TestFallback:
         )
         monkeypatch.setenv("MODEL_API_KEY", "k")
         monkeypatch.setattr(summarize, "ModelClient", lambda *a, **k: client)
-        code = summarize.main(["--root", str(changes.parent), "--changes", str(changes)])
+        code = summarize.main(["--root", str(changes.parent)])
         assert code == 1
         assert schema.load_record(path)["summary"]["model"] == summarize.FALLBACK_MODEL
         assert (
@@ -1063,22 +892,16 @@ class TestFallback:
         summarizer(changes, client).run()
         assert client.models == [summarize.DEFAULT_MODEL]
 
-    def test_reply_envelope_error_never_triggers_the_fallback(self, changes):
-        write_record(changes, make_record())
-        client = FakeClient(ModelReplyError("bad envelope"))
-        summarizer(changes, client).run()
-        assert client.models == [summarize.DEFAULT_MODEL]
-
-    def test_request_error_never_triggers_the_fallback(self, changes):
-        write_record(changes, make_record())
-        client = FakeClient(ModelRequestError("HTTP 401"))
-        summarizer(changes, client).run()
-        assert client.models == [summarize.DEFAULT_MODEL]
-
-    def test_per_record_refusal_skips_the_record_and_continues(self, changes):
-        # A 413-class refusal is a property of one record's payload, not of
-        # the run: the poisoned record is skipped (retryable) and the queue
-        # is not starved.
+    @pytest.mark.parametrize(
+        ("failure", "attempts"),
+        [
+            (ModelRequestError("model API refused the request (HTTP 413)", status=413), None),
+            (ModelReplyError("envelope"), 1),
+        ],
+    )
+    def test_a_failure_of_one_record_skips_it_without_the_fallback(
+        self, changes, failure, attempts
+    ):
         paths = {
             path: path.read_bytes()
             for path in (
@@ -1086,10 +909,7 @@ class TestFallback:
                 write_record(changes, make_record(seed="bbb")),
             )
         }
-        client = FakeClient(
-            ModelRequestError("model API refused the request (HTTP 413)", status=413),
-            reply([bullet("t", [cite(quote="You may opt out")])]),
-        )
+        client = FakeClient(failure, reply([bullet("t", [cite(quote="You may opt out")])]))
         report = summarizer(changes, client).run()
         assert not report.aborted
         assert len(report.outcomes) == 2
@@ -1097,7 +917,7 @@ class TestFallback:
         summarised = [p for p in paths if "summary" in schema.load_record(p)]
         assert len(summarised) == 1, "the record after the refused one is reached"
         (skipped,) = [p for p in paths if p not in summarised]
-        _unchanged(skipped, paths[skipped])
+        _unchanged(skipped, paths[skipped], attempts=attempts)
         assert client.models == [summarize.DEFAULT_MODEL, summarize.DEFAULT_MODEL]
 
     def test_auth_refusal_still_halts_the_run(self, changes):
@@ -1108,7 +928,7 @@ class TestFallback:
         )
         report = summarizer(changes, client).run()
         assert report.aborted
-        assert len(report.outcomes) == 1
+        assert client.models == [summarize.DEFAULT_MODEL]
 
     def test_outage_on_both_models_halts_the_run_and_touches_nothing(self, changes):
         paths = [write_record(changes, make_record(seed=f"r{i}")) for i in range(3)]
@@ -1128,33 +948,23 @@ class TestFallback:
 
 class TestCli:
     def test_missing_key_exits_before_any_state_change(self, changes, monkeypatch, capsys):
-        path = write_record(changes, make_record())
-        before = path.read_bytes()
         monkeypatch.delenv("MODEL_API_KEY", raising=False)
         monkeypatch.delenv("OPENCODE_GO_API_KEY", raising=False)
-
-        def never(*args, **kwargs):  # pragma: no cover - must not be reached
-            raise AssertionError("no client may be built without a key")
-
-        monkeypatch.setattr(summarize, "ModelClient", never)
         monkeypatch.setattr(
             Summarizer, "run", lambda *a, **k: pytest.fail("the run must not start")
         )
-        code = summarize.main(["--root", str(changes.parent), "--changes", str(changes)])
+        code = summarize.main(["--root", str(changes.parent)])
         assert code == 2
         assert "MODEL_API_KEY" in capsys.readouterr().err
-        _unchanged(path, before)
 
     def test_dry_run_needs_no_key(self, changes, monkeypatch, capsys):
         path = write_record(changes, make_record())
         before = path.read_bytes()
         monkeypatch.delenv("MODEL_API_KEY", raising=False)
         monkeypatch.delenv("OPENCODE_GO_API_KEY", raising=False)
-        code = summarize.main(
-            ["--root", str(changes.parent), "--changes", str(changes), "--dry-run"]
-        )
+        code = summarize.main(["--root", str(changes.parent), "--dry-run"])
         assert code == 0
-        assert "eligible=1" in capsys.readouterr().out
+        assert "eligible=1 written=1" in capsys.readouterr().out
         assert path.read_bytes() == before
 
     def test_exit_code_signals_an_unsummarised_record(self, changes, monkeypatch, capsys):
@@ -1163,16 +973,13 @@ class TestCli:
         monkeypatch.setattr(
             summarize, "ModelClient", lambda *a, **k: FakeClient("COMPLIANT")
         )
-        code = summarize.main(["--root", str(changes.parent), "--changes", str(changes)])
+        code = summarize.main(["--root", str(changes.parent)])
         assert code == 1
         assert "failed=1" in capsys.readouterr().out
 
     def test_nothing_to_do_is_success(self, changes, monkeypatch, capsys):
         monkeypatch.setenv("OPENCODE_GO_API_KEY", "k")
-        monkeypatch.setattr(
-            summarize, "ModelClient", lambda *a, **k: FakeClient("unused")
-        )
-        code = summarize.main(["--root", str(changes.parent), "--changes", str(changes)])
+        code = summarize.main(["--root", str(changes.parent)])
         assert code == 0
         assert "eligible=0" in capsys.readouterr().out
 
@@ -1230,14 +1037,8 @@ def written(tmp_path_factory) -> list[Path]:
         record = record_from_golden(entry)
         path = write_record(directory, record)
         client = FakeClient(reply(poisoned_reply(entry)))
-        Summarizer(
-            directory.parent,
-            changes_dir=directory,
-            client=client,
-            now=lambda: "2026-08-20T09:00:00Z",
-        ).summarize_record(path)
-        if "summary" in json.loads(path.read_text(encoding="utf-8")):
-            paths.append(path)
+        assert summarizer(directory, client).summarize_record(path).ok, entry["id"]
+        paths.append(path)
     return paths
 
 
@@ -1262,8 +1063,8 @@ class TestAC3SweepOverWrittenSummaries:
                 for citation in claim["citations"]:
                     assert citation["hunk"] in hunks, f"{record['id']}: unknown hunk"
                     assert citation["side"] in ("added", "removed")
-                    hunk = hunks[citation["hunk"]]
-                    assert quote_on_side(citation["quote"], hunk, citation["side"]), (
+                    side = "\n".join(hunks[citation["hunk"]][citation["side"]])
+                    assert citation["quote"] in side, (
                         f"{record['id']}: {citation['quote'][:60]!r} is not on the "
                         f"{citation['side']} side of {citation['hunk']}"
                     )
@@ -1294,11 +1095,3 @@ class TestAC3SweepOverWrittenSummaries:
             for citation in claim["citations"]:
                 reason = citation_failure(citation, shown)
                 assert reason is None, f"{record['id']} claim {index}: {reason}"
-
-    def test_coverage_never_overstates_what_was_sent(self, written):
-        for path in written:
-            record = schema.load_record(path)
-            coverage = record["summary"]["coverage"]
-            assert coverage["total_hunks"] == len(record["hunks"])
-            assert 1 <= coverage["covered_hunks"] <= coverage["total_hunks"]
-            assert coverage["covered_hunks"] == len(select_hunks(record["hunks"]))

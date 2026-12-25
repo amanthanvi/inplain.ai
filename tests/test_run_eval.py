@@ -5,8 +5,6 @@ No network: the HTTP call is injected into ``call_model``/``run_model`` as
 tests/test_summarize.py drives ModelClient.
 """
 
-from __future__ import annotations
-
 import json
 
 import pytest
@@ -15,14 +13,7 @@ import requests
 import run_eval  # via the eval/ sys.path entry in conftest.py
 from inplain import summarize
 
-
-def http_response(payload=None, status=200) -> requests.Response:
-    response = requests.Response()
-    response.status_code = status
-    response.reason = "Test"
-    response._content = json.dumps(payload or {}).encode("utf-8")
-    response.headers["Content-Type"] = "application/json"
-    return response
+from .test_summarize import http_response, scripted
 
 
 def completion(content='{"bullets": []}', provider="google-ai-studio") -> dict:
@@ -37,25 +28,9 @@ def completion(content='{"bullets": []}', provider="google-ai-studio") -> dict:
     }
 
 
-def scripted(*items):
-    """A fake ``post`` that answers with each item in turn (the last one
-    repeats) and records every payload it was sent."""
-    sent = []
-
-    def post(url, headers=None, json=None, timeout=None):
-        sent.append(json)
-        item = items[min(len(sent) - 1, len(items) - 1)]
-        if isinstance(item, Exception):
-            raise item
-        return item
-
-    post.sent = sent
-    return post
-
-
 @pytest.fixture(autouse=True)
 def no_backoff(monkeypatch):
-    monkeypatch.setattr(run_eval, "RETRY_BACKOFF", (0, 0, 0))
+    monkeypatch.setattr(run_eval.time, "sleep", lambda seconds: None)
 
 
 def call(model, post):
@@ -112,21 +87,38 @@ def test_models_that_reject_sampling_get_no_temperature(model):
     call(model, post)
     (payload,) = post.sent
     assert "temperature" not in payload
-    assert payload["provider"]["order"] == [run_eval.PROVIDER_PINS[model]]
 
 
-def test_unpinned_model_runs_unpinned_with_a_warning(capsys):
-    post = scripted(http_response(completion()))
-    entries = run_eval.load_golden(limit=1)
-    run_eval.run_model(entries, "openrouter", "test-key", "vendor/unlisted", post)
-    assert "provider" not in post.sent[0]
-    assert "WARNING: vendor/unlisted has no provider pin" in capsys.readouterr().out
+def test_an_unpinned_model_is_refused_before_any_call(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
+    with pytest.raises(SystemExit, match="vendor/unlisted.*PROVIDER_PINS"):
+        run_eval.main(["--model", "x-ai/grok-4.7", "vendor/unlisted"])
+
+
+def test_the_id_picks_the_provider_and_the_recorded_method_is_that_providers(
+    tmp_path, monkeypatch
+):
+    for name in ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "MODEL_API_KEY"):
+        monkeypatch.setenv(name, "k")
+    monkeypatch.setattr(requests, "post", scripted(http_response(completion())))
+    methods = {}
+    for model, provider in (("x-ai/grok-4.7", "openrouter"), (summarize.DEFAULT_MODEL, "opencode")):
+        out = tmp_path / provider
+        assert run_eval.main(["--pass", "1", "--model", model, "--out", str(out)]) == 0
+        recorded = json.loads((out / "pass1.json").read_text())
+        assert recorded["models"][model]["transport"] == provider
+        assert json.loads((out / "aggregate.json").read_text())["method"] == recorded["method"]
+        methods[provider] = recorded["method"]
+    assert "data collection denied" in methods["openrouter"]
+    assert "pinned" not in methods["opencode"]
+    assert f"reasoning_effort low for {summarize.DEFAULT_MODEL}" in methods["opencode"]
 
 
 def test_408_429_5xx_timeouts_and_dropped_connections_are_retried_three_times():
     post = scripted(
         http_response(status=429),
-        http_response(status=503),
+        http_response({"error": {"code": 502, "message": "Provider returned error"}}),
         requests.exceptions.Timeout("slow"),
         http_response(completion()),
     )
@@ -137,9 +129,10 @@ def test_408_429_5xx_timeouts_and_dropped_connections_are_retried_three_times():
     post = scripted(
         http_response(status=408),
         requests.exceptions.ConnectionError("read timed out"),
+        requests.exceptions.ChunkedEncodingError("dropped mid-reply"),
         http_response(completion()),
     )
-    assert call("google/gemini-3.8-flash", post)["attempts"] == 3
+    assert call("google/gemini-3.8-flash", post)["attempts"] == 4
 
     exhausted = scripted(http_response(status=502))
     with pytest.raises(run_eval.CallFailed, match="gave up after 3 retries"):
@@ -194,7 +187,12 @@ def test_each_pass_gets_its_own_file_and_the_aggregate_spans_them(tmp_path):
         result = recorded["models"]["google/gemini-3.7-flash"]
         assert [c["entry"] for c in result["calls"]] == [e["id"] for e in entries]
         assert result["calls"][0]["served_provider"] == "google-ai-studio"
-        assert result["request"]["provider"] == PINNED
+        assert result["request"] == {
+            "model": "google/gemini-3.7-flash",
+            "max_tokens": summarize.MAX_OUTPUT_TOKENS,
+            "temperature": 0,
+            "provider": PINNED,
+        }
         assert result["calls"][0]["shown_hunks"] == len(entries[0]["hunks"])
     aggregate = json.loads((tmp_path / "aggregate.json").read_text())
     assert aggregate["passes"] == {
@@ -220,6 +218,17 @@ def test_the_key_never_reaches_an_error_or_the_results(key):
     assert "[key]" in str(info.value)
 
 
+@pytest.mark.parametrize("status", [200, 400])
+def test_a_key_the_provider_echoes_is_redacted_before_the_text_is_cut(status):
+    body = {"error": {"code": "bad", "message": "x" * 250 + "sk-" + "s" * 60}}
+    with pytest.raises(run_eval.CallFailed) as info:
+        run_eval.call_model(
+            "openrouter", "sk-" + "s" * 60, "x-ai/grok-4.7", "p",
+            scripted(http_response(body, status=status)),
+        )
+    assert "sk-" not in str(info.value)
+
+
 def test_a_wrong_typed_hunk_id_drops_its_claim_alone_as_in_production():
     entries = run_eval.load_golden(limit=1)
     reply = '{"bullets": [{"text": "t", "citations": [{"hunk": ["h1"], "side": "added", "quote": "q"}]}]}'
@@ -230,16 +239,15 @@ def test_a_wrong_typed_hunk_id_drops_its_claim_alone_as_in_production():
     assert record["score"]["valid_citations"] == record["score"]["kept_bullets"] == 0
 
 
-def test_a_reply_the_gate_raises_on_loses_every_claim_not_the_run(monkeypatch):
-    def raises(bullets, hunks):
-        raise TypeError("unwalkable")
-
-    monkeypatch.setattr(run_eval.summarize, "review_bullets", raises)
+@pytest.mark.parametrize("where", ["reply", "body"])
+def test_json_the_parser_refuses_fails_its_entry_not_the_pass(where):
+    too_deep = '{"bullets": %s}' % ("[" * 100_000)
+    response = http_response(completion(too_deep))
+    if where == "body":
+        response._content = too_deep.encode()
     entries = run_eval.load_golden(limit=1)
-    post = scripted(http_response(completion('{"bullets": []}')))
-    (record,) = run_eval.run_model(entries, "openrouter", "k", "x-ai/grok-4.7", post)
+    (record,) = run_eval.run_model(entries, "openrouter", "k", "x-ai/grok-4.7", scripted(response))
     assert record["score"]["parse_failure"]
-    assert record["malformed"] == "unwalkable"
 
 
 def test_a_non_object_bullet_drops_alone_as_in_production():
@@ -259,26 +267,39 @@ def test_a_results_directory_of_another_method_is_refused_before_any_call(
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
     monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
     with pytest.raises(SystemExit, match="another method"):
-        run_eval.main(
-            ["--provider", "openrouter", "--out", str(tmp_path), "--pass", "2",
-             "--model", "x-ai/grok-4.7"]
-        )
+        run_eval.main(["--out", str(tmp_path), "--pass", "2", "--model", "x-ai/grok-4.7"])
 
 
-def test_an_anthropic_record_stores_no_prompt(tmp_path):
-    run_eval.record_pass(tmp_path, 1, "anthropic", "claude-x", [])
-    recorded = json.loads((tmp_path / "pass1.json").read_text())
-    assert set(recorded["models"]["claude-x"]["request"]) == {"model", "max_tokens"}
+def test_a_pass_with_other_request_settings_is_refused_before_any_call(tmp_path, monkeypatch):
+    recorded = {
+        "pass": 1,
+        "method": run_eval.METHODS["openrouter"],
+        "models": {"x-ai/grok-4.7": {"request": {"provider": {"order": ["other"]}}}},
+    }
+    run_eval.write_json(tmp_path / "pass1.json", recorded)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
+    with pytest.raises(SystemExit, match="other request settings"):
+        run_eval.main(["--out", str(tmp_path), "--pass", "2", "--model", "x-ai/grok-4.7"])
 
 
 def test_a_recorded_pass_is_refused_before_any_call(tmp_path, monkeypatch):
     run_eval.write_json(
         tmp_path / "pass1.json",
-        {"pass": 1, "method": run_eval.METHOD, "models": {"x-ai/grok-4.7": {"calls": []}}},
+        {
+            "pass": 1,
+            "method": run_eval.METHODS["openrouter"],
+            "models": {"x-ai/grok-4.7": {"calls": []}},
+        },
     )
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
     monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
     with pytest.raises(SystemExit, match="never overwritten"):
-        run_eval.main(
-            ["--provider", "openrouter", "--out", str(tmp_path), "--model", "x-ai/grok-4.7"]
-        )
+        run_eval.main(["--out", str(tmp_path), "--model", "x-ai/grok-4.7"])
+
+
+def test_a_limit_below_one_is_refused_before_any_call(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
+    with pytest.raises(SystemExit, match="2"):
+        run_eval.main(["--limit", "0", "--model", "x-ai/grok-4.7"])
