@@ -595,10 +595,7 @@
   "id": "ebay-privacy-b50846d",
   "materiality": {
     "added_chars": 64376,
-    "effective_date_change": {
-      "from": "2024-04-08",
-      "to": "2025-04-21"
-    },
+    "effective_date_change": null,
     "material": true,
     "reason": "added_prose_exceeds_sentence_threshold",
     "removed_chars": 57769,

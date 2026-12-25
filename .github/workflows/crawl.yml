@@ -1,12 +1,9 @@
-# T6 — the scheduled runtime. There is no always-on process: this workflow IS
-# the product's runtime (SPEC §4). It crawls, detects, summarizes, rebuilds the
-# static site, pushes the resulting commits, and deploys.
+# The product's runtime: there is no always-on process (SPEC §4).
 #
 # Loop protection (docs/hosting.md §1): the push uses the workflow's own
 # GITHUB_TOKEN, and GitHub does not start new workflow runs for events caused
 # by GITHUB_TOKEN. NEVER swap this push credential for a PAT or a GitHub App
-# token — that would re-arm the crawl-commit → ci.yml loop. ci.yml's
-# paths-ignore on documents/** and changes/** is the belt-and-braces layer.
+# token — every crawl would then start a ci.yml run and a second deploy.
 name: crawl
 
 on:
@@ -56,10 +53,12 @@ jobs:
       - name: Check out full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The branch, not the default (the commit that triggered the run): a
+          # run queued behind another must start from what that one pushed.
+          ref: ${{ github.ref_name }}
           # detect walks the git history of documents/, and the push below
           # needs the (default) persisted GITHUB_TOKEN credentials.
           fetch-depth: 0
-          persist-credentials: true
 
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -77,17 +76,9 @@ jobs:
 
       - name: Crawl the catalog (commits one snapshot per changed document)
         run: |
-          set +e
-          python -m inplain.crawl | tee "$RUNNER_TEMP/crawl-report.txt"
-          status=$?
-          set -e
-          {
-            echo "## Crawl report"
-            echo '```'
-            cat "$RUNNER_TEMP/crawl-report.txt"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
+          printf '## Crawl report\n```\n' >> "$GITHUB_STEP_SUMMARY"
+          # pipefail, from `shell: bash` above, keeps the crawl's exit code.
+          python -m inplain.crawl | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Rebase the snapshots onto the latest main
         # main may have moved during the run (a merge), which would reject
@@ -103,11 +94,7 @@ jobs:
 
       - name: Commit change records
         run: |
-          # First snapshots produce no change records, so changes/ may not
-          # exist yet (git add on a missing pathspec is an error).
-          if [ -d changes ]; then
-            git add changes/
-          fi
+          git add changes/
           if git diff --cached --quiet; then
             echo "no new change records"
           else
@@ -116,22 +103,16 @@ jobs:
 
       - name: Push the archive (snapshots + change records)
         id: push_archive
-        # BEFORE summarize on purpose: the archive must never be hostage to
-        # the model provider. GITHUB_TOKEN on purpose (see the header): its
-        # pushes trigger no workflow runs. Nothing to push is a normal,
-        # successful outcome.
+        # BEFORE summarize on purpose (see the job comment). Nothing to push
+        # is a normal, successful outcome.
         run: git push origin "HEAD:$GITHUB_REF_NAME"
 
       - name: Summarize new change records
         id: summarize
         env:
           MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
-        # A summarize failure does NOT fail this job: the archive is already
-        # pushed, records publish honestly summary-less (feeds and pages both
-        # carry a "no validated summary" state), and every unsummarised
-        # record is retried on the next run (up to MAX_SUMMARY_ATTEMPTS paid
-        # failures per record, inplain/summarize.py). The failure is surfaced through
-        # the alert job via the summarize_failed output instead.
+        # A failure does NOT fail this job: the alert job reports it, through
+        # the summarize_failed output.
         run: |
           if [ -z "${MODEL_API_KEY}" ]; then
             note="MODEL_API_KEY secret is not set; summarize skipped. Records stay retryable — the next run with a key summarizes them."
@@ -142,8 +123,11 @@ jobs:
             echo "summarize_failed=skipped" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # Cut off here, a long run still publishes the summaries it finished.
+          # The job's own limit would lose them, and the other steps need
+          # about 5 of its 30 minutes. Each record is written atomically.
           set +e
-          python -m inplain.summarize | tee "$RUNNER_TEMP/summarize-report.txt"
+          timeout 20m python -m inplain.summarize | tee "$RUNNER_TEMP/summarize-report.txt"
           status=$?
           set -e
           {
@@ -154,7 +138,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then
             echo "summarize_failed=true" >> "$GITHUB_OUTPUT"
-            echo "::warning::summarize needs attention (exit $status): it left records unsummarised or its primary model was withdrawn. The next run retries, except any record listed as capped= (docs/operations.md)"
+            echo "::warning::summarize needs attention (exit $status, where 124 means out of time): it left records unsummarised or its primary model was withdrawn. The next run retries, except any record listed as capped= (docs/operations.md)"
           else
             echo "summarize_failed=false" >> "$GITHUB_OUTPUT"
           fi
@@ -162,9 +146,7 @@ jobs:
       - name: Commit and push summaries
         id: push_summaries
         run: |
-          if [ -d changes ]; then
-            git add changes/
-          fi
+          git add changes/
           if git diff --cached --quiet; then
             echo "no new summaries"
           else
@@ -174,29 +156,18 @@ jobs:
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
 
+      - name: Get what was merged during the run
+        # A merge deploys itself, and this run's deploy must not undo that.
+        run: git pull --rebase --autostash origin "$GITHUB_REF_NAME"
+
       - name: Build the static site (feeds are written by the site build)
         run: python -m inplain.site
-
-      # --- deploy: gated on the DEPLOY_PAGES repository variable so the same
-      # workflow works while the repo is private (Pages unavailable on Free)
-      # and after it goes public (hosting.md §3, §7).
-      - name: Configure GitHub Pages
-        if: vars.DEPLOY_PAGES == 'true'
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Upload Pages artifact
         if: vars.DEPLOY_PAGES == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site/
-
-      - name: Upload site as a build artifact (Pages deploy disabled)
-        if: vars.DEPLOY_PAGES != 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: site
-          path: _site/
-          retention-days: 14
 
   deploy:
     needs: crawl
@@ -249,7 +220,7 @@ jobs:
             *) archive="unknown, check the run" ;;
           esac
           case "$SUMMARIZE_FAILED/$SUMMARIES_PUSH" in
-            true/success) summaries="failed, so some records have no summary" ;;
+            true/success) summaries="failed, so some records have no summary or the primary model was withdrawn" ;;
             true/failure | true/skipped) summaries="failed, and any that were written were not pushed" ;;
             true/*) summaries="failed, check the run for any that were written" ;;
             skipped/*) summaries="skipped, the MODEL_API_KEY secret is not set" ;;
@@ -273,12 +244,13 @@ jobs:
 
           Close this issue once one run after the latest alert here has done all of this:
           - pushed the archive
-          - run summarize, with \`failed=0\` and no \`aborted\` or \`capped\` in its report, and \`written\` above 0 if any alert on this issue says summaries failed
+          - run summarize, with \`failed=0\` and no \`aborted\`, \`capped\` or \`withdrawn\` in its report, and \`written\` above 0 if any alert on this issue says summaries failed
           - deployed the site
 
           A green run alone is not proof, because it stays green when summaries fail or are skipped. See docs/operations.md."
+          # Only the bot's own issue: anyone can open one with this title.
           number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
-            --search "in:title \"$TITLE\"" --json number,title \
+            --search "in:title \"$TITLE\" author:app/github-actions" --json number,title \
             --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
           if [ -n "$number" ]; then
             gh issue comment "$number" --repo "$GITHUB_REPOSITORY" \
@@ -295,11 +267,7 @@ jobs:
             number="${url##*/}"
             echo "created issue #$number"
           fi
-          # Pin it so it cannot scroll out of sight. Best-effort: pinning
-          # fails when the 3-pin limit is hit or it is already pinned.
-          node_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$number" --jq .node_id)
-          # shellcheck disable=SC2016  # $id is a GraphQL variable, not shell
-          gh api graphql \
-            -f query='mutation($id: ID!) { pinIssue(input: {issueId: $id}) { issue { number } } }' \
-            -f id="$node_id" \
-            || echo "could not pin issue #$number (already pinned or pin limit reached)"
+          # Pin it so it cannot scroll out of sight. Best-effort: a repository
+          # can have only three pinned issues.
+          gh issue pin "$number" --repo "$GITHUB_REPOSITORY" \
+            || echo "could not pin issue #$number"

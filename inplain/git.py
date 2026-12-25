@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from .crawl import Document
 
 _MESSAGE_COMPANY = re.compile(r"^company:\s*(?P<name>.+?)\s*\((?P<slug>[^)]+)\)\s*$", re.M)
@@ -64,9 +64,6 @@ class Git:
 
     # -- writing (T1) -------------------------------------------------------
 
-    def head(self) -> str:
-        return self._run("rev-parse", "HEAD").decode("ascii", "replace").strip()
-
     def has_changes(self, relpath: str) -> bool:
         """True when the working tree copy differs from what is committed."""
         return bool(self._run("status", "--porcelain", "--", relpath).strip())
@@ -79,18 +76,24 @@ class Git:
         """
         self._run("add", "--", relpath)
         self._run("commit", "--no-verify", "-m", message, "--", relpath)
-        return self.head()
+        return self._run("rev-parse", "HEAD").decode().strip()
 
     # -- reading (T2) -------------------------------------------------------
 
-    def document_commits(self, docs_relpath: str) -> list[tuple[str, str, str, list[str]]]:
-        """(sha, author_date_iso, message, files) for every commit that
-        touched ``docs_relpath``, oldest first."""
+    def document_commits(
+        self, docs_relpath: str
+    ) -> list[tuple[str, str, str, list[tuple[str, str, str]]]]:
+        """(sha, author_date_iso, message, [(path, old_blob, new_blob)]) for
+        every commit that touched ``docs_relpath``, oldest first. A deleted
+        file is not listed: it has no Snapshot to read."""
         out = self._run(
             "log",
             "--reverse",
             "--format=%x1e%H%x1f%aI%x1f%B%x1f",
-            "--name-only",
+            "--raw",
+            "--no-abbrev",
+            "--no-renames",
+            "--diff-filter=d",
             "--",
             docs_relpath,
         ).decode("utf-8", "replace")
@@ -98,8 +101,13 @@ class Git:
         for chunk in out.split("\x1e"):
             if not chunk.strip():
                 continue
-            sha, author_date, message, names = chunk.split("\x1f", 3)
-            files = [line.strip() for line in names.splitlines() if line.strip()]
+            sha, author_date, message, raw = chunk.split("\x1f", 3)
+            files = []
+            for line in raw.split("\n"):
+                if line.startswith(":"):
+                    fields, path = line.split("\t", 1)
+                    _, _, old_blob, new_blob, _ = fields.split()
+                    files.append((path, old_blob, new_blob))
             commits.append((sha.strip(), author_date.strip(), message, files))
         return commits
 
