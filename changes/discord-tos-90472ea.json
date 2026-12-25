@@ -439,7 +439,7 @@
       "headline": "Discord now says it can remove your content for any reason",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "Terms start December 15, 2026. You have 30 days from December 22, 2026 to email Discord if you want to keep the right to take disputes to court instead of arbitration.",
+      "overview": "The new terms start December 15, 2026. To keep the right to go to court instead of arbitration, you have to email Discord within 30 days of December 22, 2026.",
       "points": [
         {
           "line": "You can opt out of arbitration by email within 30 days of December 22, 2026",
@@ -450,7 +450,7 @@
           "new": true
         },
         {
-          "line": "Discord no longer limits parents' responsibility to use they allowed",
+          "line": "Parents are now responsible for all use by their child, not only use they allowed",
           "new": true
         },
         {

@@ -494,10 +494,14 @@ def passage(hunk: dict[str, Any], quotes: Sequence[Quote] = (), *, fresh: bool =
     those paragraphs in full when anything was left out of them."""
     hunk = _quoted_lines(hunk, quotes)
     whole = segments(hunk)
-    parts = whole if is_minor(hunk) else _settle(whole)
+    parts = _settle(whole)
+    if not any(kind for kind, _ in parts):  # punctuation is all there is to show
+        parts = whole
     chosen = _choose(parts, quotes, PAGE)
     before, cut_before = _show(parts, chosen, "removed")
     now, cut_now = _show(parts, chosen, "added")
+    if before is None and now is None:  # the same words, laid out another way
+        now = escape(" ".join(_clean(hunk["added"] or hunk["removed"])))
     view = {"id": hunk["id"] if fresh else None, "before": before, "now": now, "full": None}
     if cut_before or cut_now or parts != whole:
         everything = [[(0, len(text))] for _, text in whole]

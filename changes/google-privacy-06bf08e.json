@@ -220,7 +220,7 @@
       "headline": "Google may get your age range from other companies",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "It uses this for age-appropriate experiences. Google also says it anonymizes data where possible before using it to improve services and no longer says its legal team reviews every government request.",
+      "overview": "It uses this to fit what you see to your age. Google also dropped the line saying its legal team reviews every government request for data.",
       "points": [
         {
           "line": "Google may get your age range from other companies for age-appropriate services",

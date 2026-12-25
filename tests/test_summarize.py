@@ -405,10 +405,10 @@ class TestSelectHunks:
         sent = select_hunks(hunks, budget=100)
         assert [h["id"] for h in sent] == ["h1"]
 
-    def test_real_wholesale_rewrite_exceeds_the_budget(self):
+    def test_a_real_wholesale_rewrite_is_read_whole(self):
         entry = next(e for e in load_golden() if e["id"].startswith("stripe-"))
-        sent = select_hunks(entry["hunks"])
-        assert 0 < len(sent) < len(entry["hunks"])
+        assert select_hunks(entry["hunks"]) == entry["hunks"]
+        assert 0 < len(select_hunks(entry["hunks"], 45_000)) < len(entry["hunks"])
 
     def test_partial_payload_tells_the_model_what_it_is_missing(self):
         record = make_record(hunks=[dict(HUNK, id=f"h{i}") for i in (1, 2, 3)])
@@ -721,9 +721,9 @@ class TestPartialCoverage:
         entry = next(e for e in load_golden() if e["id"].startswith("stripe-"))
         record = record_from_golden(entry)
         path = write_record(changes, record)
-        sent = select_hunks(record["hunks"])
+        sent = select_hunks(record["hunks"], 45_000)
         client = FakeClient(reply(entry["expected"]["bullets"]))
-        summarizer(changes, client).run()
+        summarizer(changes, client, budget=45_000).run()
 
         summary = schema.load_record(path)["summary"]
         coverage = summary["coverage"]

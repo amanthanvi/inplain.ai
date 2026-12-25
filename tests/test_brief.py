@@ -95,6 +95,13 @@ def test_a_reply_that_breaks_a_rule_is_not_stored(tmp_path: Path, bad: str) -> N
     assert stored(path) is None
 
 
+def test_digits_in_the_fence_do_not_excuse_an_invented_number(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(brief.secrets, "token_hex", lambda size: "ab90cd")
+    path = make(tmp_path, "a" * 40)
+    client = Client(reply(headline="Example keeps your data for 90 days"))
+    assert brief.run(tmp_path, client, read)["failed"] == 1 and stored(path) is None
+
+
 def test_the_same_points_are_not_paid_for_twice(tmp_path: Path) -> None:
     first, second = (make(tmp_path, c * 40, date=d) for c, d in (("a", "2026-05-01"), ("b", "2026-05-09")))
     report = brief.run(tmp_path, Client(reply()), read)

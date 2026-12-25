@@ -877,17 +877,17 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T04:55:09Z",
-      "headline": "Reddit now says it can use your posts for AI uses beyond training",
+      "headline": "Reddit can use your posts for other AI purposes, not just training",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "From December 15, 2026. You may also use Reddit only through the features and tools it provides, and may not get around CAPTCHAs or rate limits.",
+      "overview": "The new terms start December 15, 2026. You may also use Reddit only through its own features and tools, and may not get around CAPTCHAs or limits on automated use.",
       "points": [
         {
           "line": "The agreement now takes effect December 15, 2026",
           "new": true
         },
         {
-          "line": "Repeats: the summary only restates the 13 and 18 age rules",
+          "line": "Same as before: the summary only restates the 13 and 18 age rules",
           "new": false
         },
         {
@@ -899,7 +899,7 @@
           "new": true
         },
         {
-          "line": "Repeats: building a similar or competing service was already banned",
+          "line": "Same as before: building a similar or competing service was already banned",
           "new": false
         },
         {
@@ -907,7 +907,7 @@
           "new": true
         },
         {
-          "line": "New: a separate data deal now needs a written agreement signed by Reddit",
+          "line": "A separate data deal now needs a written agreement signed by Reddit",
           "new": true
         },
         {
@@ -915,11 +915,11 @@
           "new": true
         },
         {
-          "line": "New: other companies' terms that Reddit accepts cannot override these Terms",
+          "line": "Other companies' terms that Reddit accepts cannot override these Terms",
           "new": true
         },
         {
-          "line": "Repeats: the same address was already listed for UK users",
+          "line": "Same as before: the same address was already listed for UK users",
           "new": false
         }
       ]

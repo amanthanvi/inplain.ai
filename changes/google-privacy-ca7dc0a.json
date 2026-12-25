@@ -184,7 +184,7 @@
       "overview": "No practice changes. The search personalization setting has a new name, a location list item was split out and some text was reworded.",
       "points": [
         {
-          "line": "Repeats: Google's search personalization setting is unchanged, just renamed",
+          "line": "Same as before: Google's search personalization setting is unchanged, just renamed",
           "new": false
         },
         {
@@ -192,7 +192,7 @@
           "new": false
         },
         {
-          "line": "Repeats: activity on sites that run Google ads was already covered",
+          "line": "Same as before: activity on sites that run Google ads was already covered",
           "new": false
         },
         {
@@ -200,7 +200,7 @@
           "new": false
         },
         {
-          "line": "Repeats: only capitalization and wording were standardized",
+          "line": "Same as before: only capitalization and wording were standardized",
           "new": false
         }
       ]

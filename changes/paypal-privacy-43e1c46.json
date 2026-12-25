@@ -176,10 +176,10 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T03:55:00Z",
-      "headline": "PayPal says it won't share US credit details within its company group",
+      "headline": "PayPal stops sharing US credit information with related companies",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "It also won't share data so those companies can market to you. If you have no account, PayPal still collects your data when an account holder pays you through an outside wallet.",
+      "overview": "It also stops sharing data so those companies can market to you. If you have no account, PayPal may now collect your data when a PayPal user pays you through any outside wallet, not just Visa+.",
       "points": [
         {
           "line": "The privacy policy and US financial notice are now dated September 28, 2026",

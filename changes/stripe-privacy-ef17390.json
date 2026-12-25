@@ -1284,7 +1284,7 @@
       "headline": "Stripe may share your name and email with buy now, pay later companies",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "This happens when pay-later options are shown at checkout. Where allowed, Stripe may also give merchants insights from your Link purchases unless you opt out in Link settings.",
+      "overview": "This happens when pay-later options appear at checkout. In the US, Stripe also now shares information about your credit with related companies. You can limit that.",
       "points": [
         {
           "line": "Repeats the earlier notice: the policy is now dated November 20, 2026",
@@ -1307,7 +1307,7 @@
           "new": false
         },
         {
-          "line": "In the U.S., Stripe now shares creditworthiness data with its related companies",
+          "line": "In the US, Stripe now shares information about your credit with related companies",
           "new": true
         },
         {
@@ -1364,6 +1364,18 @@
         },
         {
           "line": "Where allowed, Stripe may give merchants insights from your Link purchases",
+          "new": true
+        },
+        {
+          "line": "Its US notice no longer rules out sharing linked bank data for others' marketing",
+          "new": true
+        },
+        {
+          "line": "Some Stripe emails track whether you open them and which links you click",
+          "new": true
+        },
+        {
+          "line": "Your payments at one store can affect how Stripe handles them at another",
           "new": true
         }
       ]
@@ -1452,12 +1464,17 @@
       {
         "citations": [
           {
-            "hunk": "h8",
-            "quote": "8. U.S. Consumer Privacy Notice",
+            "hunk": "h49",
+            "quote": "information about your creditworthiness | No | We don’t share",
+            "side": "removed"
+          },
+          {
+            "hunk": "h49",
+            "quote": "information about your creditworthiness | Yes | Yes",
             "side": "added"
           }
         ],
-        "text": "The policy adds a section heading, “8. U.S. Consumer Privacy Notice,” to its list of sections."
+        "text": "In its U.S. consumer notice, Stripe now shares information about your creditworthiness with its affiliates. Before, it said it did not. You can limit this sharing."
       },
       {
         "citations": [
@@ -1648,10 +1665,45 @@
           }
         ],
         "text": "Where permitted, and with required consent or notice, Stripe may use Transaction Data linked to a Link account to derive insights, personalize offers and communications, and make them available to Business Users, with opt-out through Link settings."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h50",
+            "quote": "For nonaffiliates to market to you (for data collected through Financial Connections) | No | We don’t share",
+            "side": "removed"
+          },
+          {
+            "hunk": "h50",
+            "quote": "For nonaffiliates to market to you | Yes | Yes",
+            "side": "added"
+          }
+        ],
+        "text": "The U.S. consumer notice no longer says that data collected through Financial Connections is not shared for outside companies to market to you. It now has one line for all data, and says it is shared and that you can limit it."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h24",
+            "quote": "Information collected through tracking pixels embedded in some of our emails, which allows us to identify whether an email has been opened and which links within the email have been clicked.",
+            "side": "added"
+          }
+        ],
+        "text": "Stripe now says some of its emails contain tracking pixels that show whether you opened the email and which links you clicked."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h27",
+            "quote": "This means transaction patterns from your payments at one merchant may inform how Stripe routes authorization requests at other merchants.",
+            "side": "added"
+          }
+        ],
+        "text": "Stripe now says it pools transaction signals across all its merchants, so your payments at one store can affect how it handles your payments at another."
       }
     ],
     "coverage": {
-      "covered_hunks": 18,
+      "covered_hunks": 55,
       "total_hunks": 55
     },
     "generated_at": "2026-12-25T04:53:17Z",

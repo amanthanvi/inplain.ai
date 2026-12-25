@@ -38,7 +38,7 @@
     "brief": {
       "generated_at": "2026-12-25T03:55:00Z",
       "headline": "Dropbox's new terms of service start on January 1, 2027",
-      "important": true,
+      "important": false,
       "model": "claude-opus-5-6",
       "overview": "Dropbox asks you to review the new terms.",
       "points": [

@@ -76,7 +76,7 @@ version, a menu, a page title, "[email protected]" in place of an address.
 Then write:
 - "points": for each numbered point, in the same order, {"line": ..., "new": true \
 or false}. A line is at most 80 characters, makes sense on its own and has no full \
-stop. When "new" is false, say what is true, starting with "Still" or "Repeats".
+stop. When "new" is false, say what is true, starting with "Same as before:".
 - "headline": what is different now, in at most 70 characters, from the points that \
 are new. Start with the company's name. Name the actual change, never that a policy \
 was updated. No full stop. If no point is new: "<Company>'s policy says the same as \
@@ -86,9 +86,9 @@ useful thing the headline leaves out: who it affects, when it starts, what stays
 the same.
 - "important": true if someone who uses the service could reasonably want to know: \
 what is collected about them, who gets it, what it is used for, what they pay, \
-what they may do, how disputes work, how an account ends, how long data is kept, \
-or that new terms start on a date. False if no point is new, or if it is only \
-contact details, addresses, renumbering, moved or reformatted text, a changed "last \
+what they may do, how disputes work, how an account ends or how long data is kept. \
+False if no point is new, or if it is only \
+contact details, addresses, a notice that new terms are coming, renumbering, moved or reformatted text, a changed "last \
 updated" date, or terms that only concern business customers or developers.
 
 Say what it means for the person, not how the document was edited.
@@ -134,7 +134,7 @@ def build_prompt(record: dict[str, Any], before: str, after: str, *, nonce: str 
 
 def parse_brief(raw: str, record: dict[str, Any], source: str = "") -> dict[str, Any] | None:
     """The reply as a brief, or ``None`` when it breaks a rule. ``source`` is
-    what the model was given besides the points."""
+    both versions of the policy: not the prompt, whose random fence has digits."""
     start, end = raw.find("{"), raw.rfind("}")
     try:
         data = json.loads(raw[start : end + 1])
@@ -234,8 +234,8 @@ def run(
                 continue
             calls += 1
             try:
-                prompt = build_prompt(record, *read(record))
-                raw = client.complete(DEFAULT_MODEL, SYSTEM_PROMPT, prompt)
+                texts = read(record)
+                raw = client.complete(DEFAULT_MODEL, SYSTEM_PROMPT, build_prompt(record, *texts))
             except (ModelError, GitError) as exc:
                 log.error("%s: %s", record["id"], exc)
                 report["failed"] += 1
@@ -248,7 +248,7 @@ def run(
                 if about_this_one:
                     continue
                 break  # it would repeat for every record left
-            brief = parse_brief(raw, record, prompt)
+            brief = parse_brief(raw, record, " ".join(texts))
             if brief is None:
                 report["failed"] += 1
                 continue

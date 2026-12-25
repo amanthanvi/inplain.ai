@@ -112,18 +112,18 @@
       "headline": "Canva may use automated systems to help decide account bans",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "Those systems may also help decide sign-ups, payments, cancellations, content removal and screening checks. The policy is dated December 7, 2026.",
+      "overview": "Those systems may also help decide sign-ups, payments, refunds, content removal and fraud checks.",
       "points": [
         {
           "line": "The policy's last-updated date changed to December 7, 2026",
           "new": false
         },
         {
-          "line": "Repeats: customizing and Memories still appear later in the same list",
+          "line": "Same as before: customizing and Memories still appear later in the same list",
           "new": false
         },
         {
-          "line": "Repeats: Canva already analyzed your content to customize and store Memories",
+          "line": "Same as before: Canva already analyzed your content to customize and store Memories",
           "new": false
         },
         {

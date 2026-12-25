@@ -803,10 +803,10 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T04:52:48Z",
-      "headline": "Cloudflare's updated privacy policy takes effect January 15, 2027",
-      "important": true,
+      "headline": "Cloudflare says a new privacy policy starts January 15, 2027",
+      "important": false,
       "model": "deepseek-v4.1-flash",
-      "overview": "It covers everyone under the current policy, including website visitors, customers and end users. The current policy stays in effect until then.",
+      "overview": "This page now links to the upcoming policy. The current one applies until then.",
       "points": [
         {
           "line": "A new notice says an updated privacy policy takes effect January 15, 2027",

@@ -471,7 +471,7 @@
       "headline": "Coursera drops its 2-year limit on keeping your ID check data",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "Face data is still deleted once a check succeeds. Coursera also no longer says all marketing needs your consent. From 2027 Coursera Learning Group Inc. runs most Coursera and Udemy services.",
+      "overview": "Face data is still deleted once a check succeeds. Coursera also no longer relies on your consent for all marketing, only for promotional texts and where the law requires it.",
       "points": [
         {
           "line": "No more 2-year limit on keeping the data from your ID check",

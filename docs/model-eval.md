@@ -98,7 +98,7 @@ screening script with the same request body, pass 3 by this harness.
 
 Audit #40 item 4, accepted by the owner. The harness no longer has its own
 prompt or gate: `eval/run_eval.py` imports `SYSTEM_PROMPT`, `build_prompt`,
-`select_hunks` (the 45,000-character Hunk budget), `parse_bullets`,
+`select_hunks` (the Hunk budget, 45,000 characters then), `parse_bullets`,
 `review_bullets`, `MAX_OUTPUT_TOKENS`, `NO_TEMPERATURE`, `REQUEST_TIMEOUT` and
 the shipped provider pins from `inplain/summarize.py`, and a test holds its
 request byte-equal to `OpenRouterClient`'s for both shipped models. Each golden

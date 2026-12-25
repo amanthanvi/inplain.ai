@@ -607,10 +607,10 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T03:55:00Z",
-      "headline": "eBay no longer promises to tell you when its privacy notice changes",
+      "headline": "eBay drops its promise to notify you of major privacy changes",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "It says AI training relies mainly on public data, though it already used yours. Livestreams may be recorded, and automatic scanning covers more.",
+      "overview": "It says AI training relies mainly on public data, but it may still use your activity, as before. Livestreams may be recorded, and automatic scanning now covers listings, images and videos.",
       "points": [
         {
           "line": "Still covers eBay's site, apps, tools and payments, even via partner links",

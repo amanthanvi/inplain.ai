@@ -84,10 +84,10 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T04:53:27Z",
-      "headline": "Zoom may train AI on Virtual Agent and Contact Center data if opted in",
+      "headline": "Zoom may train AI on business support chats if the business opts in",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "A customer must enroll and switch it on. Zoom still does not train AI on Workplace data, including Meetings and Chat, or on Government or Defense data. Terms dated December 7, 2026.",
+      "overview": "This covers Zoom's Virtual Agent and Contact Center tools, and personal data is removed first. Zoom still doesn't train AI on Meetings or Chat.",
       "points": [
         {
           "line": "Zoom's terms take effect December 7, 2026, not August 11, 2023",

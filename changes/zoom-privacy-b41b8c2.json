@@ -95,11 +95,11 @@
       "overview": "Companies must enroll and can turn off this training at any time for their users. Zoom Workplace, government and defense data stays excluded.",
       "points": [
         {
-          "line": "Still: the page date now reads December 7, 2026, but that is not a term change",
+          "line": "Same as before: the page date now reads December 7, 2026, but that is not a term change",
           "new": false
         },
         {
-          "line": "Still: Zoom won't train AI on Workplace, government or defense content",
+          "line": "Same as before: Zoom won't train AI on Workplace, government or defense content",
           "new": false
         },
         {
@@ -111,7 +111,7 @@
           "new": true
         },
         {
-          "line": "Repeats: wording and examples changed, but Zoom's data handling stays the same",
+          "line": "Same as before: wording and examples changed, but Zoom's data handling stays the same",
           "new": false
         }
       ]

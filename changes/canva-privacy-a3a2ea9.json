@@ -344,7 +344,7 @@
       "headline": "Canva now covers student privacy in a separate education notice",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "Affects students on Canva Education and their schools. This policy no longer states the promises on ads, data sales and AI training, and points to the Canva Education Privacy Notice instead.",
+      "overview": "Affects students on Canva Education and their schools. This policy no longer states its promises on ads, data sales and AI training, and sends you to the Canva Education Privacy Notice.",
       "points": [
         {
           "line": "Canva's Last Updated date changed to December 11, 2026",
@@ -355,7 +355,7 @@
           "new": true
         },
         {
-          "line": "Still: children under 13 cannot sign up alone and need Canva Education",
+          "line": "Same as before: children under 13 cannot sign up alone and need Canva Education",
           "new": false
         },
         {
@@ -379,7 +379,7 @@
           "new": true
         },
         {
-          "line": "Still: AI personalization settings let you manage service customization",
+          "line": "Same as before: AI personalization settings let you manage service customization",
           "new": false
         }
       ]

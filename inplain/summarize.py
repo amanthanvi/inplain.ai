@@ -138,13 +138,12 @@ MAX_OUTPUT_TOKENS = 12000
 OUTAGE_STATUSES = frozenset({408, 429, 500, 502, 503, 504, 522, 524, 529})
 
 # -- the input cap ---------------------------------------------------------
-# Characters of serialized hunk payload sent to the model in one call. Sized
-# from docs/model-eval.md: a typical worst-case diff is ~45k characters
-# (~12-16k tokens), which the chosen model holds comfortably; a wholesale
-# rewrite can be several times that (the Stripe golden entry is ~105k). The cap
-# exists so an outsized diff produces an honest partial summary instead of a
-# truncated-in-transit one, and coverage records the shortfall.
-HUNK_CHAR_BUDGET = 45_000
+# Characters of serialized hunk payload sent to the model in one call. At 45,000
+# it cut 10 of 110 changes short, and the unread part of one held PayPal's
+# dropped promise to pay arbitration fees. The largest so far is 168,000, about
+# 42,000 tokens; the model read 130,000 in a minute with no bad citation. Past
+# the cap, coverage records the shortfall.
+HUNK_CHAR_BUDGET = 200_000
 
 VALID_SIDES = ("added", "removed")
 

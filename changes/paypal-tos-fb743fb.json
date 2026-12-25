@@ -151,17 +151,17 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T03:55:00Z",
-      "headline": "PayPal's terms now spell out that you give up jury trials",
+      "headline": "PayPal no longer promises to pay arbitration fees on small claims",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "They already required one-on-one arbitration and barred class actions. The opening now says so, and warns that arbitration allows less evidence gathering and fewer appeals than court.",
+      "overview": "The promise covered claims of $10,000 or less. You also give up jury trials, even if a case goes to court, and the new rules apply to arbitrations already filed.",
       "points": [
         {
           "line": "The \"last updated\" date is now September 14, 2026, instead of June 29, 2026",
           "new": false
         },
         {
-          "line": "The opening now names a class action waiver and a jury trial waiver",
+          "line": "You now give up jury trials, even if a case goes to court",
           "new": true
         },
         {
@@ -170,6 +170,22 @@
         },
         {
           "line": "Businesses can pay by Send Money; recipients with PayPal accounts pay the fees",
+          "new": true
+        },
+        {
+          "line": "PayPal no longer promises to pay arbitration fees on claims up to $10,000",
+          "new": true
+        },
+        {
+          "line": "The new rules cover arbitrations already filed; before, changes didn't",
+          "new": true
+        },
+        {
+          "line": "If 25 or more people bring similar claims, yours may be delayed or go to court",
+          "new": true
+        },
+        {
+          "line": "A different company, JAMS, now runs the arbitration",
           "new": true
         }
       ]
@@ -206,9 +222,14 @@
             "hunk": "h2",
             "quote": "In arbitration, there is less discovery and appellate review than in court.",
             "side": "added"
+          },
+          {
+            "hunk": "h4",
+            "quote": "TO THE EXTENT PERMITTED BY APPLICABLE LAW, YOU AND PAYPAL WAIVE THE RIGHT TO A JURY TRIAL.",
+            "side": "added"
           }
         ],
-        "text": "The opening terms now say users agree to resolve most disputes by individual arbitration and also accept a class action waiver and a jury trial waiver, and they warn that arbitration has less discovery and appellate review than court. The prior text only referred to resolving disputes by arbitration on an individual basis."
+        "text": "You and PayPal now waive jury trials, and the opening of the terms names that waiver and the class action waiver. Class actions were already barred."
       },
       {
         "citations": [
@@ -244,10 +265,65 @@
           }
         ],
         "text": "New language lets business accounts use Send Money to pay for goods or services to recipients with or without PayPal accounts, with different terms and fees. If the recipient has a PayPal account, the recipient pays commercial-transaction fees; if not, the payment is treated as Bill Pay for Business Accounts and the sender pays those fees."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "If the value of the relief sought is $10,000 or less, at your request, PayPal will pay all AAA or arbitrator fees associated with the arbitration.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h4",
+            "quote": "Payment of arbitration fees will be governed by the JAMS Rules and fee schedule.",
+            "side": "added"
+          }
+        ],
+        "text": "PayPal removed its promise to pay all arbitration fees, at your request, when your claim is for $10,000 or less. Fees now follow the rules and fee schedule of JAMS, the new arbitration company."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "that amendment shall not apply to any claim that was filed in a legal proceeding against PayPal or you prior to the effective date of the amendment",
+            "side": "removed"
+          },
+          {
+            "hunk": "h4",
+            "quote": "You agree that any filed or pending arbitrations between you and PayPal will be subject to this Arbitration Agreement and not to any prior Agreement to Arbitrate you had with PayPal.",
+            "side": "added"
+          }
+        ],
+        "text": "The new arbitration rules apply to arbitrations already filed. The old terms said a change would not apply to a claim already filed in a legal proceeding."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "If 25 or more similar Disputes (including yours) are asserted against PayPal by the same or coordinated counsel or are otherwise coordinated (“Mass Arbitration”), you understand and agree that the resolution of your Dispute might be delayed and ultimately proceed in court.",
+            "side": "added"
+          }
+        ],
+        "text": "If 25 or more similar claims are brought together, they go ahead in stages, so yours may be delayed and may end up in court."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "Any arbitration will be administered by the American Arbitration Association",
+            "side": "removed"
+          },
+          {
+            "hunk": "h4",
+            "quote": "The arbitration shall be administered by JAMS",
+            "side": "added"
+          }
+        ],
+        "text": "Arbitration is now run by JAMS instead of the American Arbitration Association."
       }
     ],
     "coverage": {
-      "covered_hunks": 3,
+      "covered_hunks": 5,
       "total_hunks": 5
     },
     "generated_at": "2026-10-24T01:27:53Z",

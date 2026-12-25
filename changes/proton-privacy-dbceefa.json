@@ -49,11 +49,11 @@
       "overview": "Proton only renamed its writing assistant to Scribe writing assistant. The rules on local use, minimal data, and no model training are unchanged.",
       "points": [
         {
-          "line": "Repeats: Scribe is still local by default, and server use stores no data or logs",
+          "line": "Same as before: Scribe is still local by default, and server use stores no data or logs",
           "new": false
         },
         {
-          "line": "Repeats: the no-training commitment carries the new name but is otherwise unchanged",
+          "line": "Same as before: the no-training commitment carries the new name but is otherwise unchanged",
           "new": false
         }
       ]
