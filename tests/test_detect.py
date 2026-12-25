@@ -92,6 +92,7 @@ def test_parse_effective_date_formats():
     assert parse_effective_date("Effective date: January 1, 2025") == "2025-01-01"
     assert parse_effective_date("Last updated: 2025-06-01") == "2025-06-01"
     assert parse_effective_date("Updated 14 March 2026") == "2026-03-14"
+    assert parse_effective_date("Updated 2 April 2026, replacing March 1, 2025") == "2026-04-02"
     assert parse_effective_date("no date here") is None
     assert parse_effective_date("Effective February 31, 2026") is None  # not a date
 
@@ -358,6 +359,18 @@ BANNER = "This Privacy Policy will be updated on November 20, 2026. See the chan
             ["This Privacy Policy is effective as of November 4th, 2025."],
             ["This Privacy Policy is effective as of January 15, 2027."],
             {"from": "2025-11-04", "to": "2027-01-15"},
+        ),
+        (
+            ["These Terms are effective as of May 1, 2025."],
+            ["Our Terms were last updated on May 1, 2026."],
+            {"from": "2025-05-01", "to": "2026-05-01"},
+        ),
+        # Too short to publish on length: only the dates make these material.
+        ([OWN_DATE], ["New terms effective January 1, 2027", OWN_DATE], None),
+        (
+            ["Effective December 15, 2026. Last Revised May 26, 2026"],
+            ["Effective December 15, 2026. Last Revised July 1, 2026"],
+            None,
         ),
     ],
 )

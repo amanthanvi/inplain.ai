@@ -100,7 +100,7 @@ _EFFECTIVE_KEYWORDS = re.compile(
 # coming change or a link to an old version carries a keyword and a date too,
 # but they are not this version's date.
 _OWN_DATE_LINE = re.compile(
-    rf"^\W*(this\s+[\w' ]{{1,40}}?\s+(is|was)\s+)?{_EFFECTIVE_KEYWORDS.pattern}",
+    rf"^\W*((this|these|our)\s+[\w' ]{{1,40}}?\s+(is|was|are|were)\s+)?{_EFFECTIVE_KEYWORDS.pattern}",
     re.IGNORECASE,
 )
 _MONTHS = {
@@ -149,24 +149,28 @@ _WHITESPACE = re.compile(r"\s+")
 # line classification
 
 
-def parse_effective_date(line: str) -> str | None:
-    """The first date on the line, normalized to YYYY-MM-DD, or None."""
-    for pattern in _DATE_PATTERNS:
-        match = pattern.search(line)
-        if not match:
-            continue
+def _dates(line: str) -> list[str]:
+    """Every date on the line, in order, normalized to YYYY-MM-DD."""
+    matches = [match for pattern in _DATE_PATTERNS for match in pattern.finditer(line)]
+    dates = []
+    for match in sorted(matches, key=re.Match.start):
         a, b, c = match.groups()
         try:
             if a.isdigit() and len(a) == 4:
                 date = datetime(int(a), int(b), int(c))
             elif a.isdigit():
-                date = datetime(int(c), _MONTHS[b.lower().rstrip(".")], int(a))
+                date = datetime(int(c), _MONTHS[b.lower()], int(a))
             else:
-                date = datetime(int(c), _MONTHS[a.lower().rstrip(".")], int(b))
-        except (KeyError, ValueError):
+                date = datetime(int(c), _MONTHS[a.lower()], int(b))
+        except ValueError:  # February 31
             continue
-        return date.strftime("%Y-%m-%d")
-    return None
+        dates.append(date.strftime("%Y-%m-%d"))
+    return dates
+
+
+def parse_effective_date(line: str) -> str | None:
+    """The first date on the line, normalized to YYYY-MM-DD, or None."""
+    return next(iter(_dates(line)), None)
 
 
 def is_effective_date_line(line: str) -> bool:
@@ -203,8 +207,8 @@ def stated_date(lines: Sequence[str]) -> str | None:
     return None
 
 
-def _effective_dates(lines: Sequence[str]) -> set[str | None]:
-    return {parse_effective_date(line) for line in lines if is_effective_date_line(line)}
+def _effective_dates(lines: Sequence[str]) -> set[str]:
+    return {date for line in lines if is_effective_date_line(line) for date in _dates(line)}
 
 
 # --------------------------------------------------------------------------
