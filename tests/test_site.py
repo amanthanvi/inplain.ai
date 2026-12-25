@@ -462,6 +462,26 @@ def test_a_rewrite_shows_old_then_new_with_marks_that_need_no_colour() -> None:
     assert '<span class="sr">Removed: </span>' in text and '<span class="sr">Added: </span>' in text
 
 
+def test_a_long_rewrite_still_pairs_the_lines_it_kept() -> None:
+    kept = "We may ask for your name, address and phone number when you visit our offices."
+    old = ["Overview of an old section that is gone for good. " * 9, kept]
+    new = ["A new section that has nothing to do with it. " * 9, kept.replace("phone number", "email")]
+    text = cut(old, new)
+    assert "phone number</del>" in text and "email</ins>" in text
+
+
+def test_text_that_only_moved_does_not_lead() -> None:
+    moved = "If you have questions about these terms, please write to our support team. " * 2
+    gone, back = hunk([moved], []), hunk([], [moved])
+    news = hunk([], ["We now sell your address to our partners."])
+    assert site.ranked([gone, back, news])[0] is news
+
+
+def test_every_row_shows_a_change(built: SimpleNamespace) -> None:
+    for record in schema.published(schema.load_records(built.root / "changes")):
+        assert re.search(r"</(?:ins|del)>", site.row_words(record["hunks"])), record["id"]
+
+
 def test_a_short_text_kept_inside_a_longer_one_is_not_struck() -> None:
     old = "Legitimate interests under Article 6 of the GDPR"
     text = cut([old], ["To provide the services and to improve them for you and others. " * 6 + old])

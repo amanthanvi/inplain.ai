@@ -242,14 +242,42 @@ def _compare(removed: tuple[str, ...], added: tuple[str, ...]) -> list[Segment]:
         return [("ins", new)] if new else [("del", old)] if old else []
     token = _WORD if is_minor(hunk) else _TOKEN  # "public." for a lone full stop
     aligned = _align(old, new, token)
-    if aligned is None and len(hunk["removed"]) == len(hunk["added"]) > 1:
-        # Too long as a whole, but line for line: a table, usually.
-        aligned = []
-        for was, now in zip(hunk["removed"], hunk["added"]):
-            a, b = "\n".join(_clean([was])), "\n".join(_clean([now]))
-            aligned += _align(a, b, token) or [("del", a), ("ins", b)]
-            aligned.append(("", "\n"))
+    if aligned is None:
+        aligned = _align_lines(_clean(hunk["removed"]), _clean(hunk["added"]), token)
     return [s for s in aligned if s[1]] if aligned else [("del", old), ("ins", new)]
+
+
+def _align_lines(old: list[str], new: list[str], token: re.Pattern[str]) -> list[Segment] | None:
+    """For a passage too long or too changed to compare as a whole: pair up
+    the lines that are nearly the same, compare those word by word, and show
+    the rest as old or new. ``None`` when under a third of the shorter text
+    pairs up."""
+    words = [[set(re.findall(r"\w+", line.casefold())) for line in lines] for lines in (old, new)]
+    pairs: list[tuple[int, int]] = []
+    at = 0
+    for i, mine in enumerate(words[0]):
+        for j in range(at, len(new)):
+            shared = len(mine & words[1][j])
+            alike = len(mine) >= 4 and shared >= 0.7 * max(len(mine), len(words[1][j]))
+            if alike or _letters(old[i]) == _letters(new[j]):
+                pairs.append((i, j))
+                at = j + 1
+                break
+    paired = sum(len(old[i]) for i, _ in pairs)
+    if paired < min(sum(map(len, old)), sum(map(len, new))) / 3:
+        return None
+    out: list[Segment] = []
+    i = j = 0
+    for to_i, to_j in [*pairs, (len(old), len(new))]:
+        for kind, lines in (("del", old[i:to_i]), ("ins", new[j:to_j])):
+            if lines:
+                out += [(kind, "\n".join(lines)), ("", "\n")]
+        if to_i < len(old):
+            was, now = old[to_i], new[to_j]
+            out += _align(was, now, token) or [("del", was), ("ins", now)]
+            out.append(("", "\n"))
+        i, j = to_i + 1, to_j + 1
+    return out
 
 
 def _letters(text: str) -> str:
@@ -422,24 +450,49 @@ def row_words(hunks: list[dict[str, Any]]) -> Markup:
     """For a list row without a Summary: the policy's own changed words, from
     the Hunk that changed most, as one short redline."""
 
-    hunk = min(hunks, key=_by_size)
+    hunk = ranked(hunks)[0]
     if all(kind for kind, _ in segments(hunk)):
         # Nothing old and new share: start each at its first sentence, not at
         # the section heading above it.
-        hunk = {**hunk, **{side: _from_sentence(hunk[side]) for side in ("removed", "added")}}
+        trimmed = {**hunk, **{side: _from_sentence(hunk[side]) for side in ("removed", "added")}}
+        if all(kind for kind, _ in segments(trimmed)):
+            hunk = trimmed
     return redline(hunk, cut=ROW)[0]
 
 
-def _by_size(hunk: dict[str, Any]) -> tuple[bool, int]:
-    """Sorts the biggest edit first and minor ones last, in the lists and on
-    the page alike, so a page opens on the words its row showed."""
-    return is_minor(hunk), -sum(len(text) for kind, text in segments(hunk) if kind)
+def _slight(hunk: dict[str, Any]) -> bool:
+    """A minor edit, or a section title on its own."""
+    return is_minor(hunk) or not any(map(_is_sentence, _clean(hunk["removed"] + hunk["added"])))
+
+
+def _is_sentence(text: str) -> bool:
+    return len(text) > 60 or bool(re.search(r"[.!?;:]$", text))
+
+
+def ranked(hunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The biggest edit first, slight ones last; in the lists and on the page
+    alike, so a page opens on the words its row showed. New text outweighs
+    old; a title, or a line that only moved to another passage, has no weight."""
+    everywhere = {
+        side: {_letters(line) for hunk in hunks for line in _clean(hunk[side])}
+        for side in ("removed", "added")
+    }
+
+    def size(hunk: dict[str, Any]) -> float:
+        total = sum(len(text) / (2 if kind == "del" else 1) for kind, text in segments(hunk) if kind)
+        for side, other, worth in (("removed", "added", 0.5), ("added", "removed", 1)):
+            for line in _clean(hunk[side]):
+                if _letters(line) in everywhere[other] or not _is_sentence(line):
+                    total -= len(line) * worth
+        return total
+
+    return sorted(hunks, key=lambda hunk: (_slight(hunk), -size(hunk)))
 
 
 def _from_sentence(lines: list[str]) -> list[str]:
     texts = _clean(lines)
     for index, text in enumerate(texts):
-        if len(text) > 60 or re.search(r"[.!?;:]$", text):
+        if _is_sentence(text):
             return texts[index:]
     return texts
 
@@ -519,8 +572,9 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
     # Spacing is not an edit. Without a Summary the biggest few are the page.
     worded = [h for h in record["hunks"] if not spacing_only(h["removed"], h["added"])]
     others = [h for h in worded or record["hunks"] if h["id"] not in cited and segments(h)]
-    others.sort(key=_by_size)
-    shown = 0 if groups else PASSAGES_SHOWN
+    others = ranked(others)
+    solid = sum(not _slight(h) for h in others) or len(others)
+    shown = 0 if groups else min(PASSAGES_SHOWN, solid)
     lead = groups[0]["points"][0] if groups else None
     lead = _head(lead["text"], ROW_MAX) if lead and not lead["minor"] else None
     return {
