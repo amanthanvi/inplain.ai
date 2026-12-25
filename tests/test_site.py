@@ -532,6 +532,18 @@ def test_changes_index_lists_every_real_change_by_month(built: SimpleNamespace) 
     assert "We embed &lt;script&gt;" in html
 
 
+def test_a_page_without_a_summary_opens_on_the_words_its_row_shows(tmp_path: Path) -> None:
+    small = {**hunk(["We store it in Ohio."], ["We store it in Utah."]), "id": "h1"}
+    large = {**hunk([], ["4. Your mail", "We may read your mail to improve our products."]), "id": "h2"}
+    rest = {"old_start": 1, "new_start": 1, "context_before": [], "context_after": [], "word_spans": None}
+    record = base_record("example", "privacy", sha("7"), "2026-05-01T09:00:00Z",
+                         [{**small, **rest}, {**large, **rest}])
+    html = build_one(tmp_path, record)
+    assert html.index('id="h2"') < html.index('id="h1"')
+    home = (tmp_path / "_site" / "index.html").read_text(encoding="utf-8")
+    assert "We may read your mail" in home and "4. Your mail" not in home
+
+
 def test_a_date_from_another_year_says_so() -> None:
     assert site.short_date("2026-12-23", "2026") == "Dec 23"
     assert site.short_date("2025-12-23", "2026") == "Dec 23, 2025"

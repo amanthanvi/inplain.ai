@@ -422,10 +422,26 @@ def row_words(hunks: list[dict[str, Any]]) -> Markup:
     """For a list row without a Summary: the policy's own changed words, from
     the Hunk that changed most, as one short redline."""
 
-    def weight(hunk: dict[str, Any]) -> tuple[bool, int]:
-        return not is_minor(hunk), sum(len(text) for kind, text in segments(hunk) if kind)
+    hunk = min(hunks, key=_by_size)
+    if all(kind for kind, _ in segments(hunk)):
+        # Nothing old and new share: start each at its first sentence, not at
+        # the section heading above it.
+        hunk = {**hunk, **{side: _from_sentence(hunk[side]) for side in ("removed", "added")}}
+    return redline(hunk, cut=ROW)[0]
 
-    return redline(max(hunks, key=weight), cut=ROW)[0]
+
+def _by_size(hunk: dict[str, Any]) -> tuple[bool, int]:
+    """Sorts the biggest edit first and minor ones last, in the lists and on
+    the page alike, so a page opens on the words its row showed."""
+    return is_minor(hunk), -sum(len(text) for kind, text in segments(hunk) if kind)
+
+
+def _from_sentence(lines: list[str]) -> list[str]:
+    texts = _clean(lines)
+    for index, text in enumerate(texts):
+        if len(text) > 60 or re.search(r"[.!?;:]$", text):
+            return texts[index:]
+    return texts
 
 
 _DATE = re.compile(
@@ -500,11 +516,10 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
     title = doc_title(record["doc"])
     date = record["detected_at"][:10]
     groups, cited = _claims(record)
-    # Spacing is not an edit; minor edits go last. Without a Summary the first
-    # few are the page.
+    # Spacing is not an edit. Without a Summary the biggest few are the page.
     worded = [h for h in record["hunks"] if not spacing_only(h["removed"], h["added"])]
     others = [h for h in worded or record["hunks"] if h["id"] not in cited and segments(h)]
-    others.sort(key=is_minor)
+    others.sort(key=_by_size)
     shown = 0 if groups else PASSAGES_SHOWN
     lead = groups[0]["points"][0] if groups else None
     lead = _head(lead["text"], ROW_MAX) if lead and not lead["minor"] else None

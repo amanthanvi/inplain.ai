@@ -404,7 +404,7 @@ tbody th a {
 /* Removed words are struck; new words are bold and highlighted. A long run is
    too much bold, so a new or removed passage has a + or − and a pale ground. */
 del {
-  color: var(--muted);
+  color: var(--soft);
   text-decoration: line-through var(--hairline);
 }
 
