@@ -725,14 +725,14 @@ class Summarizer:
                 continue
             if "summary" in record:
                 continue
+            materiality = record.get("materiality")
+            if not isinstance(materiality, dict) or materiality.get("material") is not True:
+                continue
             attempts = record.get("summary_attempts")
             if isinstance(attempts, int) and attempts >= MAX_SUMMARY_ATTEMPTS:
                 log.warning("%s: not retried after %d failed attempts", path.name, attempts)
                 if capped is not None:
                     capped.append(path.stem)
-                continue
-            materiality = record.get("materiality")
-            if not isinstance(materiality, dict) or materiality.get("material") is not True:
                 continue
             out.append(path)
         return out

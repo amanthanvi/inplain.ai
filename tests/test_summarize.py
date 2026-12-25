@@ -979,6 +979,12 @@ class TestRetryCap:
         assert f"failed=0 capped={path.stem}" in capsys.readouterr().out
         assert client.calls == []
 
+    def test_a_suppressed_record_at_the_cap_does_not_fail_the_run(self, changes):
+        record = make_record(material=False)
+        record["summary_attempts"] = summarize.MAX_SUMMARY_ATTEMPTS
+        write_record(changes, record)
+        assert summarizer(changes, FakeClient()).run().capped == []
+
     def test_a_summary_clears_the_count(self, changes):
         record = make_record()
         record["summary_attempts"] = 2
