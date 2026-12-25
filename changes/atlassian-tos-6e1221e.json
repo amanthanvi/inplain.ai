@@ -63,8 +63,8 @@
   "materiality": {
     "added_chars": 615,
     "effective_date_change": null,
-    "material": true,
-    "reason": "added_prose_exceeds_sentence_threshold",
+    "material": false,
+    "reason": "returns_to_recent_version",
     "removed_chars": 619,
     "similarity_badge": 0.9866
   },

@@ -469,5 +469,5 @@
       }
     ]
   },
-  "notes": "Entry 1 of the golden set. Real 18-hunk diff of Google's privacy policy (the prototypes/sample-hunks.json substrate: sample-previous.txt vs sample-current.txt), reshaped to the normative schema of docs/decisions/G1-word-level-highlighting.md. Expected bullets cover the material changes; several cosmetic hunks are deliberately uncovered (coverage is recorded, not gated)."
+  "notes": "Real 18-hunk diff of Google's privacy policy (prototypes/sample-previous.txt vs sample-current.txt), reshaped to the normative schema of docs/decisions/G1-word-level-highlighting.md. Expected bullets cover the material changes; several cosmetic hunks are deliberately uncovered (coverage is recorded, not gated)."
 }

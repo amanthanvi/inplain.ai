@@ -64,7 +64,7 @@
     "added_chars": 47,
     "effective_date_change": null,
     "material": false,
-    "reason": "below_sentence_threshold",
+    "reason": "returns_to_recent_version",
     "removed_chars": 43,
     "similarity_badge": 0.999
   },
