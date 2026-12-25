@@ -676,11 +676,6 @@
             "hunk": "h1",
             "quote": "We may change this User Privacy Notice at any time by posting the revised User Privacy Notice on this website and indicating its effective date.",
             "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "Previous User Privacy Notice (effective April 21, 2025 to November 25, 2026)",
-            "side": "added"
           }
         ],
         "text": "Readers are told the notice can be changed at any time simply by posting a revised version and stating its effective date. The added text also points to a previous notice effective April 21, 2025 to November 25, 2026."
@@ -714,12 +709,7 @@
         "citations": [
           {
             "hunk": "h1",
-            "quote": "with your permission, the precise location data from your mobile device",
-            "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "The user segment or category into which you as a user fall, for example: female, 20-49 years old, interested in sneakers.",
+            "quote": "with your permission, the precise location data from your mobile device. We use this data for the purposes described in Section 3, such as providing location-based services, radius search and locally relevant content, supporting transactions, fraud prevention and security, and advertising or measurement where permitted by applicable law.",
             "side": "added"
           }
         ],
@@ -746,32 +736,12 @@
             "hunk": "h1",
             "quote": "Provision of identity verification options involving processing of your biometric data to identify you or verify your age",
             "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "For users within the European Economic Area (EEA): Storing your financial information (e.g. credit card and account numbers) for future transactions.",
-            "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "including in cases of terminated, failed or subsequently voided transactions, e.g. by sharing your return address so a buyer may return an item",
-            "side": "added"
           }
         ],
         "text": "With consent, the added notice covers biometric identity or age checks, and, for EEA users, storing credit card and account numbers for future transactions. It also says personal data may be shared with other users when needed to complete a transaction, including a return address after a failed or voided sale."
       },
       {
         "citations": [
-          {
-            "hunk": "h1",
-            "quote": "All messages sent via our messaging tools (including chat messages and emails sent to eBay alias email addresses) are first received by us and then forwarded to the recipient.",
-            "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "we may limit the level of detail we provide about our detection, moderation, and enforcement systems, including where disclosure could enable circumvention",
-            "side": "added"
-          },
           {
             "hunk": "h1",
             "quote": "We use automated systems and, where appropriate, human review to detect, prevent, and address content and behavior that may violate our User Agreement, policies, or applicable law.",

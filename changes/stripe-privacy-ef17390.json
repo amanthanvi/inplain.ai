@@ -1377,6 +1377,14 @@
         {
           "line": "Your payments at one store can affect how Stripe handles them at another",
           "new": true
+        },
+        {
+          "line": "Stripe may use automated calls and AI voice agents to contact you, sales included",
+          "new": true
+        },
+        {
+          "line": "Stripe may train AI on recordings of calls with its automated systems",
+          "new": true
         }
       ]
     },
@@ -1700,6 +1708,26 @@
           }
         ],
         "text": "Stripe now says it pools transaction signals across all its merchants, so your payments at one store can affect how it handles your payments at another."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h26",
+            "quote": "We may leverage automated dialing systems and AI technologies, such as AI-powered voice agents and AI transcription, chat, and email tools, to initiate and conduct communications with you for operational, support, sales, marketing, and lead qualification purposes.",
+            "side": "added"
+          }
+        ],
+        "text": "Stripe added that it may use automated dialing and AI tools, such as AI voice agents, to contact you, including for sales and marketing."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h26",
+            "quote": "We may use Personal Data, including call recordings and transcripts of interactions facilitated by automated systems for staff training, quality assurance, and other operational purposes, as well as to train, test, and improve the artificial intelligence and machine learning models.",
+            "side": "added"
+          }
+        ],
+        "text": "Stripe added that it may use recordings and transcripts of calls handled by its automated systems to train its AI. You can opt out of recording at the start of a call."
       }
     ],
     "coverage": {

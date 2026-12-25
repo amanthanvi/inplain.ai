@@ -300,6 +300,11 @@ tbody th a:focus-visible::after {
   margin-top: var(--space-5);
 }
 
+.more a {
+  display: inline-block;
+  padding: var(--space-2) 0;
+}
+
 summary {
   display: flex;
   align-items: center;

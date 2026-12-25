@@ -157,6 +157,7 @@ def short_date(iso: str, this_year: str = "") -> str:
 # untouched stretches cut to an ellipsis, and the uncut paragraphs sit behind a
 # <details> whenever anything was cut.
 
+CLAUSE_MAX = 300  # characters of one sentence between two parts of it that are shown
 MORE_MIN = 20  # characters that "Show more" has to add
 PARAGRAPH_MAX = 1500  # characters, before only the sentences around a quote are shown
 FULL_MAX = 5000  # characters of an edit nothing quotes, before GitHub is the place to read it
@@ -457,7 +458,9 @@ def _whole_words(text: str, spans: list[tuple[int, int]]) -> list[tuple[int, int
             start = space + 1 if space >= 0 else start
         if end < len(text) and text[end - 1].isalnum():
             end += re.match(r"\w*", text[end:]).end()
-        if out and start - out[-1][1] < 24:
+        gap = text[out[-1][1] : start] if out else ""
+        # Never cut the middle out of a sentence: it may hold the condition.
+        if out and (len(gap) < 24 or len(gap) < CLAUSE_MAX and not re.search(_SENTENCE_END, gap)):
             out[-1] = (out[-1][0], max(end, out[-1][1]))
         else:
             out.append((start, end))
@@ -760,6 +763,7 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
         "date_long": long_date(date),
         "date_short": short_date(date),
         "day": short_date(date, this_year),
+        "day_of_month": short_date(date, date[:4]),  # under a month's own heading
         "detected_at": record["detected_at"],
         "commit": record["commit"][:7],
         "compare_url": f"{REPO_URL}/compare/{record['parent_commit']}...{record['commit']}",

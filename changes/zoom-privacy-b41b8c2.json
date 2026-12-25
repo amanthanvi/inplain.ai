@@ -89,10 +89,10 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T04:55:33Z",
-      "headline": "Zoom may train AI on business support calls and chats if the business opts in",
-      "important": true,
+      "headline": "Zoom's privacy policy now covers the AI training choice in its terms",
+      "important": false,
       "model": "deepseek-v4.1-flash",
-      "overview": "The business has to switch it on. It covers Zoom's Virtual Agent and Contact Center tools, and personal data is removed first. Zoom still doesn't train AI on Meetings or Chat.",
+      "overview": "It adds notes on the setting that lets a business allow AI training on its customer service calls and chats.",
       "points": [
         {
           "line": "The policy is now dated December 7, 2026",

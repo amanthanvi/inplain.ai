@@ -130,7 +130,7 @@
       "headline": "Anthropic may train AI on your chats if your account is flagged",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "This applies even if you opted out. Before, only flagged chats counted. Its systems, including AI, may also review your account for harm. Dictation audio is deleted unless you choose to share it.",
+      "overview": "This applies even if you opted out. Before, it covered only the chats that were flagged. Its systems, including AI, may also review your account for harm. Dictation audio is deleted unless you choose to share it.",
       "points": [
         {
           "line": "Some Anthropic services may show your profile and photo to others or the public",

@@ -409,7 +409,7 @@ def test_what_the_policy_already_said_waits_with_the_smaller_edits(tmp_path: Pat
         {"line": "May now sell your data", "new": True},
     ]
     html = build_one(tmp_path, record)
-    assert html.index("May now sell your data") < html.index("smaller edit") < html.index("Still says it")
+    assert html.index("May now sell your data") < html.index("other edit") < html.index("Still says it")
     # The unchecked Claim, which calls both new, isn't shown.
     assert record["summary"]["bullets"][0]["text"][:40] not in html[html.index("<article") :]
 

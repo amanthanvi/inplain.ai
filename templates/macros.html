@@ -7,9 +7,9 @@
 
 {#- A line in a list: who, then what changed. The policy's words wait on the
     change page. -#}
-{% macro row(item, named=true) -%}
+{% macro row(item, named=true, dated=true) -%}
 <li class="row">
-<p class="by">{% if named %}{{ logo(item.company_name, item.logo, "sm") }}{{ item.company_name }} {% endif %}<span>{{ item.doc_title }}</span> <time datetime="{{ item.date }}">{{ item.day }}</time></p>
+<p class="by">{% if named %}{{ logo(item.company_name, item.logo, "sm") }}{{ item.company_name }} {% endif %}<span>{{ item.doc_title }}</span> <time datetime="{{ item.date }}">{{ item.day if dated else item.day_of_month }}</time></p>
 <h3><a href="{{ item.url }}">{{ item.headline }}</a></h3>
 {%- if item.overview %}
 <p>{{ item.overview }}</p>
@@ -17,10 +17,10 @@
 </li>
 {%- endmacro %}
 
-{% macro rows(items, named=true) -%}
+{% macro rows(items, named=true, dated=true) -%}
 <ol class="rows" role="list">
 {%- for item in items %}
-{{ row(item, named) }}
+{{ row(item, named, dated) }}
 {%- endfor %}
 </ol>
 {%- endmacro %}
@@ -30,7 +30,7 @@
 {%- for month in groups %}
 <details class="month"{% if month.open %} open{% endif %}>
 <summary><h2>{{ month.name }}</h2> <span>{{ month.changes | length }}</span></summary>
-{{ rows(month.changes, named) }}
+{{ rows(month.changes, named, dated=false) }}
 </details>
 {%- endfor %}
 {%- endmacro %}

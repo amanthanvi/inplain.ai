@@ -13,7 +13,7 @@
 {%- endfor %}
 {%- if change.rest %}
 <details class="rest">
-<summary>{{ change.rest | length }} smaller edit{{ "s" if change.rest | length != 1 else "" }}</summary>
+<summary>{{ change.rest | length }} other edit{{ "s" if change.rest | length != 1 else "" }}</summary>
 {%- for p in change.rest %}
 {{ m.point(p) }}
 {%- endfor %}
