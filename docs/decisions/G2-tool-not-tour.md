@@ -13,14 +13,18 @@ and a summary, like an overview. Then a person can click in and drill into it."
 1. **A list says what changed, in our words.** Company, date, a headline, one
    or two sentences. Never the policy's wording.
 2. **Each step down adds one thing.** List: the headline. Change page: the
-   overview and a line for each point. An open point: the detail, then the
-   policy's own words, Before and Now. One more tap: the whole passage.
+   overview and a line for each point, the headline's first. An open point: the
+   policy's own words, Before and Now, cut to what the point quotes. One more
+   tap: the whole paragraph, in its place.
 3. **Before and Now stay apart.** Old and new text are never woven into one
-   line. The words that differ are struck in Before and highlighted in Now.
+   line. The words that differ are tinted gray in Before and yellow in Now; the
+   labels say which is which. A sentence is never cut in the middle, and a table
+   row is never split.
 4. **Being on the home page means it matters.** Only changes an ordinary user
    could care about, each story once. A change that was later put back isn't
-   news. The rest is under Changes. Date or punctuation edits, and edits that say
-   nothing new, are only on the company's own page.
+   news, nor is a notice that new terms are coming. The rest is under Changes.
+   Date or punctuation edits, and edits that say nothing new, are only on the
+   company's own page. Lists, counts and feeds all show the same changes.
 5. **A headline has to be true and new.** It is written only from points whose
    quotes were checked, and says what is different for the person.
 6. **No page explains itself.** No pitch, intro, legend or caption. How it works
