@@ -347,7 +347,7 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
             raise CallFailed(redact(f"request failed: {exc}")) from exc
         else:
             latency = time.monotonic() - started
-            status = resp.status_code
+            status = summarize.answer_status(resp)
             if status < 400:
                 return {**read_response(provider, resp, latency), "attempts": attempt}
             if status in (401, 402):

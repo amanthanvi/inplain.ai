@@ -523,6 +523,22 @@ class TestModelClient:
             self._client(post).complete(MODEL, "s", "u")
         assert "test-key" not in str(info.value)
 
+    @pytest.mark.parametrize(
+        ("body", "error"),
+        [
+            ({"error": {"code": 502, "message": "Provider returned error"}}, ModelOutage),
+            ({"error": {"code": 429, "message": "busy"}, "choices": None}, ModelOutage),
+            ({"error": {"code": 400, "message": "too long"}}, ModelRequestError),
+            ({"error": {"message": "no code"}}, ModelReplyError),
+        ],
+    )
+    def test_an_error_inside_a_200_body_counts_as_that_status(self, body, error):
+        def post(*args, **kwargs):
+            return http_response(body)
+
+        with pytest.raises(error):
+            self._client(post).complete(MODEL, "s", "u")
+
     def test_non_json_body_is_a_reply_error(self):
         def post(*args, **kwargs):
             return http_response(text="<html>gateway</html>")

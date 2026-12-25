@@ -128,7 +128,7 @@ def test_unpinned_model_runs_unpinned_with_a_warning(capsys):
 def test_408_429_5xx_timeouts_and_dropped_connections_are_retried_three_times():
     post = scripted(
         http_response(status=429),
-        http_response(status=503),
+        http_response({"error": {"code": 502, "message": "Provider returned error"}}),
         requests.exceptions.Timeout("slow"),
         http_response(completion()),
     )

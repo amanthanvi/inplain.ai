@@ -536,6 +536,20 @@ def build_request(
     return headers, payload
 
 
+def answer_status(response: requests.Response) -> int:
+    """The HTTP status, or the status of an error a provider sent inside an
+    HTTP 200 body in place of a reply. eval/run_eval.py reads it too."""
+    if response.status_code < 400:
+        try:
+            body = response.json()
+            code = body["error"]["code"]
+        except (ValueError, LookupError, TypeError):
+            return response.status_code
+        if type(code) is int and code >= 400 and not body.get("choices"):
+            return code
+    return response.status_code
+
+
 class ModelClient:
     """OpenCode Go's chat-completions endpoint, with the HTTP call injected.
 
@@ -577,18 +591,14 @@ class ModelClient:
             # Its text can repeat a malformed Authorization header, key included.
             raise ModelRequestError(f"request failed: {type(exc).__name__}") from exc
 
-        status = getattr(response, "status_code", None)
-        try:
-            response.raise_for_status()
-        except requests.exceptions.HTTPError as exc:
-            if status in OUTAGE_STATUSES or (isinstance(status, int) and status >= 500):
-                raise ModelOutage(f"model API is unavailable (HTTP {status}): {exc}") from exc
-            gone = f"Model {model} isn't included"  # OpenCode Go's wording
-            if status == 404 or (status == 400 and gone in response.text):
-                raise ModelWithdrawn(f"{model} is no longer offered (HTTP {status})") from exc
-            raise ModelRequestError(
-                f"model API refused the request (HTTP {status})", status=status
-            ) from exc
+        status = answer_status(response)
+        if status in OUTAGE_STATUSES or status >= 500:
+            raise ModelOutage(f"model API is unavailable (HTTP {status})")
+        gone = f"Model {model} isn't included"  # OpenCode Go's wording
+        if status == 404 or (status == 400 and gone in response.text):
+            raise ModelWithdrawn(f"{model} is no longer offered (HTTP {status})")
+        if status >= 400:
+            raise ModelRequestError(f"model API refused the request (HTTP {status})", status=status)
 
         try:
             body = response.json()
