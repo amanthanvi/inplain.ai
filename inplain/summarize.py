@@ -14,82 +14,20 @@ do), ``1`` at least one record was left unsummarised (retryable, or at the
 retry cap and named in the report) or the primary model was withdrawn, ``2`` no
 API key: the run was refused before any state changed.
 
-The one thing that must be true (SPEC §3)
------------------------------------------
-**A citation must point at text that actually appears in the diff, on the side
-the claim asserts.** :func:`citation_is_valid` is the whole gate and it does
-exactly two things: exact substring match on that side's text, or the same
-match after collapsing whitespace runs and casefolding. Nothing else. A quote
-must also carry evidence: at least one word of three or more characters that
-is whole in that side's text, so neither ``"a"`` nor ``"ion"`` cut from
-``"information"`` can validate almost any claim.
+**A Citation must point at text that is in the diff, on the Side the Claim
+names** (SPEC §3). :func:`citation_failure` is the whole gate. A Claim that
+fails it is dropped, never repaired: the nearest match to a removed line is the
+line that replaced it, so a repair turns a quote into its opposite (``may not
+opt out`` into ``may opt out``).
 
-There is deliberately **no repair tier**. v0.2.0 had one: it found the
-nearest-similarity chunk and assigned it to the model's claim without
-rechecking the claim. Because the nearest-similarity chunk to a removed line
-is, by construction, its replacement, that tier preferentially converted a
-quote into its opposite (``sell``→``share``, ``may not opt out``→``may opt
-out``, ``24 months``→``12 months``) and rendered the result identically to a
-verified citation. No similarity threshold separates a dropped comma from a
-negation flip, so the tier is deleted rather than tuned. A claim whose citation
-does not validate is **dropped** — never downgraded to a badge, never repaired,
-never re-generated on another model.
+**Hunk text is attacker-controlled.** Anyone whose policy we track can write
+instructions into it. The fence around it in the prompt is a precaution and the
+gate is the defence: a quote the model was talked into inventing is dropped.
 
-Other decisions, each traceable to a verified v0.2.0 defect:
-
-* **The prompt names the company and the document type.** v0.2.0 summarised an
-  anonymous diff, which produced bullets that could not say who was doing what.
-* **Hunk text is attacker-controlled.** Anyone whose policy we track can write
-  instructions into their own policy. The instructions live in the system
-  prompt, the hunks arrive inside a per-call nonce fence in the user turn, and
-  the fence is explicitly declared to be quoted material. That is a structural
-  precaution, not the mitigation: **validation is the mitigation.** An injected
-  instruction that persuades the model to invent a quote produces a dropped
-  claim, and one that persuades it to emit prose instead of JSON produces a
-  logged no-op.
-* **Nothing raises after the model returns.** From the moment the API answers,
-  every path ends in either a written summary or a logged, retryable no-op that
-  leaves the record unsummarised and valid. v0.2.0 had four raise sites after
-  the spend, which rolled the status back and stranded the change silently.
-  Parse failure and zero-surviving-bullets are no-ops, not errors: the record
-  keeps no ``summary`` key, so the next run picks it up again.
-* **Retries are capped per record.** A run where the model answered but no
-  summary was written raises the record's ``summary_attempts``, the only key a
-  failed run writes; a refusal or outage before any reply costs nothing and
-  is not counted. After :data:`MAX_SUMMARY_ATTEMPTS` the record is no longer
-  sent, so one that can never produce a Valid citation stops being billed. The
-  cap never hides a failure: a run with a capped record exits non-zero and
-  names it. Deleting the key re-queues it.
-* **An identical change is never sent twice.** Some pages flip between two
-  versions, so the same diff is detected again and again. When a published
-  summary was written from exactly the same prompt, it is copied, model and
-  date included, after its citations pass the gate against the new record. That
-  needs no model, so it still happens when the model is down or refusing us.
-* **Transport errors are caught by class, never bare.** The one fallback model
-  (:data:`FALLBACK_MODEL`) is used **only** when the primary is unavailable —
-  timeout, connection error, 5xx, 429, or a model the plan no longer offers —
-  and **never** on malformed output. The report names
-  every use of it, and a withdrawn model fails the run so someone replaces it. v0.2.0's
-  seven-model chain walked to the next model on bad JSON, which made quality
-  nondeterministic per event.
-* **Partial coverage is recorded, not hidden.** The hunks payload is capped at
-  :data:`HUNK_CHAR_BUDGET` characters; hunks are sent as a prefix, in record
-  order, so ``coverage.covered_hunks`` names exactly which hunks the model saw
-  — ``hunks[:covered_hunks]``. A wholesale rewrite is both the change users
-  most need summarised and the one most likely to exceed the cap, so it says so
-  instead of pretending to be complete. Citations are validated against the
-  hunks the model was SHOWN, so a summary can never cite evidence outside the
-  coverage it publishes.
-* **Writes are atomic.** The record is re-validated in full and replaced via a
-  temporary file in the same directory, so a failure mid-write cannot leave a
-  truncated or invalid record behind.
-
-Keys come from the environment only — ``MODEL_API_KEY``, falling back to
-``OPENCODE_GO_API_KEY`` — never from files, and their absence is refused before
-anything is read or written.
+**Nothing raises after the model replies.** The money is spent by then, so every
+path ends in a written summary or a logged, retryable no-op. An exception would
+lose the reply and every record after it.
 """
-
-from __future__ import annotations
 
 import argparse
 import hashlib
@@ -132,18 +70,9 @@ REQUEST_TIMEOUT = 300  # seconds
 # counted as clean.
 MAX_OUTPUT_TOKENS = 12000
 
-# Outage-class HTTP statuses: retry later, and the ONE fallback model is
-# allowed. Everything else 4xx is a request/configuration fault — a fallback
-# would fail identically, so it is not attempted.
-OUTAGE_STATUSES = frozenset({408, 429, 500, 502, 503, 504, 522, 524, 529})
-
-# -- the input cap ---------------------------------------------------------
-# Characters of serialized hunk payload sent to the model in one call. Sized
-# from docs/model-eval.md: a typical worst-case diff is ~45k characters
-# (~12-16k tokens), which the chosen model holds comfortably; a wholesale
-# rewrite can be several times that (the Stripe golden entry is ~105k). The cap
-# exists so an outsized diff produces an honest partial summary instead of a
-# truncated-in-transit one, and coverage records the shortfall.
+# Characters of serialized hunk payload sent in one call, about 12-16k tokens.
+# An outsized diff gets an honest partial summary, with the shortfall recorded
+# in its coverage, instead of one cut off in transit.
 HUNK_CHAR_BUDGET = 45_000
 
 VALID_SIDES = ("added", "removed")
@@ -225,22 +154,14 @@ def normalize(text: str) -> str:
 
 
 def side_text(hunk: dict[str, Any], side: str) -> str:
-    """The text of ONE side of a hunk. Added and removed are never merged: a
-    merged haystack is how v0.2.0 let a quote validate against the very text
-    the bullet asserted was added."""
-    lines = hunk.get(side)
-    if not isinstance(lines, list):
-        return ""
-    return "\n".join(line for line in lines if isinstance(line, str))
+    """The text of ONE side of a hunk. The two sides are never merged."""
+    return "\n".join(hunk[side])
 
 
 def quote_on_side(quote: str, hunk: dict[str, Any], side: str) -> bool:
-    """The whole of the matching rule: exact substring on that side, or the
-    same after collapsing whitespace runs and casefolding. Nothing else."""
-    haystack = side_text(hunk, side)
-    if quote in haystack:
-        return True
-    return normalize(quote) in normalize(haystack)
+    """The whole of the matching rule: a substring of that side, exact or
+    after collapsing whitespace runs and casefolding. Nothing else."""
+    return normalize(quote) in normalize(side_text(hunk, side))
 
 
 def quote_has_whole_word(quote: str, hunk: dict[str, Any], side: str) -> bool:
@@ -295,33 +216,15 @@ def citation_failure(
 
 
 def citation_is_valid(citation: Any, hunks_by_id: dict[str, dict[str, Any]]) -> bool:
-    """Exact, or whitespace/case-tolerant, on the named side of the named hunk.
-
-    Nothing else. No fuzzy matching, no similarity threshold, no repair.
-    """
+    """Whether :func:`citation_failure` finds nothing wrong with it."""
     return citation_failure(citation, hunks_by_id) is None
 
 
-@dataclass
-class Drop:
-    """One discarded claim, with the quote that failed, for the log."""
-
-    text: str
-    reason: str
-    quote: str | None = None
-    hunk: str | None = None
-    side: str | None = None
-
-    def __str__(self) -> str:
-        where = f" [{self.hunk}/{self.side}]" if self.hunk or self.side else ""
-        quoted = f" quote={self.quote!r}" if self.quote is not None else ""
-        return f"{self.reason}{where}{quoted}: {self.text[:100]!r}"
-
-
 def review_bullets(
-    bullets: Any, hunks: Sequence[dict[str, Any]]
-) -> tuple[list[dict[str, Any]], list[Drop]]:
-    """Split the model's bullets into (kept, dropped).
+    bullets: list[Any], hunks: Sequence[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Split the model's bullets into (kept, dropped), each dropped one as a
+    line for the log: the reason, the failed citation and the claim.
 
     A bullet survives only if it carries at least one citation and EVERY one of
     its citations validates: publishing a bullet publishes all of its
@@ -334,49 +237,29 @@ def review_bullets(
     evidence, it is a coincidence, and it would contradict the coverage the
     summary publishes.
     """
-    hunks_by_id = {h["id"]: h for h in hunks if isinstance(h, dict) and "id" in h}
+    hunks_by_id = {h["id"]: h for h in hunks}
     kept: list[dict[str, Any]] = []
-    drops: list[Drop] = []
-    if not isinstance(bullets, list):
-        return kept, [Drop(text="", reason="bullets was not a list")]
+    drops: list[str] = []
     for bullet in bullets:
         if not isinstance(bullet, dict):
-            drops.append(Drop(text=str(bullet)[:100], reason="bullet was not an object"))
+            drops.append(f"bullet was not an object: {str(bullet)[:100]!r}")
             continue
         text = bullet.get("text")
         if not isinstance(text, str) or not text.strip():
-            drops.append(Drop(text=str(text)[:100], reason="bullet has no text"))
+            drops.append(f"bullet has no text: {str(text)[:100]!r}")
             continue
         citations = bullet.get("citations")
         if not isinstance(citations, list) or not citations:
-            drops.append(Drop(text=text, reason="bullet carries no citation"))
+            drops.append(f"bullet carries no citation: {text[:100]!r}")
             continue
-        clean: list[dict[str, str]] = []
-        failure: Drop | None = None
         for citation in citations:
             reason = citation_failure(citation, hunks_by_id)
             if reason is not None:
-                raw = citation if isinstance(citation, dict) else {}
-                quote = raw.get("quote")
-                failure = Drop(
-                    text=text,
-                    reason=reason,
-                    quote=quote if isinstance(quote, str) else repr(quote),
-                    hunk=str(raw.get("hunk")),
-                    side=str(raw.get("side")),
-                )
+                drops.append(f"{reason}: {citation!r}: {text[:100]!r}")
                 break
-            clean.append(
-                {
-                    "hunk": citation["hunk"],
-                    "side": citation["side"],
-                    "quote": citation["quote"],
-                }
-            )
-        if failure is not None:
-            drops.append(failure)
-            continue
-        kept.append({"text": text.strip(), "citations": clean})
+        else:
+            clean = [{key: c[key] for key in ("hunk", "side", "quote")} for c in citations]
+            kept.append({"text": text.strip(), "citations": clean})
     return kept, drops
 
 
@@ -385,14 +268,9 @@ def review_bullets(
 # ---------------------------------------------------------------------------
 
 
-def public_hunk(hunk: dict[str, Any]) -> dict[str, Any]:
-    return {key: hunk.get(key, []) for key in PUBLIC_HUNK_KEYS}
-
-
 def dumps_hunks(hunks: Sequence[dict[str, Any]]) -> str:
-    return json.dumps(
-        [public_hunk(h) for h in hunks], indent=2, ensure_ascii=False
-    )
+    public = [{key: hunk[key] for key in PUBLIC_HUNK_KEYS} for hunk in hunks]
+    return json.dumps(public, indent=2, ensure_ascii=False)
 
 
 def select_hunks(
@@ -417,11 +295,7 @@ def select_hunks(
 
 
 def build_prompt(
-    record: dict[str, Any],
-    hunks: Sequence[dict[str, Any]],
-    *,
-    total_hunks: int | None = None,
-    nonce: str | None = None,
+    record: dict[str, Any], hunks: Sequence[dict[str, Any]], *, nonce: str | None = None
 ) -> str:
     """The user turn: identity, then the hunks inside a per-call nonce fence.
 
@@ -430,21 +304,17 @@ def build_prompt(
     early. The structural precaution is worth its two lines; the gate is still
     :func:`citation_is_valid`.
     """
-    total = len(hunks) if total_hunks is None else total_hunks
     token = nonce or secrets.token_hex(8)
-    covered = len(hunks)
-    note = (
-        ""
-        if covered >= total
-        else _PARTIAL_NOTE.format(covered=covered, total=total)
-    )
+    covered, total = len(hunks), len(record["hunks"])
     return USER_TEMPLATE.format(
-        company_name=record.get("company_name") or record.get("company", ""),
-        doc=record.get("doc", ""),
+        company_name=record["company_name"],
+        doc=record["doc"],
         begin_fence=f"-----BEGIN QUOTED DOCUMENT DATA {token}-----",
         end_fence=f"-----END QUOTED DOCUMENT DATA {token}-----",
         hunks_json=dumps_hunks(hunks),
-        coverage_note=note,
+        coverage_note=(
+            _PARTIAL_NOTE.format(covered=covered, total=total) if covered < total else ""
+        ),
     )
 
 
@@ -456,18 +326,12 @@ def parse_bullets(raw: Any) -> list[Any] | None:
     """
     if not isinstance(raw, str):
         return None
-    candidates = [raw.strip()]
-    start, end = raw.find("{"), raw.rfind("}")
-    if start != -1 and end > start:
-        candidates.append(raw[start : end + 1])
-    for candidate in candidates:
-        try:
-            data = json.loads(candidate)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(data, dict) and isinstance(data.get("bullets"), list):
-            return data["bullets"]
-    return None
+    try:
+        data = json.loads(raw[raw.find("{") : raw.rfind("}") + 1])
+    except (ValueError, RecursionError):  # also a huge number, deep nesting
+        return None
+    bullets = data.get("bullets")
+    return bullets if isinstance(bullets, list) else None
 
 
 # ---------------------------------------------------------------------------
@@ -480,8 +344,9 @@ class ModelError(RuntimeError):
 
 
 class ModelOutage(ModelError):
-    """The model was unreachable or unavailable: timeout, connection error,
-    5xx, 429. The ONE fallback model may be tried; the run is retryable."""
+    """The model was unreachable or unavailable: a timeout, a failed
+    connection, 408, 429 or 5xx. The ONE fallback model may be tried; the run
+    is retryable."""
 
 
 class ModelWithdrawn(ModelOutage):
@@ -517,7 +382,6 @@ def build_request(
     """(headers, payload) for one call. eval/run_eval.py measures with it too."""
     headers = {
         "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
         # Go asks clients to name themselves and each conversation.
         "User-Agent": "policy-diff-summarizer/1.0",
         "x-opencode-session": hashlib.sha256(user.encode("utf-8")).hexdigest()[:32],
@@ -536,6 +400,20 @@ def build_request(
     return headers, payload
 
 
+def answer_status(response: requests.Response) -> int:
+    """The HTTP status, or the status of an error a provider sent inside an
+    HTTP 200 body in place of a reply. eval/run_eval.py reads it too."""
+    if response.status_code < 400:
+        try:
+            body = response.json()
+            code = body["error"]["code"]
+        except (ValueError, RecursionError, LookupError, TypeError):
+            return response.status_code
+        if type(code) is int and 400 <= code < 600 and not body.get("choices"):
+            return code
+    return response.status_code
+
+
 class ModelClient:
     """OpenCode Go's chat-completions endpoint, with the HTTP call injected.
 
@@ -544,29 +422,21 @@ class ModelClient:
     classification below is exercised for real without a socket.
     """
 
-    def __init__(
-        self,
-        api_key: str,
-        *,
-        post: Callable[..., Any] | None = None,
-        timeout: float = REQUEST_TIMEOUT,
-        url: str = API_URL,
-    ) -> None:
+    def __init__(self, api_key: str, *, post: Callable[..., Any] | None = None) -> None:
         self._post = requests.post if post is None else post
         self._api_key = api_key
-        self.timeout = timeout
-        self.url = url
 
     def complete(self, model: str, system: str, user: str) -> str:
         headers, payload = build_request(self._api_key, model, system, user)
         try:
-            response = self._post(
-                self.url, headers=headers, json=payload, timeout=self.timeout
-            )
+            response = self._post(API_URL, headers=headers, json=payload, timeout=REQUEST_TIMEOUT)
         except requests.exceptions.Timeout as exc:
-            raise ModelOutage(f"request timed out after {self.timeout}s: {exc}") from exc
-        except requests.exceptions.ConnectionError as exc:
-            raise ModelOutage(f"could not connect to the model API: {exc}") from exc
+            raise ModelOutage(f"request timed out after {REQUEST_TIMEOUT}s: {exc}") from exc
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.ChunkedEncodingError,  # dropped while the reply was read
+        ) as exc:
+            raise ModelOutage(f"the connection to the model API failed: {exc}") from exc
         except requests.exceptions.RequestException as exc:
             # An unclassified transport fault. Treated as a request error, not
             # an outage: we do not spend on a fallback for a failure mode we
@@ -574,22 +444,18 @@ class ModelClient:
             # Its text can repeat a malformed Authorization header, key included.
             raise ModelRequestError(f"request failed: {type(exc).__name__}") from exc
 
-        status = getattr(response, "status_code", None)
-        try:
-            response.raise_for_status()
-        except requests.exceptions.HTTPError as exc:
-            if status in OUTAGE_STATUSES or (isinstance(status, int) and status >= 500):
-                raise ModelOutage(f"model API is unavailable (HTTP {status}): {exc}") from exc
-            gone = f"Model {model} isn't included"  # OpenCode Go's wording
-            if status == 404 or (status == 400 and gone in response.text):
-                raise ModelWithdrawn(f"{model} is no longer offered (HTTP {status})") from exc
-            raise ModelRequestError(
-                f"model API refused the request (HTTP {status})", status=status
-            ) from exc
+        status = answer_status(response)
+        if status in (408, 429) or status >= 500:
+            raise ModelOutage(f"model API is unavailable (HTTP {status})")
+        gone = f"Model {model} isn't included"  # OpenCode Go's wording
+        if status == 404 or (status == 400 and gone in response.text):
+            raise ModelWithdrawn(f"{model} is no longer offered (HTTP {status})")
+        if status >= 400:
+            raise ModelRequestError(f"model API refused the request (HTTP {status})", status=status)
 
         try:
             body = response.json()
-        except ValueError as exc:  # json.JSONDecodeError is a ValueError
+        except (ValueError, RecursionError) as exc:
             raise ModelReplyError(f"response body was not JSON: {exc}") from exc
 
         try:
@@ -623,30 +489,22 @@ MODEL_ERROR = "model_error"
 WRITE_FAILURE = "write_failure"
 UNREADABLE = "unreadable"
 
-# Statuses that leave the record unsummarised but valid, and therefore
-# retryable on the next scheduled run.
-RETRYABLE = frozenset({NO_VALID_BULLETS, PARSE_FAILURE, MODEL_ERROR, WRITE_FAILURE})
-
-# Failed runs after which a record is no longer sent to the model.
+# Paid runs that wrote no summary, after which a record is no longer sent, so one
+# that can never produce a Valid citation stops being billed. A refusal or an
+# outage before any reply costs nothing and is not counted. A run with a capped
+# record still fails and names it; deleting its ``summary_attempts`` re-queues it.
 MAX_SUMMARY_ATTEMPTS = 3
 
 
 @dataclass
 class Outcome:
-    record_id: str
     status: str
-    detail: str = ""
-    model: str | None = None
-    kept: int = 0
-    dropped: int = 0
-    covered_hunks: int = 0
-    total_hunks: int = 0
-    # The failure will repeat for every remaining record (the model is down or
-    # is refusing us), so the run stops rather than burning the schedule.
-    halt: bool = False
+    detail: str = ""  # why the run stopped, when halt is set
+    halt: bool = False  # the failure would repeat for every remaining record
     # The model replied (the spend happened); a failure then counts against
     # the record's MAX_SUMMARY_ATTEMPTS.
     answered: bool = False
+    record: dict[str, Any] | None = None  # as written
 
     @property
     def ok(self) -> bool:
@@ -684,22 +542,16 @@ def _utc_now() -> str:
 class Summarizer:
     def __init__(
         self,
-        root: Path,
+        changes_dir: Path,
         *,
-        changes_dir: Path | None = None,
         client: ModelClient | None = None,
         model: str = DEFAULT_MODEL,
-        fallback_model: str | None = FALLBACK_MODEL,
-        budget: int = HUNK_CHAR_BUDGET,
         now: Callable[[], str] = _utc_now,
         dry_run: bool = False,
     ) -> None:
-        self.root = Path(root)
-        self.changes_dir = Path(changes_dir or self.root / "changes")
+        self.changes_dir = changes_dir
         self.client = client
         self.model = model
-        self.fallback_model = fallback_model
-        self.budget = budget
         self.now = now
         self.dry_run = dry_run
         self.withdrawn = ""
@@ -707,17 +559,15 @@ class Summarizer:
 
     # -- selection ---------------------------------------------------------
 
-    def pending(self, capped: list[str] | None = None) -> list[Path]:
+    def pending(self, capped: list[str]) -> list[Path]:
         """Material records without a summary, in id order (deterministic).
         Records at MAX_SUMMARY_ATTEMPTS are left out and their ids appended to
         ``capped``."""
-        if not self.changes_dir.is_dir():
-            return []
         out = []
         for path in sorted(self.changes_dir.glob("*.json")):
             try:
                 record = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError) as exc:
+            except (OSError, ValueError) as exc:
                 log.warning("skipping unreadable record %s: %s", path.name, exc)
                 continue
             if not isinstance(record, dict):
@@ -725,14 +575,13 @@ class Summarizer:
                 continue
             if "summary" in record:
                 continue
+            materiality = record.get("materiality")
+            if not isinstance(materiality, dict) or materiality.get("material") is not True:
+                continue
             attempts = record.get("summary_attempts")
             if isinstance(attempts, int) and attempts >= MAX_SUMMARY_ATTEMPTS:
                 log.warning("%s: not retried after %d failed attempts", path.name, attempts)
-                if capped is not None:
-                    capped.append(path.stem)
-                continue
-            materiality = record.get("materiality")
-            if not isinstance(materiality, dict) or materiality.get("material") is not True:
+                capped.append(path.stem)
                 continue
             out.append(path)
         return out
@@ -741,8 +590,7 @@ class Summarizer:
 
     def _prompt_key(self, record: dict[str, Any]) -> str:
         """All the model would be told about this record, nonce aside."""
-        sent = select_hunks(record["hunks"], self.budget)
-        return build_prompt(record, sent, total_hunks=len(record["hunks"]), nonce="key")
+        return build_prompt(record, select_hunks(record["hunks"]), nonce="key")
 
     def published(self) -> dict[str, dict[str, Any]]:
         """Every published summary, by the prompt it answers; newest wins."""
@@ -750,7 +598,7 @@ class Summarizer:
         for path in sorted(self.changes_dir.glob("*.json")):
             try:
                 record = schema.load_record(path)
-            except (OSError, json.JSONDecodeError, schema.SchemaError):
+            except (OSError, ValueError):
                 continue  # pending() and the site build report these
             summary = record.get("summary")
             if summary is None:
@@ -763,37 +611,28 @@ class Summarizer:
 
     def reuse(self, path: Path, published: dict[str, dict[str, Any]]) -> Outcome | None:
         """Copy the summary of an identical change into this record, or None
-        if there is none and the model has to be asked."""
+        if there is none and the model has to be asked. Some pages flip between
+        two versions, so the same diff is detected again and again."""
         try:
             record = schema.load_record(path)
-        except (OSError, json.JSONDecodeError, schema.SchemaError):
+        except (OSError, ValueError):
             return None  # summarize_record reports it
         summary = published.get(self._prompt_key(record))
         if summary is None:
             return None
-        sent = select_hunks(record["hunks"], self.budget)
-        kept, drops = review_bullets(summary["bullets"], sent)
+        kept, drops = review_bullets(summary["bullets"], select_hunks(record["hunks"]))
         if drops or not kept:
             return None
-        outcome = Outcome(
-            record_id=record["id"],
-            status=REUSED,
-            model=summary.get("model"),
-            kept=len(kept),
-            covered_hunks=len(sent),
-            total_hunks=len(record["hunks"]),
-        )
         if not self.dry_run:
-            candidate = {**record, "summary": {**summary, "bullets": kept}}
-            candidate.pop("summary_attempts", None)
+            record["summary"] = {**summary, "bullets": kept}
+            record.pop("summary_attempts", None)
             try:
-                schema.dump_record(candidate, path)
-            except (OSError, schema.SchemaError) as exc:
-                outcome.status, outcome.detail = WRITE_FAILURE, str(exc)
+                schema.dump_record(record, path)
+            except (OSError, ValueError) as exc:
                 log.warning("%s: reused summary was not written: %s", path.stem, exc)
-                return outcome
-        log.info("%s: reused the summary of an identical change", record["id"])
-        return outcome
+                return Outcome(WRITE_FAILURE)
+        log.info("%s: reused the summary of an identical change", path.stem)
+        return Outcome(REUSED)
 
     # -- one record --------------------------------------------------------
 
@@ -807,100 +646,54 @@ class Summarizer:
         """
         try:
             record = schema.load_record(path)
-        except (OSError, json.JSONDecodeError, schema.SchemaError) as exc:
+        except (OSError, ValueError) as exc:
             log.warning("cannot summarize %s: %s", path.name, exc)
-            return Outcome(record_id=path.stem, status=UNREADABLE, detail=str(exc))
+            return Outcome(UNREADABLE)
 
-        record_id = record["id"]
-        hunks = record["hunks"]
-        sent = select_hunks(hunks, self.budget)
-        outcome = Outcome(
-            record_id=record_id,
-            status=MODEL_ERROR,
-            covered_hunks=len(sent),
-            total_hunks=len(hunks),
-        )
-        if len(sent) < len(hunks):
-            log.info(
-                "%s: hunks payload capped at %d chars — sending %d of %d hunks; "
-                "coverage will record the shortfall",
-                record_id,
-                self.budget,
-                len(sent),
-                len(hunks),
-            )
-        prompt = build_prompt(record, sent, total_hunks=len(hunks))
+        sent = select_hunks(record["hunks"])
+        prompt = build_prompt(record, sent)
 
         if self.dry_run:
-            outcome.status = WRITTEN
-            outcome.detail = "dry run: no model call, no write"
-            outcome.model = self.model
             log.info(
                 "%s: dry run — would call %s with %d of %d hunks (%d prompt chars)",
-                record_id,
+                path.stem,
                 self.model,
                 len(sent),
-                len(hunks),
+                len(record["hunks"]),
                 len(prompt),
             )
-            return outcome
+            return Outcome(WRITTEN)
 
-        if self.client is None:  # pragma: no cover - guarded by main()
-            outcome.detail = "no model client configured"
-            return outcome
-
+        outcome = Outcome(MODEL_ERROR)
         try:
             raw, used_model = self._call(prompt)
-        except ModelReplyError as exc:
-            # The API answered — the spend happened — but the envelope was not
-            # usable. Per-record no-op; the next record may well be fine.
-            outcome.status = MODEL_ERROR
-            outcome.answered = True
+        except ModelError as exc:
+            # An unusable reply was paid for, and a payload refused for this
+            # record says nothing about the next one. Anything else (auth, both
+            # models down, an unclassified fault) would repeat for every record.
+            outcome.answered = isinstance(exc, ModelReplyError)
+            refused = isinstance(exc, ModelRequestError) and exc.status in PER_RECORD_STATUSES
+            outcome.halt = not (outcome.answered or refused)
             outcome.detail = str(exc)
             log.warning(
-                "%s: unusable reply envelope (%s); record left unsummarised and retryable",
-                record_id,
+                "%s: model call failed, record left unsummarised%s: %s",
+                path.stem,
+                "; no more model calls in this run" if outcome.halt else "",
                 exc,
             )
             return outcome
-        except ModelError as exc:
-            # Pre-reply failure: no spend, nothing written, nothing changed.
-            outcome.status = MODEL_ERROR
-            outcome.detail = str(exc)
-            if (
-                isinstance(exc, ModelRequestError)
-                and exc.status in PER_RECORD_STATUSES
-            ):
-                # This record's payload was refused; the next record may be
-                # fine. Skip it (retryable) rather than starving the queue.
-                log.warning(
-                    "%s: request refused for this record, skipping: %s",
-                    record_id,
-                    exc,
-                )
-                return outcome
-            # Auth, bad model id, outage after fallback, or an unclassified
-            # fault: it will repeat for every remaining record, so halt.
-            outcome.halt = True
-            log.warning("%s: model call failed, record left unsummarised: %s", record_id, exc)
-            return outcome
-        outcome.model = used_model
         outcome.answered = True
 
         # ---- past this line NOTHING may raise ----------------------------
         try:
             return self._finish(path, record, sent, raw, used_model, outcome)
         except Exception as exc:  # noqa: BLE001 - the post-spend guarantee
-            # Deliberately broad, and deliberately last: this is the enforcement
-            # of "never raise after the model call". It is not a bare except
-            # (BaseException still propagates), it logs, and it leaves the
-            # record untouched and retryable.
             outcome.status = WRITE_FAILURE
-            outcome.detail = f"{type(exc).__name__}: {exc}"
             log.warning(
-                "%s: summary was not written (%s); record left unsummarised and retryable",
-                record_id,
-                outcome.detail,
+                "%s: summary was not written (%s: %s); record left unsummarised and retryable",
+                path.stem,
+                type(exc).__name__,
+                exc,
             )
             return outcome
 
@@ -913,55 +706,48 @@ class Summarizer:
         used_model: str,
         outcome: Outcome,
     ) -> Outcome:
-        record_id = record["id"]
         bullets = parse_bullets(raw)
         if bullets is None:
             outcome.status = PARSE_FAILURE
-            outcome.detail = "reply was not the required JSON shape"
             log.warning(
-                "%s: %s — record left unsummarised and retryable (first 200 chars: %r)",
-                record_id,
-                outcome.detail,
+                "%s: reply was not the required JSON shape — record left unsummarised "
+                "and retryable (first 200 chars: %r)",
+                path.stem,
                 raw[:200] if isinstance(raw, str) else raw,
             )
             return outcome
 
         kept, drops = review_bullets(bullets, sent)
-        outcome.kept, outcome.dropped = len(kept), len(drops)
         for drop in drops:
-            # Every drop is logged WITH the failed quote: a claim discarded
-            # without a recorded reason is unacceptable in a trust product.
-            log.warning("%s: dropped claim — %s", record_id, drop)
+            log.warning("%s: dropped claim — %s", path.stem, drop)
 
         if not kept:
             outcome.status = NO_VALID_BULLETS
-            outcome.detail = f"all {len(drops)} claims dropped"
             log.warning(
                 "%s: every claim failed side-aware citation validation — record "
                 "left unsummarised and retryable",
-                record_id,
+                path.stem,
             )
             return outcome
 
-        candidate = dict(record)
-        candidate.pop("summary_attempts", None)
-        candidate["summary"] = {
+        record.pop("summary_attempts", None)
+        record["summary"] = {
             "model": used_model,
             "generated_at": self.now(),
-            # covered_hunks is what the model SAW, as a prefix of record.hunks
-            # (see select_hunks) — not what it happened to cite.
+            # The prefix the model was SHOWN (select_hunks), not what it cited.
             "coverage": {
                 "covered_hunks": len(sent),
                 "total_hunks": len(record["hunks"]),
             },
             "bullets": kept,
         }
-        schema.dump_record(candidate, path)
+        schema.dump_record(record, path)
         outcome.status = WRITTEN
+        outcome.record = record
         log.info(
             "%s: wrote %d bullet(s) with %d citation(s) via %s, %d claim(s) dropped, "
             "coverage %d/%d hunks",
-            record_id,
+            path.stem,
             len(kept),
             sum(len(b["citations"]) for b in kept),
             used_model,
@@ -972,13 +758,7 @@ class Summarizer:
         return outcome
 
     def _call(self, prompt: str) -> tuple[str, str]:
-        """The primary model, with ONE outage-only fallback.
-
-        Malformed output never reaches here as a retry: a ModelReplyError (and
-        an unparseable reply, handled by the caller) is a failed run, not a
-        reason to spend again on another model.
-        """
-        assert self.client is not None
+        """The primary model, with ONE outage-only fallback."""
         if self.fallback_calls:
             # The primary was unavailable earlier in this run. Asking it again
             # could cost REQUEST_TIMEOUT per record and outlast the CI job.
@@ -988,19 +768,19 @@ class Summarizer:
         except ModelOutage as exc:
             if isinstance(exc, ModelWithdrawn):
                 self.withdrawn = self.model
-            if not self.fallback_model or self.fallback_model == self.model:
+            if self.model == FALLBACK_MODEL:
                 raise
             log.warning(
                 "%s unavailable (%s) — using the fallback %s for the rest of this run",
                 self.model,
                 exc,
-                self.fallback_model,
+                FALLBACK_MODEL,
             )
         return self._call_fallback(prompt)
 
     def _call_fallback(self, prompt: str) -> tuple[str, str]:
         self.fallback_calls += 1
-        return self.client.complete(self.fallback_model, SYSTEM_PROMPT, prompt), self.fallback_model
+        return self.client.complete(FALLBACK_MODEL, SYSTEM_PROMPT, prompt), FALLBACK_MODEL
 
     # -- the run -----------------------------------------------------------
 
@@ -1016,7 +796,7 @@ class Summarizer:
             if outcome is not None:
                 report.outcomes.append(outcome)
                 report.capped.remove(stem)
-        for path in paths[: limit if limit is not None else None]:
+        for path in paths[:limit]:
             outcome = self.reuse(path, published)
             if outcome is not None:
                 report.outcomes.append(outcome)
@@ -1028,18 +808,11 @@ class Summarizer:
             report.withdrawn = self.withdrawn
             report.fallback = self.fallback_calls
             if outcome.halt:
-                # The model itself is unavailable or refusing us: every
-                # remaining record would fail the same way and cost the same
-                # time. Ask no more, leave them untouched, and let CI retry.
                 report.aborted = outcome.detail
-                log.warning("no more model calls in this run: %s", outcome.detail)
-                continue
-            if outcome.ok and not self.dry_run:
-                record = schema.load_record(path)
-                published[self._prompt_key(record)] = record["summary"]
-            if outcome.answered and not outcome.ok:
-                if _count_attempt(path) >= MAX_SUMMARY_ATTEMPTS:
-                    report.capped.append(path.stem)
+            elif outcome.record is not None:
+                published[self._prompt_key(outcome.record)] = outcome.record["summary"]
+            elif outcome.answered and _count_attempt(path) >= MAX_SUMMARY_ATTEMPTS:
+                report.capped.append(path.stem)
         return report
 
 
@@ -1073,7 +846,7 @@ def build_parser() -> argparse.ArgumentParser:
             "from nowhere else."
         ),
     )
-    parser.add_argument("--root", type=Path, default=None, help="repository root")
+    parser.add_argument("--root", type=Path, default=REPO_ROOT, help="repository root")
     parser.add_argument("--changes", type=Path, default=None, help="changes/ directory")
     parser.add_argument(
         "--limit",
@@ -1113,10 +886,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         client = ModelClient(api_key)
 
-    root = args.root or REPO_ROOT
     summarizer = Summarizer(
-        root,
-        changes_dir=args.changes,
+        args.changes or args.root / "changes",
         client=client,
         model=args.model,
         dry_run=args.dry_run,
@@ -1135,5 +906,5 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 1 if report.failed or report.capped or report.withdrawn else 0
 
 
-if __name__ == "__main__":  # pragma: no cover
+if __name__ == "__main__":
     sys.exit(main())

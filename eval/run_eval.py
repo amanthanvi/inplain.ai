@@ -2,22 +2,16 @@
 
 Usage:
     python eval/run_eval.py --self-test        # score the golden expectations themselves
-    python eval/run_eval.py --provider openrouter --pass N --model <id> [<id> ...]
-                            [--out DIR] [--limit N]
+    python eval/run_eval.py --pass N --model <id> [<id> ...] [--out DIR] [--limit N]
 
 The bake-off: pass 1 runs every candidate on the whole golden set; passes 2
 and 3 repeat the finalists, because one pass cannot tell a real ceiling from
 one flaky generation (docs/model-eval.md, "Method"). Give every pass the same
---out:
+--out, a new directory for each bake-off.
 
-    OUT=eval/results/openrouter-bakeoff-2026-09
-    python eval/run_eval.py --provider openrouter --out $OUT --pass 1 --model \\
-        google/gemini-3.8-flash openai/gpt-6-luna qwen/qwen3.8-flash \\
-        deepseek/deepseek-v4.1-flash xiaomi/mimo-v2.6-flash \\
-        anthropic/claude-sonnet-5 x-ai/grok-4.7 \\
-        google/gemini-3.7-flash minimax/minimax-m3 qwen/qwen3.7-flash
-    python eval/run_eval.py --provider openrouter --out $OUT --pass 2 --model <finalist> ...
-    python eval/run_eval.py --provider openrouter --out $OUT --pass 3 --model <finalist> ...
+The model id picks the provider. A vendor/model id is called on OpenRouter and
+needs an entry in PROVIDER_PINS. A bare id is called on OpenCode Go, on the
+plan's allowance. One run, and one DIR, is one provider.
 
 Each run writes DIR/pass<N>.json, the raw result of every call (served
 provider, usage including reasoning tokens and cost, latency, attempts, finish
@@ -29,47 +23,28 @@ model whose every call failed is not recorded, so it can be re-run; nor is a
 time.
 
 What is measured is what production sends and publishes: the prompt, the Hunk
-budget and the gate are imported from inplain/summarize.py, never copied. Each
-entry is sent as summarize.SYSTEM_PROMPT plus summarize.build_prompt's
-nonce-fenced user turn over the summarize.select_hunks prefix (the
-HUNK_CHAR_BUDGET cap, with its partial-coverage note), and the reply goes
-through summarize.parse_bullets and summarize.review_bullets, scored against
-the Hunks the model was shown.
+budget, the output cap and the gate are imported from inplain/summarize.py,
+never copied. METHODS states the rest per provider and is stored with the
+results. Default service tier only: no service_tier, no :floor or :flex suffix.
 
-Request method (August's, docs/model-eval.md): OpenRouter chat completions,
-temperature 0 (not sent to the models in NO_TEMPERATURE),
-summarize.MAX_OUTPUT_TOKENS, 3 retries on HTTP 408, 429, 5xx, timeouts and
-dropped connections with a short backoff, 4 entries in parallel per model, and
-the provider pinned per model (PROVIDER_PINS) with fallbacks off and data
-collection denied, as production sends it. Default service tier only: no
-service_tier, no :floor or :flex suffix. --provider anthropic calls the
-Anthropic Messages API directly with the same prompt, max_tokens and retries;
-it is not the bake-off method. --provider opencode sends production's own
-request (summarize.build_request) to OpenCode Go, on the plan's allowance.
-
-API keys come ONLY from the environment: ANTHROPIC_API_KEY (Anthropic Messages
-API), OPENROUTER_API_KEY (OpenRouter chat completions), or MODEL_API_KEY or
-OPENCODE_GO_API_KEY (OpenCode Go). Keys are never read from files. With no key present the harness exits with a clear message.
+API keys come ONLY from the environment, never from files: OPENROUTER_API_KEY,
+or MODEL_API_KEY or OPENCODE_GO_API_KEY for OpenCode Go.
 
 Metrics:
-  * citation validity rate — citations summarize.citation_is_valid accepts:
-    the quote appears on the NAMED side of the NAMED hunk, exact or
-    whitespace/case-tolerant. No fuzzy matching, ever (SPEC §3).
-  * claim-drop rate — bullets summarize.review_bullets refuses to publish
-    (AC-3/AC-4: a published bullet publishes all its citations, so one bad
-    citation drops the claim).
+  * citation validity rate — citations summarize.citation_is_valid accepts.
+  * claim-drop rate — bullets summarize.review_bullets refuses to publish.
   * coverage — distinct hunks cited by surviving bullets / all the entry's
     hunks, so a Hunk the budget kept from the model counts as uncovered.
 """
 
-from __future__ import annotations
-
 import argparse
+import hashlib
 import json
 import os
 import sys
 import time
 from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -81,22 +56,18 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from inplain import summarize  # noqa: E402 - needs the path above
+from inplain import schema, summarize  # noqa: E402 - needs the path above
 
 GOLDEN_DIR = REPO_ROOT / "eval" / "golden"
 RESULTS_DIR = REPO_ROOT / "eval" / "results"
-CATALOG = REPO_ROOT / "catalog.json"
 RETRY_BACKOFF = (2, 4, 8)  # seconds before each of the 3 retries
 PARALLEL = 4  # entries in flight per model
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 
-# The one OpenRouter provider each candidate is served by
-# (docs/research/2026-09-model-candidates.md §4). Unpinned, OpenRouter
-# load-balances by price, so a run can hit a different backend or
-# quantization call to call. A model not listed here runs unpinned, with a
-# warning.
+# The one OpenRouter provider each candidate is served by. Unpinned, OpenRouter
+# picks a backend by price, so it can change from call to call. A model not
+# listed here is refused.
 PROVIDER_PINS = {
     "google/gemini-3.7-flash": "google-ai-studio",
     "openai/gpt-6-luna": "openai",
@@ -113,16 +84,27 @@ PROVIDER_PINS = {
 # Models that get no `temperature`: they return 400 for non-default sampling.
 NO_TEMPERATURE = frozenset({"openai/gpt-6-luna", "anthropic/claude-sonnet-5"})
 
-METHOD = (
-    "inplain/summarize.py SYSTEM_PROMPT + build_prompt over select_hunks "
+_PROMPT = summarize.SYSTEM_PROMPT + summarize.USER_TEMPLATE + summarize._PARTIAL_NOTE
+_METHOD = (
+    "inplain/summarize.py SYSTEM_PROMPT + build_prompt "
+    f"(sha256 {hashlib.sha256(_PROMPT.encode()).hexdigest()[:12]}) over select_hunks "
     f"(HUNK_CHAR_BUDGET {summarize.HUNK_CHAR_BUDGET}), scored by parse_bullets + "
-    "review_bullets against the Hunks shown; temperature 0 (omitted for "
-    f"{', '.join(sorted(NO_TEMPERATURE))}), "
+    "review_bullets against the Hunks shown; temperature 0%s, "
     f"max_tokens {summarize.MAX_OUTPUT_TOKENS}, "
     f"{len(RETRY_BACKOFF)} retries on 408/429/5xx/timeout/connection error, "
-    f"{PARALLEL}-way parallel per model, provider pinned with fallbacks off "
-    "and data collection denied; --provider opencode is production's own request"
+    f"{PARALLEL}-way parallel per model, %s"
 )
+METHODS = {
+    "openrouter": _METHOD % (
+        f" (omitted for {', '.join(sorted(NO_TEMPERATURE))})",
+        "provider pinned with fallbacks off and data collection denied",
+    ),
+    "opencode": _METHOD % (
+        "",
+        "production's own request to OpenCode Go, reasoning_effort "
+        + ", ".join(f"{e} for {m}" for m, e in summarize.REASONING_EFFORT.items()),
+    ),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -149,9 +131,6 @@ class EntryScore:
 class Aggregate:
     entries: list[EntryScore] = field(default_factory=list)
 
-    def add(self, score: EntryScore) -> None:
-        self.entries.append(score)
-
     @property
     def citation_validity_rate(self) -> float:
         total = sum(e.total_citations for e in self.entries)
@@ -166,9 +145,7 @@ class Aggregate:
 
     @property
     def mean_coverage(self) -> float:
-        ratios = [
-            e.covered_hunks / e.total_hunks for e in self.entries if e.total_hunks
-        ]
+        ratios = [e.covered_hunks / e.total_hunks for e in self.entries]
         return sum(ratios) / len(ratios) if ratios else 0.0
 
     @property
@@ -210,23 +187,17 @@ def score_bullets(bullets: list[Any], hunks: list[dict[str, Any]], entry_id: str
 # Golden set loading
 # ---------------------------------------------------------------------------
 
-def load_golden(golden_dir: Path = GOLDEN_DIR, limit: int | None = None) -> list[dict]:
-    paths = sorted(golden_dir.glob("*.json"))
-    if not paths:
-        raise SystemExit(f"No golden entries found in {golden_dir}")
-    entries = []
-    for path in paths:
-        with open(path, encoding="utf-8") as fh:
-            entries.append(json.load(fh))
-    entries.sort(key=lambda e: e["id"])
-    return entries[:limit] if limit else entries
+def load_golden(limit: int | None = None) -> list[dict]:
+    """The golden entries in id order, which is their file name order."""
+    paths = sorted(GOLDEN_DIR.glob("*.json"))[:limit]
+    return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
 
 
-def company_names(catalog: Path = CATALOG) -> dict[str, str]:
+def company_names() -> dict[str, str]:
     """Slug -> display name. Production records carry ``company_name``; golden
-    entries carry only the slug, which build_prompt falls back to."""
-    with open(catalog, encoding="utf-8") as fh:
-        return {company["slug"]: company["name"] for company in json.load(fh)}
+    entries carry only the slug."""
+    catalog = schema.load_catalog(REPO_ROOT / "catalog.json")
+    return {company["slug"]: company["name"] for company in catalog}
 
 
 def production_prompt(entry: dict[str, Any],
@@ -235,35 +206,32 @@ def production_prompt(entry: dict[str, Any],
     with this entry's Company, document and Hunks."""
     shown = summarize.select_hunks(entry["hunks"])
     record = {**entry, "company_name": names.get(entry["company"], entry["company"])}
-    return summarize.build_prompt(record, shown, total_hunks=len(entry["hunks"])), shown
+    return summarize.build_prompt(record, shown), shown
 
 
 # ---------------------------------------------------------------------------
 # Model transport — specific errors only, never bare except
 # ---------------------------------------------------------------------------
 
-def resolve_provider(requested: str) -> tuple[str, str]:
-    """Return (provider, api_key) from environment. Exits if no key is set."""
-    opencode_key = summarize.resolve_api_key() or ""
-    if requested == "opencode":
-        if not opencode_key:
-            raise SystemExit("MODEL_API_KEY or OPENCODE_GO_API_KEY is not set in the environment.")
-        return "opencode", opencode_key
-    anthropic_key = (os.environ.get("ANTHROPIC_API_KEY") or "").strip()
-    openrouter_key = (os.environ.get("OPENROUTER_API_KEY") or "").strip()
-    if requested == "anthropic" or (requested == "auto" and anthropic_key):
-        if not anthropic_key:
-            raise SystemExit("ANTHROPIC_API_KEY is not set in the environment.")
-        return "anthropic", anthropic_key
-    if requested == "openrouter" or (requested == "auto" and openrouter_key):
-        if not openrouter_key:
-            raise SystemExit("OPENROUTER_API_KEY is not set in the environment.")
-        return "openrouter", openrouter_key
-    raise SystemExit(
-        "No API key found. Set ANTHROPIC_API_KEY or OPENROUTER_API_KEY in the "
-        "environment, or pass --provider opencode with MODEL_API_KEY set (keys are never read from files), or run --self-test, "
-        "which needs no key."
-    )
+def resolve_provider(models: list[str]) -> tuple[str, str]:
+    """(provider, api_key) for these model ids. Exits if they do not share a
+    provider, one has no pin, or the key is not in the environment."""
+    providers = {"openrouter" if "/" in model else "opencode" for model in models}
+    if len(providers) > 1:
+        raise SystemExit("One run is one provider: vendor/model ids are OpenRouter's, "
+                         "bare ids are OpenCode Go's.")
+    (provider,) = providers
+    if provider == "opencode":
+        names, key = "MODEL_API_KEY or OPENCODE_GO_API_KEY", summarize.resolve_api_key()
+    else:
+        unpinned = [model for model in models if model not in PROVIDER_PINS]
+        if unpinned:
+            raise SystemExit(f"No provider pin for {', '.join(unpinned)}: add it to PROVIDER_PINS.")
+        names, key = "OPENROUTER_API_KEY", (os.environ.get("OPENROUTER_API_KEY") or "").strip()
+    if not key:
+        raise SystemExit(f"{names} is not set in the environment; keys are never read "
+                         "from files. --self-test needs no key.")
+    return provider, key
 
 
 def build_request(provider: str, api_key: str, model: str,
@@ -277,36 +245,32 @@ def build_request(provider: str, api_key: str, model: str,
     payload: dict[str, Any] = {
         "model": model,
         "max_tokens": summarize.MAX_OUTPUT_TOKENS,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    if provider == "anthropic":
-        payload["system"] = summarize.SYSTEM_PROMPT
-        headers = {
-            "x-api-key": api_key,
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
-        }
-        return ANTHROPIC_URL, headers, payload
-    payload["messages"].insert(0, {"role": "system", "content": summarize.SYSTEM_PROMPT})
-    if model in PROVIDER_PINS:
-        payload["provider"] = {
+        "messages": [
+            {"role": "system", "content": summarize.SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ],
+        "provider": {
             "order": [PROVIDER_PINS[model]],
             "allow_fallbacks": False,
             "data_collection": "deny",
-        }
+        },
+    }
     if model not in NO_TEMPERATURE:
         payload["temperature"] = 0
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-    }
-    return OPENROUTER_URL, headers, payload
+    return OPENROUTER_URL, {"Authorization": f"Bearer {api_key}"}, payload
+
+
+def recorded_request(provider: str, model: str) -> dict[str, Any]:
+    """The request settings a pass file stores for ``model``: no text, no key."""
+    _, _, request = build_request(provider, "", model, "")
+    del request["messages"]
+    return request
 
 
 class CallFailed(Exception):
     """No usable reply: a non-retryable HTTP error, retries exhausted, or an
-    unexpected body. The entry scores as a parse failure (every claim
-    dropped), as August scored its all-404 model."""
+    unexpected body. The entry scores as a parse failure: every claim
+    dropped."""
 
 
 def call_model(provider: str, api_key: str, model: str, prompt: str,
@@ -319,16 +283,9 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
     import requests
 
     def redact(text: str) -> str:
-        # requests repeats a rejected header value, key included, in its
-        # error, as a repr: control characters inside the key are escaped, so
-        # the escaped forms are replaced as well as the key as written.
-        secret = api_key.strip()
-        if not secret:
-            return text
-        forms = {secret, repr(secret)[1:-1], secret.encode("unicode_escape").decode()}
-        for form in sorted(forms, key=len, reverse=True):
-            text = text.replace(form, "[key]")
-        return text
+        # requests repeats a rejected header value, key included, as a repr,
+        # which escapes control characters.
+        return text.replace(api_key, "[key]").replace(repr(api_key)[1:-1], "[key]")
 
     post = requests.post if post is None else post
     url, headers, payload = build_request(provider, api_key, model, prompt)
@@ -338,15 +295,18 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
             resp = post(url, headers=headers, json=payload, timeout=summarize.REQUEST_TIMEOUT)
         except requests.exceptions.Timeout:
             error = f"timed out after {summarize.REQUEST_TIMEOUT}s"
-        except requests.exceptions.ConnectionError as exc:
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.ChunkedEncodingError,  # dropped while the reply was read
+        ) as exc:
             error = redact(f"connection failed: {exc}")
         except requests.exceptions.RequestException as exc:
             raise CallFailed(redact(f"request failed: {exc}")) from exc
         else:
             latency = time.monotonic() - started
-            status = resp.status_code
+            status = summarize.answer_status(resp)
             if status < 400:
-                return {**read_response(provider, resp, latency), "attempts": attempt}
+                return {**read_response(provider, resp, latency, redact), "attempts": attempt}
             if status in (401, 402):
                 # Bad key or no credit: every later call fails the same way.
                 # Stop before this model's pass is recorded as all failures.
@@ -354,7 +314,7 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
                                  "check the key and credit, nothing was recorded "
                                  "for this model")
             if status not in (408, 429) and status < 500:
-                raise CallFailed(redact(f"HTTP {status}: {resp.text[:300]}"))
+                raise CallFailed(f"HTTP {status}: {redact(resp.text)[:300]}")
             error = f"HTTP {status}"
         if backoff is None:
             break
@@ -363,26 +323,24 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
     raise CallFailed(f"{error}; gave up after {len(RETRY_BACKOFF)} retries")
 
 
-def read_response(provider: str, resp: Any, latency: float) -> dict[str, Any]:
+def read_response(
+    provider: str, resp: Any, latency: float, redact: Callable[[str], str]
+) -> dict[str, Any]:
     try:
         body = resp.json()
-    except ValueError as exc:  # json.JSONDecodeError and requests' both subclass it
+    except (ValueError, RecursionError) as exc:
         raise CallFailed(f"non-JSON response body: {exc}") from exc
     if isinstance(body, dict) and isinstance(body.get("usage"), dict):
         body["usage"].pop("opencode", None)  # the account's plan and allowance; results are public
     try:
-        if provider == "anthropic":
-            reply = "".join(
-                block["text"] for block in body["content"] if block.get("type") == "text"
-            )
-            served, finish = "anthropic", body.get("stop_reason")
-        else:
-            choice = body["choices"][0]
-            reply = choice["message"]["content"] or ""
-            served, finish = body.get("provider", provider), choice.get("finish_reason")
+        choice = body["choices"][0]
+        reply = choice["message"]["content"] or ""
+        served, finish = body.get("provider", provider), choice.get("finish_reason")
         usage = body.get("usage")
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
-        raise CallFailed(f"unexpected response shape: {exc}: {str(body)[:300]}") from exc
+        raise CallFailed(
+            f"unexpected response shape: {exc}: {redact(str(body))[:300]}"
+        ) from exc
     return {
         "served_provider": served,
         "usage": usage,
@@ -393,14 +351,14 @@ def read_response(provider: str, resp: Any, latency: float) -> dict[str, Any]:
 
 
 def usage_figures(usage: Any) -> tuple[Any, Any, Any]:
-    """(input, output, reasoning) tokens from either API's usage block; None
-    where the provider did not report the figure."""
+    """(input, output, reasoning) tokens from the usage block; None where the
+    provider did not report the figure."""
     if not isinstance(usage, dict):
         return None, None, None
     details = usage.get("completion_tokens_details") or {}
     return (
-        usage.get("prompt_tokens", usage.get("input_tokens")),
-        usage.get("completion_tokens", usage.get("output_tokens")),
+        usage.get("prompt_tokens"),
+        usage.get("completion_tokens"),
         details.get("reasoning_tokens") if isinstance(details, dict) else None,
     )
 
@@ -415,8 +373,8 @@ def run_self_test(entries: list[dict]) -> Aggregate:
     agg = Aggregate()
     for entry in entries:
         score = score_bullets(entry["expected"]["bullets"], entry["hunks"], entry["id"])
-        agg.add(score)
-        report_entry(score)
+        agg.entries.append(score)
+        print(entry_line(score))
     return agg
 
 
@@ -424,10 +382,6 @@ def run_model(entries: list[dict], provider: str, api_key: str, model: str,
               post: Any = None) -> list[dict[str, Any]]:
     """Every entry through one model, PARALLEL at a time. Returns one record
     per call, in golden-set order: how it was served, the reply, its score."""
-    if provider == "openrouter" and model not in PROVIDER_PINS:
-        print(f"WARNING: {model} has no provider pin; running unpinned, so "
-              "OpenRouter may route each call to a different backend")
-
     names = company_names()
 
     def one(entry: dict) -> dict[str, Any]:
@@ -437,21 +391,13 @@ def run_model(entries: list[dict], provider: str, api_key: str, model: str,
             record.update(call_model(provider, api_key, model, prompt, post))
         except CallFailed as exc:
             record["error"] = str(exc)
-        score = None
-        if "reply" in record:
-            try:
-                bullets = summarize.parse_bullets(record["reply"])
-                if bullets is not None:
-                    score = score_bullets(bullets, shown, entry["id"], len(entry["hunks"]))
-            except (AttributeError, KeyError, TypeError) as exc:
-                # A reply production's gate raises on: production loses the
-                # whole reply as a write failure, so no claim survives here
-                # either.
-                record["malformed"] = str(exc)
-        if score is None:
+        bullets = summarize.parse_bullets(record.get("reply"))
+        if bullets is None:
             score = EntryScore(
                 entry_id=entry["id"], total_hunks=len(entry["hunks"]), parse_failure=True
             )
+        else:
+            score = score_bullets(bullets, shown, entry["id"], len(entry["hunks"]))
         record["score"] = asdict(score)
         print(call_line(record, score), flush=True)
         return record
@@ -479,10 +425,6 @@ def entry_line(score: EntryScore) -> str:
         f"bullets kept {score.kept_bullets}/{score.total_bullets}, "
         f"coverage {score.covered_hunks}/{score.total_hunks} hunks"
     )
-
-
-def report_entry(score: EntryScore) -> None:
-    print(entry_line(score))
 
 
 def report_aggregate(agg: Aggregate, label: str) -> None:
@@ -543,10 +485,10 @@ def pass_path(out: Path, number: int) -> Path:
     return out / f"pass{number}.json"
 
 
-def read_pass(out: Path, number: int) -> dict[str, Any]:
+def read_pass(out: Path, number: int, provider: str) -> dict[str, Any]:
     path = pass_path(out, number)
     if not path.exists():
-        return {"pass": number, "method": METHOD, "models": {}}
+        return {"pass": number, "method": METHODS[provider], "models": {}}
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
@@ -564,14 +506,11 @@ def record_pass(out: Path, number: int, provider: str, model: str,
                 calls: list[dict[str, Any]]) -> None:
     """Add one model's calls to pass<N>.json, then rebuild aggregate.json from
     every pass file in ``out``."""
-    recorded = read_pass(out, number)
-    _, _, request = build_request(provider, "", model, "")
-    del request["messages"]
-    request.pop("system", None)  # Anthropic's system prompt; METHOD names it
+    recorded = read_pass(out, number, provider)
     recorded["models"][model] = {
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "transport": provider,
-        "request": request,
+        "request": recorded_request(provider, model),
         "summary": summarize_calls(calls),
         "calls": calls,
     }
@@ -593,7 +532,8 @@ def record_pass(out: Path, number: int, provider: str, model: str,
     ]
     rows.sort(key=lambda r: (-r["validity"], r["parse_failures"], -r["coverage"], r["model"]))
     write_json(
-        out / "aggregate.json", {"method": METHOD, "passes": passes, "aggregate": rows}
+        out / "aggregate.json",
+        {"method": METHODS[provider], "passes": passes, "aggregate": rows},
     )
 
 
@@ -603,9 +543,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--model", nargs="+", default=None, help="model id(s) to evaluate")
     parser.add_argument("--limit", type=int, default=None, help="max golden entries")
-    parser.add_argument(
-        "--provider", choices=("auto", "anthropic", "openrouter", "opencode"), default="auto"
-    )
     parser.add_argument(
         "--pass", dest="pass_number", type=int, default=1, metavar="N",
         help="bake-off pass number; results go to OUT/passN.json (default 1)",
@@ -620,6 +557,8 @@ def main(argv: list[str] | None = None) -> int:
         help="score the golden expected bullets themselves (must be 100%%); no key needed",
     )
     args = parser.parse_args(argv)
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be at least 1")
 
     entries = load_golden(limit=args.limit)
 
@@ -633,22 +572,32 @@ def main(argv: list[str] | None = None) -> int:
     if not args.model:
         parser.error("--model is required unless --self-test is given")
     models = list(dict.fromkeys(args.model))
-    provider, api_key = resolve_provider(args.provider)
+    provider, api_key = resolve_provider(models)
     out = args.out or RESULTS_DIR / f"{provider}-bakeoff-{datetime.now(UTC).date()}"
     other_method = [
         path.name for path in sorted(out.glob("pass*.json"))
-        if json.loads(path.read_text(encoding="utf-8")).get("method") != METHOD
+        if json.loads(path.read_text(encoding="utf-8")).get("method") != METHODS[provider]
     ]
     if other_method and not args.limit:
         raise SystemExit(
             f"{out} holds {', '.join(other_method)} measured by another method. "
             "One results directory is one method: use another --out."
         )
-    already = [m for m in models if m in read_pass(out, args.pass_number)["models"]]
+    already = [m for m in models if m in read_pass(out, args.pass_number, provider)["models"]]
     if already and not args.limit:
         raise SystemExit(
             f"{pass_path(out, args.pass_number)} already records {', '.join(already)}. "
             "A pass is never overwritten: use another --pass or --out."
+        )
+    changed = sorted({
+        m for path in out.glob("pass*.json")
+        for m, result in json.loads(path.read_text(encoding="utf-8"))["models"].items()
+        if m in models and result["request"] != recorded_request(provider, m)
+    })
+    if changed and not args.limit:
+        raise SystemExit(
+            f"{out} holds {', '.join(changed)} measured with other request settings: "
+            "use another --out."
         )
     unrecorded, recorded = [], []
     for model in models:
