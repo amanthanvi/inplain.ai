@@ -31,17 +31,11 @@ API keys come ONLY from the environment, never from files: OPENROUTER_API_KEY,
 or MODEL_API_KEY or OPENCODE_GO_API_KEY for OpenCode Go.
 
 Metrics:
-  * citation validity rate — citations summarize.citation_is_valid accepts:
-    the quote appears on the NAMED side of the NAMED hunk, exact or
-    whitespace/case-tolerant. No fuzzy matching, ever (SPEC §3).
-  * claim-drop rate — bullets summarize.review_bullets refuses to publish
-    (AC-3/AC-4: a published bullet publishes all its citations, so one bad
-    citation drops the claim).
+  * citation validity rate — citations summarize.citation_is_valid accepts.
+  * claim-drop rate — bullets summarize.review_bullets refuses to publish.
   * coverage — distinct hunks cited by surviving bullets / all the entry's
     hunks, so a Hunk the budget kept from the model counts as uncovered.
 """
-
-from __future__ import annotations
 
 import argparse
 import json
@@ -60,20 +54,18 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from inplain import summarize  # noqa: E402 - needs the path above
+from inplain import schema, summarize  # noqa: E402 - needs the path above
 
 GOLDEN_DIR = REPO_ROOT / "eval" / "golden"
 RESULTS_DIR = REPO_ROOT / "eval" / "results"
-CATALOG = REPO_ROOT / "catalog.json"
 RETRY_BACKOFF = (2, 4, 8)  # seconds before each of the 3 retries
 PARALLEL = 4  # entries in flight per model
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-# The one OpenRouter provider each candidate is served by
-# (docs/research/2026-09-model-candidates.md §4). Unpinned, OpenRouter
-# load-balances by price, so a run can hit a different backend or
-# quantization call to call, so a model not listed here is refused.
+# The one OpenRouter provider each candidate is served by. Unpinned, OpenRouter
+# picks a backend by price, so it can change from call to call. A model not
+# listed here is refused.
 PROVIDER_PINS = {
     "google/gemini-3.7-flash": "google-ai-studio",
     "openai/gpt-6-luna": "openai",
@@ -135,9 +127,6 @@ class EntryScore:
 class Aggregate:
     entries: list[EntryScore] = field(default_factory=list)
 
-    def add(self, score: EntryScore) -> None:
-        self.entries.append(score)
-
     @property
     def citation_validity_rate(self) -> float:
         total = sum(e.total_citations for e in self.entries)
@@ -152,9 +141,7 @@ class Aggregate:
 
     @property
     def mean_coverage(self) -> float:
-        ratios = [
-            e.covered_hunks / e.total_hunks for e in self.entries if e.total_hunks
-        ]
+        ratios = [e.covered_hunks / e.total_hunks for e in self.entries]
         return sum(ratios) / len(ratios) if ratios else 0.0
 
     @property
@@ -196,23 +183,17 @@ def score_bullets(bullets: list[Any], hunks: list[dict[str, Any]], entry_id: str
 # Golden set loading
 # ---------------------------------------------------------------------------
 
-def load_golden(golden_dir: Path = GOLDEN_DIR, limit: int | None = None) -> list[dict]:
-    paths = sorted(golden_dir.glob("*.json"))
-    if not paths:
-        raise SystemExit(f"No golden entries found in {golden_dir}")
-    entries = []
-    for path in paths:
-        with open(path, encoding="utf-8") as fh:
-            entries.append(json.load(fh))
-    entries.sort(key=lambda e: e["id"])
-    return entries[:limit] if limit else entries
+def load_golden(limit: int | None = None) -> list[dict]:
+    """The golden entries in id order, which is their file name order."""
+    paths = sorted(GOLDEN_DIR.glob("*.json"))[:limit]
+    return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
 
 
-def company_names(catalog: Path = CATALOG) -> dict[str, str]:
+def company_names() -> dict[str, str]:
     """Slug -> display name. Production records carry ``company_name``; golden
-    entries carry only the slug, which build_prompt falls back to."""
-    with open(catalog, encoding="utf-8") as fh:
-        return {company["slug"]: company["name"] for company in json.load(fh)}
+    entries carry only the slug."""
+    catalog = schema.load_catalog(REPO_ROOT / "catalog.json")
+    return {company["slug"]: company["name"] for company in catalog}
 
 
 def production_prompt(entry: dict[str, Any],
@@ -221,7 +202,7 @@ def production_prompt(entry: dict[str, Any],
     with this entry's Company, document and Hunks."""
     shown = summarize.select_hunks(entry["hunks"])
     record = {**entry, "company_name": names.get(entry["company"], entry["company"])}
-    return summarize.build_prompt(record, shown, total_hunks=len(entry["hunks"])), shown
+    return summarize.build_prompt(record, shown), shown
 
 
 # ---------------------------------------------------------------------------
@@ -272,17 +253,13 @@ def build_request(provider: str, api_key: str, model: str,
     }
     if model not in NO_TEMPERATURE:
         payload["temperature"] = 0
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-    }
-    return OPENROUTER_URL, headers, payload
+    return OPENROUTER_URL, {"Authorization": f"Bearer {api_key}"}, payload
 
 
 class CallFailed(Exception):
     """No usable reply: a non-retryable HTTP error, retries exhausted, or an
-    unexpected body. The entry scores as a parse failure (every claim
-    dropped), as August scored its all-404 model."""
+    unexpected body. The entry scores as a parse failure: every claim
+    dropped."""
 
 
 def call_model(provider: str, api_key: str, model: str, prompt: str,
@@ -295,16 +272,9 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
     import requests
 
     def redact(text: str) -> str:
-        # requests repeats a rejected header value, key included, in its
-        # error, as a repr: control characters inside the key are escaped, so
-        # the escaped forms are replaced as well as the key as written.
-        secret = api_key.strip()
-        if not secret:
-            return text
-        forms = {secret, repr(secret)[1:-1], secret.encode("unicode_escape").decode()}
-        for form in sorted(forms, key=len, reverse=True):
-            text = text.replace(form, "[key]")
-        return text
+        # requests repeats a rejected header value, key included, as a repr,
+        # which escapes control characters.
+        return text.replace(api_key, "[key]").replace(repr(api_key)[1:-1], "[key]")
 
     post = requests.post if post is None else post
     url, headers, payload = build_request(provider, api_key, model, prompt)
@@ -388,8 +358,8 @@ def run_self_test(entries: list[dict]) -> Aggregate:
     agg = Aggregate()
     for entry in entries:
         score = score_bullets(entry["expected"]["bullets"], entry["hunks"], entry["id"])
-        agg.add(score)
-        report_entry(score)
+        agg.entries.append(score)
+        print(entry_line(score))
     return agg
 
 
@@ -406,21 +376,13 @@ def run_model(entries: list[dict], provider: str, api_key: str, model: str,
             record.update(call_model(provider, api_key, model, prompt, post))
         except CallFailed as exc:
             record["error"] = str(exc)
-        score = None
-        if "reply" in record:
-            try:
-                bullets = summarize.parse_bullets(record["reply"])
-                if bullets is not None:
-                    score = score_bullets(bullets, shown, entry["id"], len(entry["hunks"]))
-            except (AttributeError, KeyError, TypeError) as exc:
-                # A reply production's gate raises on: production loses the
-                # whole reply as a write failure, so no claim survives here
-                # either.
-                record["malformed"] = str(exc)
-        if score is None:
+        bullets = summarize.parse_bullets(record.get("reply"))
+        if bullets is None:
             score = EntryScore(
                 entry_id=entry["id"], total_hunks=len(entry["hunks"]), parse_failure=True
             )
+        else:
+            score = score_bullets(bullets, shown, entry["id"], len(entry["hunks"]))
         record["score"] = asdict(score)
         print(call_line(record, score), flush=True)
         return record
@@ -448,10 +410,6 @@ def entry_line(score: EntryScore) -> str:
         f"bullets kept {score.kept_bullets}/{score.total_bullets}, "
         f"coverage {score.covered_hunks}/{score.total_hunks} hunks"
     )
-
-
-def report_entry(score: EntryScore) -> None:
-    print(entry_line(score))
 
 
 def report_aggregate(agg: Aggregate, label: str) -> None:
