@@ -3,8 +3,9 @@
 > A public, permanent record of how the privacy policies and terms of service of
 > well-known companies change over time.
 
-**Status:** rebuild, decided 2026-08-03. Supersedes v0.2.0 on the `refresh`
-branch, which was assessed subsystem-by-subsystem and largely superseded — see
+**Status:** live at <https://inplain.ai> since 2026-12-24. The rebuild was
+decided 2026-08-03. Supersedes v0.2.0 on the `refresh` branch, which was
+assessed subsystem-by-subsystem and largely superseded — see
 `docs/refresh-salvage-plan.md` on that branch. This document is written from
 scratch, not ported, because the previous frame is what produced the defects.
 
