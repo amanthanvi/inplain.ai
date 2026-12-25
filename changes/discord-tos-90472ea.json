@@ -432,5 +432,160 @@
   },
   "parent_commit": "1a4fa471cbe063b82973c5dc0db81ffee851a06e",
   "schema_version": 1,
-  "source_url": "https://discord.com/terms"
+  "source_url": "https://discord.com/terms",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Effective: December 15, 2026",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Last Updated: November 23, 2026",
+            "side": "added"
+          }
+        ],
+        "text": "The policy’s effective and last-updated dates move to December 15, 2026 and November 23, 2026."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "you and your minor child accept and agree to be bound by these terms and are responsible for all use of the Discord services",
+            "side": "added"
+          }
+        ],
+        "text": "The parental responsibility clause now states that the parent/guardian and minor child accept the terms and are responsible for all use of Discord services."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "Server admins decide what features their servers have and control the visibility of their servers, including the content within subject to certain user controls.",
+            "side": "added"
+          }
+        ],
+        "text": "Server control language now says server admins decide server features and control server visibility, including content within the server subject to certain user controls."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h5",
+            "quote": "Sometimes we may use automated systems to rank or show you things like notifications or sponsored content; how we do that and your options to modify or turn it off are described in our Privacy Policy and Help Center.",
+            "side": "added"
+          }
+        ],
+        "text": "Discord discloses that automated systems may be used to rank or show notifications or sponsored content, with controls described in the Privacy Policy and Help Center."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h6",
+            "quote": "you may be able to recover access through password recovery via the email or phone number associated with your account or multi-factor authentication methods.",
+            "side": "added"
+          }
+        ],
+        "text": "Account recovery now mentions password recovery through the associated email or phone number or multi-factor authentication methods."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h6",
+            "quote": "we may not be able to restore your access to your account or the servers you’ve created.",
+            "side": "added"
+          }
+        ],
+        "text": "Discord warns that it may not be able to restore account access or created servers if the account is compromised or the associated email/phone is inaccessible."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h7",
+            "quote": "Server owners may also publish their server invite link on public websites or enable certain server content to appear off of Discord.",
+            "side": "added"
+          }
+        ],
+        "text": "Server owners may enable server content to appear off Discord, such as through public invite links or search-engine visibility."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h8",
+            "quote": "We reserve the right to block, remove, and/or permanently delete your content for any reason, including if we determine it is in breach of these terms, our Community Guidelines, our other policies, or any applicable law or regulation, or if it creates risk for Discord or negatively impacts the experience or interests of other Discord users.",
+            "side": "added"
+          }
+        ],
+        "text": "Discord broadens its content-removal right to allow blocking, removing, or permanently deleting content for any reason, including policy violations or risk to Discord/users."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h9",
+            "quote": "We respect the intellectual property of others and require our users to do the same.",
+            "side": "added"
+          }
+        ],
+        "text": "The copyright section changes from expecting users to respect others’ intellectual property to requiring them to do so."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h10",
+            "quote": "you may also be asked to agree to separate terms before purchasing or selling new offerings through Discord.",
+            "side": "added"
+          }
+        ],
+        "text": "The paid-services section no longer gives the Monetization Terms as the example of separate terms that may apply before purchasing or selling new offerings."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h11",
+            "quote": "including but not limited to the following reasons:",
+            "side": "added"
+          }
+        ],
+        "text": "Discord clarifies that its termination reasons are non-exhaustive by saying “including but not limited to” the listed reasons."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h12",
+            "quote": "WE CANNOT AND DO NOT REPRESENT OR WARRANT THAT THE SERVICES WILL ALWAYS BE SECURE OR ERROR-FREE OR THAT THE SERVICES WILL ALWAYS FUNCTION WITHOUT DELAYS, DISRUPTIONS, OR IMPERFECTIONS.",
+            "side": "added"
+          }
+        ],
+        "text": "The warranty disclaimer adds an explicit statement that Discord does not warrant that services will always be secure, error-free, or free from delays, disruptions, or imperfections."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h13",
+            "quote": "This requires submitting Discord's Dispute Resolution Form available at dis.gd/disputes completely and accurately.",
+            "side": "added"
+          }
+        ],
+        "text": "The informal dispute-resolution process now requires submitting Discord’s Dispute Resolution Form rather than emailing a written notice to disputes@discordapp.com."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h14",
+            "quote": "IF YOU’RE NOT A U.S. OR CANADIAN RESIDENT, BUT CHOOSE TO INITIATE ARBITRATION, YOU ALSO AGREE TO THE FOLLOWING “AGREEMENT TO ARBITRATE” AND AGREE TO THE APPOINTMENT OF A US ARBITRATOR AND THE FOLLOWING BINDING ARBITRATION PROVISIONS.",
+            "side": "added"
+          }
+        ],
+        "text": "The arbitration section expands the arbitration agreement to non-U.S./Canadian residents who choose to initiate arbitration, including appointment of a U.S. arbitrator."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 14,
+      "total_hunks": 19
+    },
+    "generated_at": "2026-12-25T05:02:00Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

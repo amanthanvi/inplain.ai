@@ -478,5 +478,210 @@
   },
   "parent_commit": "8a4942524285d414c124e2d93bdfe97512a12ece",
   "schema_version": 1,
-  "source_url": "https://discord.com/privacy"
+  "source_url": "https://discord.com/privacy",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Effective: December 15, 2026",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Last Updated: November 23, 2026",
+            "side": "added"
+          }
+        ],
+        "text": "The policy’s effective and last-updated dates were advanced to December 15, 2026 and November 23, 2026."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "Server owners may publish their server invite link on public websites or enable certain server content to appear off Discord. Anyone can access this content.",
+            "side": "added"
+          },
+          {
+            "hunk": "h11",
+            "quote": "including whether the content is available off of Discord such as in search engine results",
+            "side": "added"
+          }
+        ],
+        "text": "The policy now says server owners can make certain server content available off Discord, including in search engine results, and that anyone can access that content."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "- Age information. When you create a Discord account, you’ll also need to provide your birthday.",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "We also collect your IP address and limited device information to help us determine the region you’re in when you’re using Discord.",
+            "side": "added"
+          }
+        ],
+        "text": "Age information is now described as its own collection category: Discord collects birthday, IP address, and limited device information for region determination, and may require age verification."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "We work with trusted providers so that Discord doesn’t handle the information you submit to confirm your age, such as a selfie, identify documents, or credit card details.",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "Discord only collects, processes, or stores age signals (such as your age or age category).",
+            "side": "added"
+          }
+        ],
+        "text": "For age assurance, Discord says trusted providers handle verification materials such as selfies or identity documents, while Discord collects only age signals."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "users may have the option to create Clips and capture live streaming moments they can save or share",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "including your full name, billing address, and in some cases tax information",
+            "side": "added"
+          }
+        ],
+        "text": "The content section now notes that users may create Clips and save or share live streaming moments, and payment information may include tax information in some cases."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "If you interact with sponsored content, this may also include, consistent with your settings, information like device ID, advertising ID (such as IDFA or Android Ad ID), or similar unique IDs (such as a click or interaction ID).",
+            "side": "added"
+          }
+        ],
+        "text": "Device information collected after interacting with sponsored content may now include device IDs, advertising IDs, or similar unique interaction IDs."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h5",
+            "quote": "We may also receive information about you from advertisers, partners and third-party data providers, such as demographic information and how you engage with other products and services outside of Discord.",
+            "side": "added"
+          },
+          {
+            "hunk": "h5",
+            "quote": "If you engage with third party sponsored content, we may receive interaction and measurement data (such as impressions, clicks, and conversions) from these sources.",
+            "side": "added"
+          }
+        ],
+        "text": "Discord also says it may receive information from advertisers and partners, including interaction and measurement data for third-party sponsored content."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h6",
+            "quote": "For example, depending on where you live and how old you are, we may deliver personalized sponsored content after you provide consent. But in other regions, sponsored content may be personalized by default (and you can disable it).",
+            "side": "added"
+          }
+        ],
+        "text": "The legal-basis discussion now says sponsored content may be personalized by default in some regions, while other users receive it after consent; users can disable personalization."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h8",
+            "quote": "This may include using information to build or improve models that help us determine a user’s age group and deliver age-appropriate experiences.",
+            "side": "added"
+          }
+        ],
+        "text": "Discord says it may use information to build or improve models that estimate a user’s age group and deliver age-appropriate experiences."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h9",
+            "quote": "It also includes the use of automated systems to rank or show you things like notifications.",
+            "side": "added"
+          },
+          {
+            "hunk": "h9",
+            "quote": "We may also use automated systems to process information about your activity or interactions with sponsored content and personalize, measure campaign performance, and prevent fraud.",
+            "side": "added"
+          },
+          {
+            "hunk": "h9",
+            "quote": "You may control to what extent you receive such marketing communications in your “Notifications” settings in Discord or by clicking an unsubscribe link.",
+            "side": "added"
+          }
+        ],
+        "text": "The personalization and sponsored-content sections now mention automated systems for ranking or showing notifications and for personalizing, measuring, and fraud-preventing sponsored content; marketing controls are described through Discord’s Notifications settings or unsubscribe link."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h10",
+            "quote": "privacy laws (such as the E.U. General Data Protection Regulation and U.S. State Laws) require us to maintain records about privacy rights requests",
+            "side": "added"
+          },
+          {
+            "hunk": "h10",
+            "quote": "Similarly, minors’ privacy and online safety laws (such as the E.U. Digital Services Act, U.K Online Safety Act, or U.K. Age Appropriate Design Code), require us to maintain logs about age signals we receive, the method used to confirm age, and aggregate information about users’ age groups.",
+            "side": "added"
+          }
+        ],
+        "text": "The retention section adds examples of legal recordkeeping, including privacy-rights request records and logs about age signals and age groups under minors’ privacy and online safety laws."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h11",
+            "quote": "Vendors who support our technical infrastructure may sometimes process or host your information. Similarly vendors who help secure the service may have access to some of your information.",
+            "side": "added"
+          },
+          {
+            "hunk": "h11",
+            "quote": "It may also include age verification providers who process verification information solely to determine age or age category, and then must delete that information.",
+            "side": "added"
+          },
+          {
+            "hunk": "h11",
+            "quote": "In some cases, we may be required to let parents or guardians see or request access to your information, including recent activity (learn more about the Family Center).",
+            "side": "added"
+          }
+        ],
+        "text": "The disclosure section adds that infrastructure and security vendors may process or access information, age verification providers must delete verification information after determining age, and parents or guardians may in some cases access a user’s information and recent activity."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h12",
+            "quote": "This may include sharing info with third-party gaming platforms, law enforcement, or children’s safety task forces depending on the nature and severity of the contexts.",
+            "side": "added"
+          }
+        ],
+        "text": "Enforcement disclosures may now include sharing information with third-party gaming platforms, law enforcement, or children’s safety task forces depending on context severity."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h13",
+            "quote": "If so, we take measures, including in our contracts, to restrict these recipients from attempting to identify someone from aggregated or anonymized information.",
+            "side": "added"
+          }
+        ],
+        "text": "For aggregated or de-identified information, Discord now says it takes measures, including in contracts, to restrict recipients from trying to identify individuals."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 13,
+      "total_hunks": 21
+    },
+    "generated_at": "2026-12-25T05:01:34Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

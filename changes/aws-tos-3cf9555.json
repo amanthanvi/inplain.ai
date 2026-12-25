@@ -64,5 +64,40 @@
   },
   "parent_commit": "b03976026456877ff903ec66015207a3c6ee1083",
   "schema_version": 1,
-  "source_url": "https://aws.amazon.com/agreement/"
+  "source_url": "https://aws.amazon.com/agreement/",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Last Updated: August 14, 2026",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Last Updated: October 29, 2026",
+            "side": "added"
+          }
+        ],
+        "text": "The agreement's last-updated date changed from August 14, 2026 to October 29, 2026."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "You must pay all invoices by the due date set forth on the invoice and you authorize us to charge your default payment method for the invoiced amount.",
+            "side": "added"
+          }
+        ],
+        "text": "Section 3.1 now adds an explicit invoice due-date payment obligation and authorizes AWS to charge the default payment method for the invoiced amount."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 2,
+      "total_hunks": 2
+    },
+    "generated_at": "2026-12-25T04:58:38Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

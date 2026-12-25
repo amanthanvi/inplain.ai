@@ -105,5 +105,65 @@
   },
   "parent_commit": "cc489077716c2ef0ab53377bb3c58ab41ffc56a7",
   "schema_version": 1,
-  "source_url": "https://www.canva.com/policies/privacy-policy/"
+  "source_url": "https://www.canva.com/policies/privacy-policy/",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "This Privacy Policy was last updated on November 02, 2026. See previous versions of the Privacy Policy in our Policy Archives.(opens in a new tab or window)",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "This Privacy Policy was last updated on December 07, 2026. See previous versions of the Privacy Policy in our Policy Archives.(opens in a new tab or window)",
+            "side": "added"
+          }
+        ],
+        "text": "The policy’s stated last-updated date was changed from November 02, 2026 to December 07, 2026."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "to provide and customize the Service, including generating and storing that data as Memories, and to train our algorithms, models and AI products and services using machine learning to develop, improve and provide our Service.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h2",
+            "quote": "to improve the service and train our algorithms, models and AI products and services using machine learning to develop, improve and provide our Service.",
+            "side": "added"
+          }
+        ],
+        "text": "In the service-improvement and AI clause, Canva removed wording that it may analyze account activity and uploads to provide and customize the Service, including generating and storing that data as Memories, leaving the stated purpose as improving the service and training algorithms, models, and AI products."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "We may also analyze your activity, content, media uploads and related data in your account, including your recent designs and prompts, to customize the Service for you. We use this information to generate and store that data as Memories that you can manage, as well as to understand your creative style, preferences, and needs to customize your own experience of the Service.",
+            "side": "added"
+          }
+        ],
+        "text": "A new customization paragraph says Canva may analyze recent designs and prompts to customize the Service and to generate and store account data as Memories that users can manage, and to understand their creative style, preferences, and needs."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "In carrying out some of the purposes described above, we and our service providers may use computer programs, including rules-based and machine learning systems, to assist with decision making. This includes decisions relating to the Service (such as decisions about sign-up and payments), for customer happiness (such as refunds and cancellations), for safety, security, fraud and abuse measures (such as restricting, suspending or terminating accounts and removing or restricting content) and where required by law (such as acting on compliance and screening checks). These programs may use your personal information, including account information, payment information, content within your account and information from verification, fraud and screening providers.",
+            "side": "added"
+          }
+        ],
+        "text": "Canva added a disclosure that it and its service providers may use rules-based and machine learning systems to assist with decision making, including decisions about sign-up and payments, refunds and cancellations, safety/security/fraud/abuse measures, and compliance and screening checks, using personal information such as account, payment, content, and verification/fraud/screening data."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 4,
+      "total_hunks": 4
+    },
+    "generated_at": "2026-12-25T04:58:59Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

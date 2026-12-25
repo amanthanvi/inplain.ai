@@ -79,5 +79,60 @@
   },
   "parent_commit": "f8b763752f447e6c72e22ca7db9ae1b49b209123",
   "schema_version": 1,
-  "source_url": "https://proton.me/legal/terms"
+  "source_url": "https://proton.me/legal/terms",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "The Company reserves the right to suspend or delete Accounts that have been inactive for a consecutive period of twenty-four months.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "The Company reserves the right to suspend or delete Accounts that have been inactive for a consecutive period of twelve months.",
+            "side": "removed"
+          }
+        ],
+        "text": "The right to suspend or delete inactive Accounts now applies after 24 consecutive inactive months instead of 12."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "The Company reserves the right to suspend or delete free Accounts that have been inactive for a consecutive period of 24 months and/or part or all of their associated data and content according to this section.",
+            "side": "added"
+          },
+          {
+            "hunk": "h2",
+            "quote": "The Company reserves the right to suspend or delete free Accounts that have been inactive for a consecutive period of 12 months and/or part or all of their associated data and content according to this section.",
+            "side": "removed"
+          }
+        ],
+        "text": "For free Accounts, the period of inactivity before access and associated data may be deleted is extended from 12 months to 24 months."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "If your account is free, you are considered active by performing one of the following actions at least once in a period of 24 months:",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "If your account is free, you are considered active by performing one of the following actions at least once in a period of 12 months:",
+            "side": "removed"
+          }
+        ],
+        "text": "A free Account is now considered active if the user performs one of the listed actions at least once in a 24-month period instead of a 12-month period."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 3,
+      "total_hunks": 3
+    },
+    "generated_at": "2026-12-25T05:03:41Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

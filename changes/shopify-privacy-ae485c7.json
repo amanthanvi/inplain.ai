@@ -44,5 +44,45 @@
   },
   "parent_commit": "42f47e41abd5d5dab26695f8eaf327ed8fee47ff",
   "schema_version": 1,
-  "source_url": "https://www.shopify.com/legal/privacy"
+  "source_url": "https://www.shopify.com/legal/privacy",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "c/o Intertrust Ireland ",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "2nd Floor 1-2 Victoria Buildings ",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "The Sidings, 4th Floor ",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Grand Canal Quay ",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Dublin D02 E7K8 ",
+            "side": "added"
+          }
+        ],
+        "text": "Shopify International Ltd.'s mailing address for data recipients in the EEA, UK, Middle East, South America, and Africa has changed: the policy drops the \"c/o Intertrust Ireland\" care-of arrangement at 1-2 Victoria Buildings, Haddington Road, Dublin 4 and replaces it with a new Dublin address at The Sidings, Grand Canal Quay. Readers sending notices to the Data Protection Officer should use the updated address."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 1,
+      "total_hunks": 1
+    },
+    "generated_at": "2026-12-25T05:05:13Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

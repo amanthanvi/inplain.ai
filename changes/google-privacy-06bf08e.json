@@ -213,5 +213,115 @@
   },
   "parent_commit": "a3a2ea9a9c12cc52507469031ee2e271453a0eb4",
   "schema_version": 1,
-  "source_url": "https://policies.google.com/privacy"
+  "source_url": "https://policies.google.com/privacy",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "We may also receive certain information, such as your general age range, about you from third parties to help us provide age-appropriate experiences.",
+            "side": "added"
+          }
+        ],
+        "text": "Adds that Google may receive general age-range information from third parties to help provide age-appropriate experiences."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "Where possible, we anonymize your information before using it for these purposes.",
+            "side": "added"
+          }
+        ],
+        "text": "Adds a statement that, where possible, Google anonymizes information before using it to maintain and improve services."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Or if you direct us to, we’ll share information with partners on certain YouTube content to support content providers and improve the relevance of advertising.",
+            "side": "added"
+          }
+        ],
+        "text": "Adds consent-based sharing with partners on certain YouTube content when the user directs Google, to support content providers and improve advertising relevance."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "Protect against harm to the rights, property or safety of Google, our users (including taking measures to ensure age-appropriate experiences), or the public.",
+            "side": "added"
+          }
+        ],
+        "text": "Expands the safety-related sharing exception to include taking measures to ensure age-appropriate experiences."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h5",
+            "quote": "information about the interaction of your apps, browsers, and devices with our services (like IP address, crash reports, and system activity or other unique identifiers);",
+            "side": "added"
+          }
+        ],
+        "text": "Broadens the described activity information to include “other unique identifiers” alongside IP address, crash reports, and system activity."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h6",
+            "quote": "or for advertising on certain YouTube content where you direct us.",
+            "side": "added"
+          }
+        ],
+        "text": "Expands third-party sharing with consent to include advertising on certain YouTube content where the user directs Google."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h7",
+            "quote": "Our legal team reviews each and every request, regardless of type, and we frequently push back when a request appears to be overly broad or doesn’t follow the correct process. Learn more in our Transparency Report.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h7",
+            "quote": "For more information about how Google responds to such requests, see our data disclosure policies.",
+            "side": "added"
+          }
+        ],
+        "text": "Replaces a statement that Google’s legal team reviews every government data request and often pushes back with a pointer to its data disclosure policies."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h8",
+            "quote": "- Louisiana Data Privacy Act",
+            "side": "added"
+          },
+          {
+            "hunk": "h8",
+            "quote": "- Oklahoma Senate Bill 546",
+            "side": "added"
+          }
+        ],
+        "text": "Adds Louisiana and Oklahoma statutes to the list of state privacy laws."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h9",
+            "quote": "This includes identifying and addressing illegal activity, such as activity involving child sexual abuse material.",
+            "side": "added"
+          }
+        ],
+        "text": "Adds clarification that enforcement includes identifying and addressing illegal activity such as child sexual abuse material."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 9,
+      "total_hunks": 9
+    },
+    "generated_at": "2026-12-25T05:03:12Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

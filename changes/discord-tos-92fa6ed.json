@@ -39,5 +39,30 @@
   },
   "parent_commit": "8934187a000a0d662ebad8f466ddc38c6373d439",
   "schema_version": 1,
-  "source_url": "https://discord.com/terms"
+  "source_url": "https://discord.com/terms",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Discord's Dispute Resolution Form available at dis.gd/disputes completely and accurately, will not toll the applicable statutes of limitations or other deadlines.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Discord's Dispute Resolution Form available at [URL] completely and accurately, will not toll the applicable statutes of limitations or other deadlines.",
+            "side": "removed"
+          }
+        ],
+        "text": "Discord filled in the placeholder link for its Dispute Resolution Form in the EU out-of-court dispute settlement (DSA Article 21) paragraph: the form's address is now given as dis.gd/disputes instead of a blank \"[URL]\" placeholder. For EU residents, this makes the required precondition form actionable, since submitting an OCDS complaint alone still does not toll limitation periods or deadlines."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 1,
+      "total_hunks": 1
+    },
+    "generated_at": "2026-12-25T05:02:03Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

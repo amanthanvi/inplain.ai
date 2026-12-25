@@ -123,5 +123,75 @@
   },
   "parent_commit": "baaf3dbe93906951eedd0b2159fdb900114b88d7",
   "schema_version": 1,
-  "source_url": "https://www.anthropic.com/privacy"
+  "source_url": "https://www.anthropic.com/privacy",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Some of our Services may also allow you to create a username, upload a profile picture, or share other information as part of a profile, which may be visible to other users or the public depending on the Service and your settings.",
+            "side": "added"
+          }
+        ],
+        "text": "Profile information is now explicitly covered: if a Service lets you set a username, profile picture, or other profile details, that information may be visible to other users or the public depending on the Service and settings."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "By default, we don’t keep your audio and delete the recording after converting the speech to text.",
+            "side": "added"
+          },
+          {
+            "hunk": "h2",
+            "quote": "Audio sharing is off unless you turn it on.",
+            "side": "added"
+          }
+        ],
+        "text": "Audio/dictation handling was added: speech is transcribed into a text Input, audio recordings are deleted after transcription by default, and sharing audio or voice-chat data to improve Anthropic models is off unless the user turns it on."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "When you provide Inputs—including by uploading files, granting Claude access to third-party services, sharing audio, or enabling Claude to retrieve or act on information—you are responsible for ensuring you have the necessary rights, permissions, or authority to do so.",
+            "side": "added"
+          }
+        ],
+        "text": "Users are now expressly told that their Inputs responsibility includes sharing audio, alongside uploading files and granting Claude access to third-party services."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "your conversations or account are flagged for safety review",
+            "side": "added"
+          },
+          {
+            "hunk": "h4",
+            "quote": "We may use automated systems, including AI models, to review activity across your conversations and account for potential harm.",
+            "side": "added"
+          }
+        ],
+        "text": "Safety-review model improvement can now be triggered when either conversations or the account are flagged, and Anthropic says it may use automated systems, including AI models, to review activity across conversations and account for potential harm."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h5",
+            "quote": "Claude may retrieve content and data from Third-Party Services you connect or interact with.",
+            "side": "added"
+          }
+        ],
+        "text": "Third-party retrieval language was clarified to cover services you “connect or interact with,” rather than only those you interact with."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 5,
+      "total_hunks": 5
+    },
+    "generated_at": "2026-12-25T04:57:45Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }
