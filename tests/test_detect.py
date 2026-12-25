@@ -94,6 +94,9 @@ def test_parse_effective_date_formats():
     assert parse_effective_date("Updated 14 March 2026") == "2026-03-14"
     assert parse_effective_date("no date here") is None
     assert parse_effective_date("Effective February 31, 2026") is None  # not a date
+    # the first date on the line, whatever format each one is in
+    assert parse_effective_date("Updated 2 April 2026. Replaces March 1, 2025.") == "2026-04-02"
+    assert parse_effective_date("Updated 2026-05-01 (was January 3, 2025)") == "2026-05-01"
 
 
 def test_effective_date_line_needs_keyword_and_date():

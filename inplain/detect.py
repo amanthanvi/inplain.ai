@@ -151,10 +151,8 @@ _WHITESPACE = re.compile(r"\s+")
 
 def parse_effective_date(line: str) -> str | None:
     """The first date on the line, normalized to YYYY-MM-DD, or None."""
-    for pattern in _DATE_PATTERNS:
-        match = pattern.search(line)
-        if not match:
-            continue
+    matches = [match for pattern in _DATE_PATTERNS for match in pattern.finditer(line)]
+    for match in sorted(matches, key=re.Match.start):
         a, b, c = match.groups()
         try:
             if a.isdigit() and len(a) == 4:
