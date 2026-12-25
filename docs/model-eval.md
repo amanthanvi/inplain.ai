@@ -6,7 +6,10 @@ document records the **measured** result: 18 models, 3 passes, 444 real calls
 over OpenRouter on 2026-08-21, scored by the same side-aware validation gate T3
 publishes through.
 
-Raw per-model results: `eval/results/openrouter-bakeoff-2026-08-21.json`.
+Per-model results: `eval/results/openrouter-bakeoff-2026-08-21.json`. That file
+lacks pass 3 for `google/gemini-3.7-flash` and `deepseek/deepseek-v4-flash-0731`
+(34 of the 444 calls), so it cannot reproduce their three-run figures below. The
+replies themselves were not kept.
 
 ## 2026-12-25: `deepseek-v4.1-flash`, fallback `gpt-6-luna`, on OpenCode Go
 
@@ -110,15 +113,21 @@ is identical.
   Hunks, as production would, so no model can cover more than 2/11 of it.
   Coverage of the Hunks shown is in the second figure. The ranking is
   unchanged: Grok is about five points ahead of the field.
+- In the Stripe and Google entries, 22 context arrays repeat a line that a
+  neighbouring Hunk removes, which `inplain/detect.py` no longer produces. They
+  stay, because every result here was measured on them.
 - `qwen/qwen3.7-flash` produced one invalid citation (pass 2,
   `constructed-negation-sell-to-share`: one of a claim's two quotes failed, so
   that claim was dropped). It therefore missed pass 3, as in September's method.
 - Grok's slowest call took 157 s (September: 136 s). That is still inside
   `summarize.py`'s 300 s request timeout.
-- Grok's output grew to about 2,440 tokens a call, 1,870 of them reasoning,
-  so its yearly cost estimate rose from $4.18 to $5.54. This time Gemini ran
-  on OpenRouter's own credits (`is_byok: false` on every call), not on an
-  attached Google key, so its cost is on OpenRouter's meter.
+- Grok's metered cost rose from $3.34 to $5.54 a year, about half of it from
+  longer output (1,600 to 2,440 tokens a call, 1,870 of them reasoning) and
+  half from its price, which went from $1.60/$4.80 to $2/$6 per million tokens.
+  September's table says $4.18 because it uses list prices, without the cache
+  discount.
+- This time Gemini ran on OpenRouter's own credits (`is_byok: false` on every
+  call), not on an attached Google key, so its cost is on OpenRouter's meter.
 
 **By the rubric (validity, then parse reliability, then coverage, then
 latency), the winner and the fallback do not change: primary `x-ai/grok-4.7`,
@@ -178,7 +187,7 @@ Notes on the field:
   and are the fastest in the field (medians around 3 s), but cover about 92%
   of Hunks: the summaries are thinner. 3.8 is preferred over 3.7 as the newer
   snapshot at the same price. Google's promo price doubles on 2027-01-01.
-- `qwen/qwen3.7-flash` was clean again (as in August, near enough) at nine
+- `qwen/qwen3.7-flash` was clean again (as in August, near enough) at 14
   cents a year, but takes 30 s a call with 2,500 reasoning tokens and offers
   no structured outputs.
 - `anthropic/claude-sonnet-5`, the provisional production default since
@@ -189,16 +198,15 @@ Notes on the field:
 - `deepseek/deepseek-v4.1-flash` could not be served by DeepSeek's own
   endpoint: the account's no-training guardrail removes it, and with
   fallbacks off there is no endpoint. Re-measured pinned to Fireworks:
-  262/263, slow (29.5 s mean). `xiaomi/mimo-v2.6-flash` has the widest
-  coverage after Grok but five invalid citations. `minimax/minimax-m3`, the
-  August fallback, dropped to 95.2% on its now-pinned first-party endpoint.
+  262/263, slow (29.5 s mean). `xiaomi/mimo-v2.6-flash` cites 99.2% of Hunks
+  but has five invalid citations. `minimax/minimax-m3`, the August fallback,
+  dropped to 95.2% on its now-pinned first-party endpoint.
 
 Decision, by the August rubric (validity, then parse reliability, then
 coverage, then latency; cost only breaks near-ties): **primary
 `x-ai/grok-4.7` pinned to `xai`; outage-only fallback
 `google/gemini-3.8-flash` pinned to `google-ai-studio`.** Cost did not enter:
-the whole field costs $0.14 to $4.98 a year, and Grok's $4.18 is below
-Gemini's 2027 price.
+the whole field costs $0.14 to $4.98 a year.
 
 One caveat the audit (#40, item 4) raised and this run did not fix: the
 harness scored its own single-turn prompt, with no Hunk budget, while
