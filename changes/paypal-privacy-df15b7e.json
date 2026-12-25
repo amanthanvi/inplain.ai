@@ -97,11 +97,11 @@
           "new": true
         },
         {
-          "line": "The South Korea privacy email was masked in our earlier copy; it is not new",
+          "line": "Same as before: the email address for privacy questions in South Korea",
           "new": false
         },
         {
-          "line": "The Nevada consumer protection email was masked in our earlier copy; not new",
+          "line": "Same as before: the email address for Nevada's consumer protection office",
           "new": false
         }
       ]

@@ -183,7 +183,7 @@
       "points": [
         {
           "line": "The privacy policy and US financial notice are now dated September 28, 2026",
-          "new": true
+          "new": false
         },
         {
           "line": "No account? PayPal still collects your data if you're paid via outside wallets",
@@ -195,10 +195,10 @@
         },
         {
           "line": "PayPal's contact address in Mexico City has changed",
-          "new": true
+          "new": false
         },
         {
-          "line": "South Korea and Nevada emails were masked in our earlier copy; they are not new",
+          "line": "Same as before: the email addresses for South Korea and Nevada",
           "new": false
         }
       ]

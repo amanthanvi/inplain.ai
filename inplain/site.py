@@ -463,6 +463,23 @@ def _alike(one: str, other: str) -> float:
     return len(mine & yours) / max(len(mine), len(yours), 1)
 
 
+_SMALL_WORDS = frozenset(
+    "a an and are as at be by can for from how if in is it its may more no not now of on or"
+    " s say says than that the this to was were what when who will with you your".split()
+)
+
+
+def _headline_point(headline: str, company: str, lines: Sequence[dict[str, Any]]) -> int:
+    """Which new point the headline is about: the one with most of its words."""
+    skip = _SMALL_WORDS | set(re.findall(r"\w+", company.casefold()))
+    wanted = set(re.findall(r"\w+", headline.casefold())) - skip
+    shared = [
+        len(wanted & set(re.findall(r"\w+", line["line"].casefold()))) if line["new"] else -1
+        for line in lines
+    ]
+    return shared.index(max(shared))
+
+
 def _quoted_lines(hunk: dict[str, Any], quotes: Sequence[Quote]) -> dict[str, Any]:
     """A Hunk without the paragraphs a Claim doesn't quote. One Hunk can be a
     whole policy, and a reader who opens a Claim wants the paragraph it is
@@ -623,8 +640,8 @@ def _points(record: dict[str, Any]) -> tuple[list[dict[str, Any]], set[str]]:
         for number, bullet in enumerate(summary.get("bullets", []))
     ]
     if lines:
-        about = [_alike(line["line"], brief["headline"]) if line["new"] else -1 for line in lines]
-        bullets.insert(0, bullets.pop(about.index(max(about))))
+        first = _headline_point(brief["headline"], record["company_name"], lines)
+        bullets.insert(0, bullets.pop(first))
     for minor, number, bullet in sorted(bullets, key=lambda item: item[0]):
         quotes: dict[str, list[Quote]] = {}
         for citation in bullet["citations"]:
