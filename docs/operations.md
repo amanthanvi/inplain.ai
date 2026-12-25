@@ -1,15 +1,17 @@
 # Operations
 
 There is no server. The daily `crawl` workflow is the runtime
-(`.github/workflows/README.md`; `ci.yml` also deploys on a push to `main`),
+(`.github/workflows/crawl.yml`; `ci.yml` also deploys on a push to `main`),
 so there are exactly two signals a human ever has to act on.
 
 ## 1. The pinned issue "Scheduled crawl failing" opens
 
 The `alert-on-failure` job creates or updates it whenever a `crawl` run goes
-red, or when the summarize step reports `summarize_failed=true`. A partial
-crawl (some Documents unreachable) is a success by design and does not open
-it, so a red run means something systemic.
+red or is killed after 30 minutes, which GitHub records as cancelled, or when
+the summarize step reports `summarize_failed=true`. A partial crawl (some
+Documents unreachable) is a success by design and does not open it, but a
+crawl in which every Document was blocked or failed turns the run red. So a red
+run means something systemic.
 
 1. Open the run link in the issue. The issue says how far the run got: whether
    the archive was pushed, what happened to the summaries, and whether the
@@ -58,13 +60,3 @@ reliably count as activity.
 1. Actions tab → `crawl` → **Enable workflow**.
 2. Run it once by hand (`gh workflow run crawl --ref main`) to catch up.
 3. Human activity (commits, issues) keeps the clock from running out.
-
-## Things that never need a human
-
-- Two runs cannot overlap: the `crawl` concurrency group queues a delayed
-  scheduled run behind a manual one.
-- The crawl's push uses `GITHUB_TOKEN`, so it starts no workflow run and can
-  never loop. Do not replace it with a personal access token.
-- A run that hangs is killed after 30 minutes. GitHub records that as
-  cancelled, not failed, and the alert job reacts to both, so it opens the
-  same issue.
