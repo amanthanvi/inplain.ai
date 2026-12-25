@@ -37,18 +37,19 @@ through summarize.parse_bullets and summarize.review_bullets, scored against
 the Hunks the model was shown.
 
 Request method (August's, docs/model-eval.md): OpenRouter chat completions,
-temperature 0 (not sent to the models in summarize.NO_TEMPERATURE),
+temperature 0 (not sent to the models in NO_TEMPERATURE),
 summarize.MAX_OUTPUT_TOKENS, 3 retries on HTTP 408, 429, 5xx, timeouts and
 dropped connections with a short backoff, 4 entries in parallel per model, and
 the provider pinned per model (PROVIDER_PINS) with fallbacks off and data
 collection denied, as production sends it. Default service tier only: no
 service_tier, no :floor or :flex suffix. --provider anthropic calls the
 Anthropic Messages API directly with the same prompt, max_tokens and retries;
-it is not the bake-off method.
+it is not the bake-off method. --provider opencode sends production's own
+request (summarize.build_request) to OpenCode Go, on the plan's allowance.
 
 API keys come ONLY from the environment: ANTHROPIC_API_KEY (Anthropic Messages
-API) or OPENROUTER_API_KEY (OpenRouter chat completions). Keys are never read
-from files. With no key present the harness exits with a clear message.
+API), OPENROUTER_API_KEY (OpenRouter chat completions), or MODEL_API_KEY or
+OPENCODE_GO_API_KEY (OpenCode Go). Keys are never read from files. With no key present the harness exits with a clear message.
 
 Metrics:
   * citation validity rate — citations summarize.citation_is_valid accepts:
@@ -95,7 +96,7 @@ ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 # (docs/research/2026-09-model-candidates.md §4). Unpinned, OpenRouter
 # load-balances by price, so a run can hit a different backend or
 # quantization call to call. A model not listed here runs unpinned, with a
-# warning. The shipped models' pins are production's own.
+# warning.
 PROVIDER_PINS = {
     "google/gemini-3.7-flash": "google-ai-studio",
     "openai/gpt-6-luna": "openai",
@@ -105,18 +106,22 @@ PROVIDER_PINS = {
     "xiaomi/mimo-v2.6-flash": "xiaomi",
     "anthropic/claude-sonnet-5": "anthropic",
     "minimax/minimax-m3": "minimax",
-    **summarize.PROVIDER_PINS,
+    "x-ai/grok-4.7": "xai",
+    "google/gemini-3.8-flash": "google-ai-studio",
 }
+
+# Models that get no `temperature`: they return 400 for non-default sampling.
+NO_TEMPERATURE = frozenset({"openai/gpt-6-luna", "anthropic/claude-sonnet-5"})
 
 METHOD = (
     "inplain/summarize.py SYSTEM_PROMPT + build_prompt over select_hunks "
     f"(HUNK_CHAR_BUDGET {summarize.HUNK_CHAR_BUDGET}), scored by parse_bullets + "
     "review_bullets against the Hunks shown; temperature 0 (omitted for "
-    f"{', '.join(sorted(summarize.NO_TEMPERATURE))}), "
+    f"{', '.join(sorted(NO_TEMPERATURE))}), "
     f"max_tokens {summarize.MAX_OUTPUT_TOKENS}, "
     f"{len(RETRY_BACKOFF)} retries on 408/429/5xx/timeout/connection error, "
     f"{PARALLEL}-way parallel per model, provider pinned with fallbacks off "
-    "and data collection denied"
+    "and data collection denied; --provider opencode is production's own request"
 )
 
 
@@ -239,6 +244,11 @@ def production_prompt(entry: dict[str, Any],
 
 def resolve_provider(requested: str) -> tuple[str, str]:
     """Return (provider, api_key) from environment. Exits if no key is set."""
+    opencode_key = summarize.resolve_api_key() or ""
+    if requested == "opencode":
+        if not opencode_key:
+            raise SystemExit("MODEL_API_KEY or OPENCODE_GO_API_KEY is not set in the environment.")
+        return "opencode", opencode_key
     anthropic_key = (os.environ.get("ANTHROPIC_API_KEY") or "").strip()
     openrouter_key = (os.environ.get("OPENROUTER_API_KEY") or "").strip()
     if requested == "anthropic" or (requested == "auto" and anthropic_key):
@@ -251,7 +261,7 @@ def resolve_provider(requested: str) -> tuple[str, str]:
         return "openrouter", openrouter_key
     raise SystemExit(
         "No API key found. Set ANTHROPIC_API_KEY or OPENROUTER_API_KEY in the "
-        "environment (keys are never read from files), or run --self-test, "
+        "environment, or pass --provider opencode with MODEL_API_KEY set (keys are never read from files), or run --self-test, "
         "which needs no key."
     )
 
@@ -260,6 +270,10 @@ def build_request(provider: str, api_key: str, model: str,
                   prompt: str) -> tuple[str, dict[str, str], dict[str, Any]]:
     """(url, headers, payload) for one completion call: production's system
     prompt and ``prompt`` as the user turn."""
+    if provider == "opencode":
+        return summarize.API_URL, *summarize.build_request(
+            api_key, model, summarize.SYSTEM_PROMPT, prompt
+        )
     payload: dict[str, Any] = {
         "model": model,
         "max_tokens": summarize.MAX_OUTPUT_TOKENS,
@@ -280,7 +294,7 @@ def build_request(provider: str, api_key: str, model: str,
             "allow_fallbacks": False,
             "data_collection": "deny",
         }
-    if model not in summarize.NO_TEMPERATURE:
+    if model not in NO_TEMPERATURE:
         payload["temperature"] = 0
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -354,6 +368,8 @@ def read_response(provider: str, resp: Any, latency: float) -> dict[str, Any]:
         body = resp.json()
     except ValueError as exc:  # json.JSONDecodeError and requests' both subclass it
         raise CallFailed(f"non-JSON response body: {exc}") from exc
+    if isinstance(body, dict) and isinstance(body.get("usage"), dict):
+        body["usage"].pop("opencode", None)  # the account's plan and allowance; results are public
     try:
         if provider == "anthropic":
             reply = "".join(
@@ -363,7 +379,7 @@ def read_response(provider: str, resp: Any, latency: float) -> dict[str, Any]:
         else:
             choice = body["choices"][0]
             reply = choice["message"]["content"] or ""
-            served, finish = body.get("provider"), choice.get("finish_reason")
+            served, finish = body.get("provider", provider), choice.get("finish_reason")
         usage = body.get("usage")
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
         raise CallFailed(f"unexpected response shape: {exc}: {str(body)[:300]}") from exc
@@ -588,7 +604,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", nargs="+", default=None, help="model id(s) to evaluate")
     parser.add_argument("--limit", type=int, default=None, help="max golden entries")
     parser.add_argument(
-        "--provider", choices=("auto", "anthropic", "openrouter"), default="auto"
+        "--provider", choices=("auto", "anthropic", "openrouter", "opencode"), default="auto"
     )
     parser.add_argument(
         "--pass", dest="pass_number", type=int, default=1, metavar="N",
