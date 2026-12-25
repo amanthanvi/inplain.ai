@@ -1,45 +1,14 @@
 {% extends "base.html" %}
 {% block main %}
-<div class="page-head">
-<h1>How inplain.ai works</h1>
-<p class="lede">You agree to policies that almost nobody has time to read, and
-then companies change them. This site finds those changes and explains them.
-It's free, with no account, ads or trackers.</p>
-</div>
+<h1>About</h1>
 <div class="prose">
-<h2>How a change gets here</h2>
-<ol class="steps">
-<li>Once a day we read {{ site.documents }} privacy policies and terms from
-{{ site.catalog_companies }} companies. If a site asks robots to stay away from
-a page, we don't read it.</li>
-<li>We compare the text with the last version we saw and mark every passage
-that was added, removed or reworded. Trivial edits, such as a new copyright
-year, aren't listed.</li>
-<li>An AI model explains the change in plain English. Every point has to quote
-the policy word for word. We check each quote against the text and leave out
-any point whose quote doesn't match.</li>
-<li>We publish the explanation next to the exact words, with a link to the
-policy on the company's own site.</li>
-</ol>
-<h2>What to keep in mind</h2>
-<ul>
-<li>A matching quote shows that the words are in the policy. It doesn't prove
-the explanation is right. If a change matters to you, read the passage beside it.</li>
-<li>Some changes have no explanation yet. Their pages still show every passage
-that changed.</li>
-<li>Our records start on <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.
-We don't have earlier changes.</li>
-<li>None of this is legal advice.</li>
-</ul>
-<h2>Follow the changes</h2>
-<p>Add the <a href="/feed.xml" type="application/atom+xml">RSS feed</a> to a
-feed reader to get every change. Each <a href="/companies/">company</a> also
-has a feed of its own.</p>
-<h2>Report a mistake</h2>
-<p>If a summary is wrong or a change is missing,
-<a href="{{ site.repo_url }}/issues" rel="external">open an issue on GitHub</a>.
-The code and every record are public there.</p>
-<p class="small">Company names and logos belong to their owners. inplain.ai
-isn't connected to any of these companies.</p>
+<p>inplain.ai checks {{ site.documents }} privacy policies and terms from
+{{ site.catalog_companies }} companies once a day and shows what changed. It's
+free, and our records start on <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
+<p>AI writes the summaries. Every point has to quote the policy word for word,
+or we leave it out. A point can still be wrong, so read the wording beside it.
+None of this is legal advice.</p>
+<p>Something wrong or missing? <a href="{{ site.repo_url }}/issues" rel="external">Tell us on GitHub</a>.</p>
+<p>Company logos belong to their owners. We aren't connected to any of them.</p>
 </div>
 {% endblock %}

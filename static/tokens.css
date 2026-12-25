@@ -4,12 +4,10 @@
  * static/site.css references var(--*) only; the boundary is enforced by
  * stylelint (`npm run lint:css`, in CI).
  *
- * Two voices (docs/decisions/G2-two-voices.md): Public Sans is ours, plain
- * English; Literata is the policy's own words. Everything is neutral except
- * the diff Sides and one highlighter yellow, which marks the words a summary
- * quotes. Light and dark are DESIGNED SEPARATELY, not swapped by token: every
- * colour was measured against its own theme's ground before use (WCAG 2
- * contrast ratios noted inline).
+ * Public Sans is ours; Literata is the policy's own words. Everything is
+ * neutral except one highlighter yellow, which marks new words. Light and dark
+ * are DESIGNED SEPARATELY, not swapped by token: every colour was measured
+ * against its own ground (WCAG 2 contrast ratios noted inline).
  */
 
 /* ----------------------------------------------------------- typefaces --
@@ -39,37 +37,23 @@
   --font-theirs: Literata, Georgia, serif;
 
   /* Type scale, whole pixels. A size not on this scale is a bug. */
-  --text-xs: 13px;   /* passage header, table heads, footer               */
-  --text-sm: 14px;   /* dates, counts, side lists                         */
-  --text-base: 16px; /* body, passage text                                */
-  --text-md: 18px;   /* lede, a point in a summary                        */
-  --text-lg: 20px;   /* section headings                                  */
-  --text-xl: 32px;   /* page title                                        */
-  --text-2xl: 52px;  /* home title                                        */
-  --text-xl-narrow: 28px;
-  --text-2xl-narrow: 36px;
+  --text-sm: 14px;   /* dates, links beside a title, table heads, footer */
+  --text-base: 16px; /* everything read                                  */
+  --text-lg: 18px;   /* month headings                                   */
+  --text-xl: 24px;   /* page title, 28px from 40em up                    */
+  --text-2xl: 28px;
 
-  /* Line heights (unitless) */
-  --leading-title: 1.08;
-  --leading-heading: 1.3;
-  --leading-body: 1.55;
+  --leading-title: 1.2;
+  --leading-body: 1.5;
   --leading-theirs: 1.6;
-
-  --tracking-title: -0.03em;
-  --tracking-heading: -0.01em;
+  --tracking-title: -0.02em;
 
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* ------------------------------------------------------- layout -- */
-  --page: 1120px;
-  --aside: 264px;
-  --date-col: 136px;
-  --measure: 62ch;     /* prose line length */
-  --title-measure: 13em;
-  --gutter-mark: 1.6ch;
-  --clamp-lines: 3;
+  /* One column on every page. */
+  --page: 720px;
 
   /* ------------------------------------------------------ spacing -- */
   --space-0: 2px;
@@ -78,70 +62,42 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
-  --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
-  --space-9: 96px;
 
   /* ----------------------------------------------- strokes, corners -- */
   --hairline: 1px;
   --stroke-2: 2px;
   --underline-offset: 3px;
-  --radius-xs: 3px;  /* the highlighter */
-  --radius-sm: 6px;  /* small icons, focus */
-  --radius-md: 8px;  /* buttons, icons */
-  --radius-lg: 12px; /* panels, hovered rows */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --logo-md: 32px;
+  --logo-lg: 40px;
+  --bar: 52px;       /* masthead height */
+  --gutter-mark: 1.4ch;
+  --clamp-lines: 2;
 
-  --focus-ring-width: 2px;
-  --focus-ring-offset: 2px;
-
-  --logo-sm: 20px;
-  --logo-md: 40px;
-  --logo-lg: 48px;
-  --control: 40px;   /* button height; also the touch row in side lists */
-
-  /* ------------------------------------------------------- motion -- */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --fast: 120ms;
-  --sweep: 700ms;
-  --sweep-delay: 350ms;
-  --press: 0.98;
-
-  --z-raised: 1;
   --z-overlay: 100; /* skip link */
 
   /* --------------------------------- print (theme-independent ink) -- */
   --print-paper: #ffffff;
   --print-ink: #000000;
 
-  /* The wordmark's highlighter stroke, the same in both themes. */
-  --brand: #ffd84d;
-  --brand-ink: #171717; /* 12.96:1 on --brand */
   --logo-ground: #ffffff; /* company icons are drawn for a white ground */
+  --logo-ink: #171717;
 
   /* ------------------------ LIGHT palette, designed on paper #ffffff -- */
   --paper: #ffffff;
-  --surface: #f7f7f7;   /* passage header, hovered row */
-  --ink: #171717;       /* 17.93:1 */
-  --soft: #454545;      /*  9.59:1; 8.95:1 on --surface */
-  --muted: #666666;     /*  5.74:1; 5.36:1 on --surface, 5.12:1 on --add-bg, 4.94:1 on --rm-bg */
+  --ink: #171717;       /* 17.93:1; 14.37:1 on --new */
+  --soft: #454545;      /*  9.59:1 */
+  --muted: #666666;     /*  5.74:1; 4.60:1 on --new, 5.31:1 on --new-soft */
   --rule: #e4e4e4;      /* decorative rules only */
-  --control-line: #8f8f8f; /* button edge, 3.23:1 */
-  --focus-ring: #1a5fd0;   /* 5.85:1; at least 3:1 on every ground above */
+  --line: #8f8f8f;      /* link underlines, 3.23:1 */
+  --focus-ring: #1a5fd0; /* 5.85:1 */
 
-  /* Diff Sides. Word marks draw their strike and underline in the same
-     ink, so they inherit these ratios. */
-  --add-bg: #e9f5ec;
-  --add-ink: #0e5a2b;   /* 7.45:1 on --add-bg, 5.79:1 inside --hl */
-  --rm-bg: #fbeaea;
-  --rm-ink: #8c1d1d;    /* 7.82:1 on --rm-bg, 6.31:1 inside --hl */
-
-  /* The cited quote: a highlighter background, never a line (lines are
-     the word marks). Distinct in hue and lightness from both Sides
-     (1.29:1 vs --add-bg, 1.24:1 vs --rm-bg). In light the Side's own ink
-     stays on it (6.31:1 removed, 5.79:1 added; 12.78:1 plain ink). */
-  --hl: #fcd34d;
-  --hl-ink: currentColor;
+  /* The highlighter: new words. Removed words are struck and muted. */
+  --new: #ffe58a;
+  --new-soft: #fff6d6;  /* the ground of a wholly new passage */
 }
 
 /* ------------------------ DARK palette, designed on paper #111111 ----
@@ -150,25 +106,13 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #111111;
-    --surface: #1b1b1b;
-    --ink: #ededed;     /* 16.13:1 */
+    --ink: #ededed;     /* 16.13:1; 7.37:1 on --new */
     --soft: #c2c2c2;    /* 10.60:1 */
-    --muted: #9b9b9b;   /*  6.79:1; 6.20:1 on --surface */
+    --muted: #9b9b9b;   /*  6.79:1; 3.10:1 on --new (underline only), 5.58:1 on --new-soft */
     --rule: #2b2b2b;
-    --control-line: #6e6e6e; /* 3.70:1 */
+    --line: #6e6e6e;    /*  3.70:1 */
     --focus-ring: #8ab8ff;
-
-    --add-bg: #12301c;
-    --add-ink: #9ee2b6; /*  9.56:1 on --add-bg; 3.84:1 on --hl, so not used there */
-    --rm-bg: #3a1719;
-    --rm-ink: #f5b0b0;  /*  8.90:1 on --rm-bg; 3.21:1 on --hl, so not used there */
-
-    /* A brighter amber than a dark ground would suggest, so the quote is
-       unmistakable on both Sides: 2.49:1 vs --add-bg, 2.77:1 vs --rm-bg.
-       The Side inks drop below 4.5:1 on it (3.84:1 added, 3.21:1 removed),
-       so quoted text takes its own cream ink: 5.31:1. The line's ground, the
-       gutter mark and the hidden label still tell the Side. */
-    --hl: #7a6400;
-    --hl-ink: #fff6d5;
+    --new: #5c4a00;
+    --new-soft: #2a2408;
   }
 }

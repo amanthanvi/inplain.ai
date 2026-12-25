@@ -1,26 +1,10 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block main %}
-<div class="page-head">
 <h1>All changes</h1>
-{%- if days %}
-<p class="lede">{{ site.published }} change{{ "s" if site.published != 1 else "" }} at
-{{ companies_with_changes | length }} compan{{ "ies" if companies_with_changes | length != 1 else "y" }}
-since <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>, newest first.</p>
-</div>
-<div class="with-aside">
-<div>
-{{ m.day_list(days, level=2) }}
-</div>
-<nav aria-label="Filter by company">
-<h2>By company</h2>
-{{ m.company_links(companies_with_changes, counts=true) }}
-</nav>
-</div>
+{%- if months %}
+{{ m.months(months) }}
 {%- else %}
-<p class="lede">Nothing has changed yet. We read the
-<a href="/companies/">companies' policies</a> once a day, and the first change
-will appear here and in the <a href="/feed.xml">RSS feed</a>.</p>
-</div>
+<p>Nothing has changed since <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
 {%- endif %}
 {% endblock %}

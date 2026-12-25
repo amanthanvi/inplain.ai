@@ -1,55 +1,12 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block main %}
-{%- if days %}
-<div class="hero{% if example %} hero-pair{% endif %}">
-<div>
-<h1>See what changed in the policies you agreed to</h1>
-<p class="lede">We check {{ site.documents }} privacy policies and terms from
-{{ site.catalog_companies }} companies every day. When one changes, we explain
-the difference in plain English, next to the company's exact words.</p>
-<p class="lede">It's free, with no account, ads or trackers.</p>
-</div>
-{%- if example %}
-<figure class="example">
-<figcaption>{{ m.logo(example.change.company_name, example.change.logo, "sm") }}<a href="{{ example.change.url }}#{{ example.claim.id }}">{{ example.change.company_name }} {{ example.change.doc_title }}</a><time datetime="{{ example.change.date }}">{{ example.change.date_long }}</time></figcaption>
-<div class="example-ours">
-<p class="voice">What changed</p>
-<p>{{ example.claim.text }}</p>
-</div>
-<div class="example-theirs">
-<p class="voice">The exact words</p>
-<blockquote>{{ example.words }}</blockquote>
-</div>
-</figure>
-{%- endif %}
-</div>
-<div class="with-aside">
-<section aria-labelledby="latest">
-<h2 id="latest">Latest changes</h2>
-{{ m.day_list(days) }}
-<p class="more"><a class="button" href="/changes/">See all {{ site.published }} changes</a></p>
-</section>
-<aside aria-labelledby="companies">
-<h2 id="companies">Companies we check</h2>
-{{ m.company_links(watched) }}
-</aside>
-</div>
+<h1>Recent policy changes</h1>
+{%- if items %}
+<h2 class="sr">Latest</h2>
+{{ m.rows(items) }}
+<p class="more"><a href="/changes/">All {{ site.published }} changes</a></p>
 {%- else %}
-<div class="hero">
-<div>
-<h1>No policy has changed yet</h1>
-<p class="lede">We've checked {{ site.documents }} documents from
-{{ site.catalog_companies }} companies once a day since
-<time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>. The
-first change will appear here and in the
-<a href="/feed.xml" type="application/atom+xml">RSS feed</a>, explained in
-plain English next to the company's exact words.</p>
-</div>
-</div>
-<h2>Companies we check</h2>
-<div class="company-grid">
-{{ m.company_links(watched) }}
-</div>
+<p>Nothing has changed since <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
 {%- endif %}
 {% endblock %}

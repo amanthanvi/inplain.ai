@@ -1,86 +1,49 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
-{#- Every section below shares one grid: our words on the left, the policy's
-    own words on the right. -#}
 {% block main %}
-<article class="record">
-<header class="page-head">
-<p class="crumb"><a href="/changes/">Changes</a> <span aria-hidden="true">/</span> <a href="{{ change.company_url }}">{{ change.company_name }}</a></p>
-<div class="title">{{ m.logo(change.company_name, change.logo, "lg") }}<h1>{{ change.headline }}</h1></div>
-<p class="lede">We found this change on <time datetime="{{ change.date }}">{{ change.date_long }}</time>.
-{%- if change.date_sentence %} {{ change.date_sentence }}{% endif %}</p>
-<p class="actions"><a class="button" href="{{ change.source_url }}" rel="external">Read the full policy on {{ change.source_host | replace("www.", "") }}</a></p>
+<article>
+<header class="title">
+<a href="{{ change.company_url }}" aria-label="{{ change.company_name }}">{{ m.logo(change.company_name, change.logo, "lg") }}</a>
+<div>
+<h1>{{ change.company_name }} {{ change.doc_title }}</h1>
+<ul class="meta" role="list">
+<li><time datetime="{{ change.date }}">{{ change.date_short }}</time></li>
+{%- if change.claims %}
+<li><a href="/about/">AI summary</a></li>
+{%- endif %}
+<li><a href="{{ change.source_url }}" rel="external">Full policy</a></li>
+</ul>
+</div>
 </header>
 {%- if change.claims %}
-<div class="pair pair-head">
-<div>
-<h2>What changed</h2>
-<p>Written by AI. Every point has to quote the policy word for word, or we leave it out.</p>
-</div>
-<div>
-<h2>The exact words</h2>
-{{ m.legend(true, change.has_marks) }}
-</div>
-</div>
 <ol class="claims" role="list">
 {%- for claim in change.claims %}
-<li class="claim pair" id="{{ claim.id }}">
-<p class="claim-text">{{ claim.text }}</p>
-<div class="evidence">
+<li id="{{ claim.id }}">
+<p>{{ claim.text }}</p>
+<div>
 {%- for h in claim.evidence %}
-{{ m.hunk(h) }}
+{{ m.passage(h) }}
 {%- endfor %}
 {%- for ref in claim.elsewhere %}
-<p class="see">This point quotes <a href="#{{ ref.hunk.id }}">passage {{ ref.hunk.number }}</a>, shown with point {{ ref.claim }}.</p>
+<p class="see"><a href="#{{ ref.hunk.id }}">Same passage as above</a></p>
 {%- endfor %}
 </div>
 </li>
 {%- endfor %}
 </ol>
+{%- else %}
+{%- for h in change.first %}
+{{ m.passage(h) }}
+{%- endfor %}
+{%- endif %}
 {%- if change.rest %}
-<div class="pair">
-<div class="aside-text">
-<h2>The other {{ change.rest | length }} changed passage{{ "s" if change.rest | length != 1 else "" }}</h2>
-{%- if change.coverage_note %}
-<p>{{ change.coverage_note }}</p>
-{%- else %}
-<p>The summary doesn't mention {{ "these" if change.rest | length != 1 else "this one" }}.</p>
-{%- endif %}
-</div>
-<div class="evidence">
+<details class="rest">
+<summary>{{ change.rest | length }} {% if change.claims or change.first %}more edit{% else %}edit{% endif %}{{ "s" if change.rest | length != 1 else "" }}</summary>
 {%- for h in change.rest %}
-{{ m.hunk(h) }}
+{{ m.passage(h) }}
 {%- endfor %}
-</div>
-</div>
+</details>
 {%- endif %}
-{%- else %}
-<div class="pair">
-<div class="aside-text">
-<h2>The exact words</h2>
-<p>We don't have a summary of this change yet. This is every passage that changed.</p>
-{{ m.legend(false, change.has_marks) }}
-</div>
-<div class="evidence">
-{%- for h in change.hunks %}
-{{ m.hunk(h) }}
-{%- endfor %}
-</div>
-</div>
-{%- endif %}
-<div class="pair">
-<div class="aside-text">
-<h2>About this record</h2>
-<p>We publish only the passages that changed. Both versions are on GitHub, so anyone can check the comparison.</p>
-</div>
-<dl class="facts">
-<dt>Versions compared</dt>
-<dd><a class="sha" href="{{ change.parent_commit_url }}" rel="external">{{ change.parent_commit }}</a> (before) and <a class="sha" href="{{ change.commit_url }}" rel="external">{{ change.commit }}</a> (after)</dd>
-<dt>Size of the change</dt>
-<dd>{{ change.passages }}. {% if change.added_chars != "0" %}<span class="plus">+{{ change.added_chars }}</span> characters added{% endif %}{% if change.added_chars != "0" and change.removed_chars != "0" %}, {% endif %}{% if change.removed_chars != "0" %}<span class="minus">−{{ change.removed_chars }}</span> removed{% endif %}.</dd>
-<dt>Left as it was</dt>
-<dd>{{ change.unchanged }}</dd>
-</dl>
-</div>
+<p class="more"><a href="{{ change.compare_url }}" rel="external">Compare both versions on GitHub</a></p>
 </article>
 {% endblock %}

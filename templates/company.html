@@ -1,42 +1,22 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block main %}
-<div class="page-head">
-<p class="crumb"><a href="/companies/">Companies</a></p>
-<div class="title">{{ m.logo(company.name, company.logo, "lg") }}<h1>{{ company.name }}</h1></div>
-{%- if company.change_count %}
-<p class="lede">{{ company.change_count }} policy change{{ "s" if company.change_count != 1 else "" }} since
-<time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
-{%- else %}
-<p class="lede">No policy changes since
-<time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
-{%- endif %}
-<p class="actions"><a class="button" href="{{ page.company_feed.href }}" type="application/atom+xml">Follow {{ company.name }} by RSS</a></p>
-</div>
-<div class="with-aside">
-<section aria-labelledby="changes">
-<h2 id="changes">Changes</h2>
-{%- if days %}
-{{ m.day_list(days, named=false) }}
-{%- else %}
-<p class="empty">Nothing has changed yet. We'll list the first change here.</p>
-{%- endif %}
-</section>
-<section aria-labelledby="documents">
-<h2 id="documents">Documents we check</h2>
-{%- if company.docs %}
-<ul class="docs-list" role="list">
-{%- for doc in company.docs %}
-<li><b>{{ doc.title }}</b>
-<span>{% if doc.last_changed %}Changed <time datetime="{{ doc.last_changed }}">{{ doc.last_changed_long }}</time>{% else %}No changes yet{% endif %}</span>
-{%- if doc.source_url %}
-<a href="{{ doc.source_url }}" rel="external">Read it on {{ doc.source_host | replace("www.", "") }}</a>
-{%- endif %}</li>
+<header class="title">
+{{ m.logo(company.name, company.logo, "lg") }}
+<div>
+<h1>{{ company.name }}</h1>
+<ul class="meta" role="list">
+{%- for doc in company.docs if doc.source_url %}
+<li><a href="{{ doc.source_url }}" rel="external">{{ doc.title }}</a></li>
 {%- endfor %}
+<li><a href="{{ page.company_feed.href }}" type="application/atom+xml">RSS</a></li>
 </ul>
-{%- else %}
-<p class="empty">We don't check any documents from this company.</p>
-{%- endif %}
-</section>
 </div>
+</header>
+{%- if items %}
+<h2 class="sr">Changes</h2>
+{{ m.rows(items, named=false) }}
+{%- else %}
+<p>Nothing has changed since <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
+{%- endif %}
 {% endblock %}

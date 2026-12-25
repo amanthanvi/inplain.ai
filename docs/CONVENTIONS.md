@@ -50,7 +50,7 @@ _site/                       # build output — gitignored
 - Tests never touch the network (`responses` or monkeypatched session).
 - Every module runnable as `python -m inplain.<module>`; CI composes them.
 - CSS: no raw hex/px outside `static/tokens.css` (stylelint-enforced).
-- Two voices in the design: `docs/decisions/G2-two-voices.md`.
+- Design rules: `docs/decisions/G2-tool-not-tour.md`.
 - Site output is fully static, readable with JS disabled (AC-7).
 - Commit style on this branch: one coherent commit per ticket,
   `T1: …` / `D1: …` prefixes.

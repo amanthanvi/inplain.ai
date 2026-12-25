@@ -1,102 +1,70 @@
-{#- Shared markup. Two voices (docs/decisions/G2-two-voices.md): the sans is
-    ours, plain English; the serif is the policy's own words.
+{#- Shared markup. The sans is ours; the serif is the policy's own words.
 
-    Diff floor (SPEC §9): colour is never the only cue — every changed line
-    carries a `+`/`−` gutter mark (aria-hidden) AND a visually-hidden
-    "Added:"/"Removed:" text label. Word marks are <del>/<ins> (a strike and
-    an underline); a cited quote is <mark class="q"> (a background). Line
-    text arrives pre-escaped and pre-marked from site.py. Each .ln keeps its
-    spans on ONE source line because .tx is white-space: pre-wrap. -#}
+    An edited passage reads like a marked-up contract: removed words are
+    struck, added words are highlighted and underlined. Colour is never the
+    only cue (SPEC §9): the strike and the underline stay without it, a whole
+    added or removed passage carries a `+`/`−` gutter mark, and hidden
+    "Added:"/"Removed:" labels say it to assistive tech. -#}
 
-{#- A Company's icon beside its name. The name is always next to it in text,
-    so the image is decorative. -#}
+{#- Decorative: the Company's name is always beside it in text. -#}
 {% macro logo(company_name, src, size="md") -%}
 {% if src %}<img class="logo logo-{{ size }}" src="{{ src }}" alt="" width="48" height="48" decoding="async">{% else %}<span class="logo logo-{{ size }}" aria-hidden="true">{{ company_name[:1] }}</span>{% endif %}
 {%- endmacro %}
 
-{% macro hunk(h) -%}
-<section class="hunk" id="{{ h.id }}">
-<p class="hh"><b>{{ h.kind_label }}</b> <span>Passage {{ h.number }} of {{ h.total }}</span>
-{%- if h.cited_by | length > 1 %} <span>Quoted in points {% for n in h.cited_by %}<a href="#claim-{{ n }}">{{ n }}</a>{{ " and " if loop.revindex == 2 else ", " if not loop.last else "" }}{% endfor %}</span>{% endif %}</p>
-{%- if h.spacing_only %}
-<p class="note">Only spacing or line breaks changed.</p>
-{%- endif %}
-{%- if h.spacing_only %}
-<details>
-<summary>Show the passage</summary>
-{%- endif %}
-<div class="hb">
-{%- for line in h.context_before %}
-<div class="ln cx"><span class="mk" aria-hidden="true"></span><span class="sr">Context:</span> <span class="tx">{{ line }}</span></div>
-{%- endfor %}
-{%- for line in h.removed %}
-<div class="ln rm"><span class="mk" aria-hidden="true">−</span><span class="sr">Removed:</span> <span class="tx">{{ line }}</span></div>
-{%- endfor %}
-{%- for line in h.added %}
-<div class="ln ad"><span class="mk" aria-hidden="true">+</span><span class="sr">Added:</span> <span class="tx">{{ line }}</span></div>
-{%- endfor %}
-{%- for line in h.context_after %}
-<div class="ln cx"><span class="mk" aria-hidden="true"></span><span class="sr">Context:</span> <span class="tx">{{ line }}</span></div>
-{%- endfor %}
-</div>
-{%- if h.spacing_only %}
-</details>
-{%- endif %}
-</section>
+{% macro block(b) -%}
+{% if b.side == "added" %}<div class="ln ad"><span class="mk" aria-hidden="true">+</span><span class="sr">Added:</span> <span class="tx">{{ b.text }}</span></div>
+{%- elif b.side == "removed" %}<div class="ln rm"><span class="mk" aria-hidden="true">−</span><span class="sr">Removed:</span> <span class="tx">{{ b.text }}</span></div>
+{%- else %}<p class="redline">{{ b.text }}</p>{% endif %}
 {%- endmacro %}
 
-{#- One change in a list. The Company and Document name it; the first Claim
-    says what it was. Without a Summary, the policy's own words do. On a
-    Company's own page (``named=false``) its name and icon aren't repeated. -#}
-{% macro change_row(item, level=3, named=true) -%}
-<li class="change">
+{#- One Hunk: what changed, and the uncut passage when anything was cut. -#}
+{% macro passage(h) -%}
+<div class="passage" id="{{ h.id }}">
+{%- for b in h.blocks %}
+{{ block(b) }}
+{%- endfor %}
+{%- if h.full %}
+<details>
+<summary>Full passage</summary>
+{%- for b in h.full %}
+{{ block(b) }}
+{%- endfor %}
+</details>
+{%- endif %}
+</div>
+{%- endmacro %}
+
+{% macro row(item, named=true) -%}
+<li class="row">
 {%- if named %}
 {{ logo(item.company_name, item.logo) }}
 {%- endif %}
-<div class="change-body">
-<h{{ level }}><a href="{{ item.url }}">{% if named %}{{ item.company_name }} <span>{{ item.doc_title }}</span>{% else %}{{ item.doc_title }}{% endif %}</a></h{{ level }}>
-{%- if item.first_claim %}
-<p class="gist">{{ item.first_claim }}</p>
-{%- else %}
-{%- if item.date_sentence %}
-<p class="gist">{{ item.date_sentence }}</p>
-{%- endif %}
-{%- if item.excerpt and not item.only_date %}
-<p class="words">{{ item.excerpt }}</p>
-{%- endif %}
-{%- endif %}
-{%- if item.hunk_count > 1 or item.earlier %}
-<p class="meta">{% if item.hunk_count > 1 %}<span>{{ item.passages }} changed</span>{% endif %}{% if item.earlier %}<a href="{{ item.company_url }}">{{ item.earlier }} earlier change{{ "s" if item.earlier != 1 else "" }}</a>{% endif %}</p>
+<div>
+<h3><a href="{{ item.url }}">{% if named %}{{ item.company_name }} <span>{{ item.doc_title }}</span>{% else %}{{ item.doc_title }}{% endif %}</a></h3>
+<time datetime="{{ item.date }}">{{ item.day }}</time>
+{%- if item.lead %}
+<p>{{ item.lead }}</p>
+{%- elif item.words %}
+<p class="words">{{ item.words }}</p>
 {%- endif %}
 </div>
 </li>
 {%- endmacro %}
 
-{#- How to read the marks, as the marks themselves. -#}
-{% macro legend(cited, marks) -%}
-<p class="legend">{% if marks %}<del>Struck words</del> were removed and <ins>underlined words</ins> were added.{% else %}Lines marked − were removed and lines marked + were added.{% endif %}{% if cited %} <mark class="q">Highlighted words</mark> are the ones the summary quotes.{% endif %}</p>
-{%- endmacro %}
-
-{% macro day_list(days, level=3, named=true) -%}
-<div class="days">
-{%- for day in days %}
-<section class="day">
-<p class="day-date"><time datetime="{{ day.date }}">{{ day.date_short }}</time></p>
-<ol class="changes" role="list">
-{%- for item in day.changes %}
-{{ change_row(item, level, named) }}
+{% macro rows(items, named=true) -%}
+<ol class="rows" role="list">
+{%- for item in items %}
+{{ row(item, named) }}
 {%- endfor %}
 </ol>
-</section>
-{%- endfor %}
-</div>
 {%- endmacro %}
 
-{#- Companies as a compact list of links, with change counts when asked. -#}
-{% macro company_links(companies, counts=false) -%}
-<ul class="company-links" role="list">
-{%- for company in companies %}
-<li><a href="{{ company.url }}">{{ logo(company.name, company.logo, "sm") }}<span>{{ company.name }}</span>{% if counts %}<span class="count">{{ company.change_count }}<span class="sr"> change{{ "s" if company.change_count != 1 else "" }}</span></span>{% endif %}</a></li>
+{#- The newest month open, older ones a tap away. -#}
+{% macro months(groups, named=true) -%}
+{%- for month in groups %}
+<details class="month"{% if loop.first %} open{% endif %}>
+<summary><h2>{{ month.name }}</h2> <span>{{ month.changes | length }}</span></summary>
+{{ rows(month.changes, named) }}
+</details>
 {%- endfor %}
-</ul>
 {%- endmacro %}

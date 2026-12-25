@@ -141,11 +141,12 @@ history of that file.
 
 ## 9. Design
 
-The current direction is "two voices": `docs/decisions/G2-two-voices.md`. The
+The current direction is "a tool, not a tour": `docs/decisions/G2-tool-not-tour.md`. The
 earlier prototypes are in `prototypes/`.
 Non-negotiable floor, from measured failures in v0.2.0:
 
-- Colour is never the only cue on a diff. `+`/`−` gutter and text labels always.
+- Colour is never the only cue on a diff. Strike and underline on edited words,
+  `+`/`−` on whole passages, and text labels always.
 - Visible `:focus-visible` on every interactive element, ≥3:1.
 - Citation controls meet AA. In v0.2.0 the primary summary→evidence control was
   the smallest, lowest-contrast element on the page at 3.08:1.
@@ -186,8 +187,8 @@ Non-negotiable floor, from measured failures in v0.2.0:
   with Literata self-hosted as the one typeface (`prototypes/README.md`,
   issue #37). Provisional decision of 2026-09-27 (#37), unvetoed; confirmed
   by the lead under the owner's delegation of 2026-10-24. **Replaced
-  2026-12-24** at the owner's request by "two voices"
-  (`docs/decisions/G2-two-voices.md`).
+  2026-12-24** at the owner's request by "a tool, not a tour"
+  (`docs/decisions/G2-tool-not-tour.md`).
 - ~~Whether word-level intra-line highlighting ships in v1~~ — **re-decided
   2026-09-27: yes, at launch.** Spans are computed at build time in
   `inplain/site.py` from a Hunk's removed and added text and rendered as
