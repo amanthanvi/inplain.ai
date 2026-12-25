@@ -257,7 +257,11 @@ def test_first_snapshot_produces_no_record(repo, caplog):
 def test_real_change_produces_a_valid_record(repo):
     parent = commit_doc(repo, BASE_LINES)
     changed = BASE_LINES[:4] + [SELL_SENTENCE] + BASE_LINES[4:]
-    sha = commit_doc(repo, changed, date="2026-08-20T09:30:00+02:00")
+    # The name and URL of the day, which catalog.json no longer holds.
+    document = Document("example", "Example Labs", "privacy", "https://labs.example/privacy")
+    sha = commit_doc(
+        repo, changed, date="2026-08-20T09:30:00+02:00", message=commit_message(document)
+    )
     report = Detector(repo).run()
     assert report.created == 1 and report.suppressed == 0
 
@@ -266,9 +270,9 @@ def test_real_change_produces_a_valid_record(repo):
     assert record["commit"] == sha
     assert record["parent_commit"] == parent
     assert record["company"] == "example"
-    assert record["company_name"] == "Example"  # from the T1 commit message
+    assert record["company_name"] == "Example Labs"
     assert record["doc"] == "privacy"
-    assert record["source_url"] == "https://example.com/privacy"
+    assert record["source_url"] == "https://labs.example/privacy"
     # author date of the document commit, normalized to UTC — not wall clock
     assert record["detected_at"] == "2026-08-20T07:30:00Z"
     assert record["materiality"]["material"] is True
@@ -466,7 +470,7 @@ def test_non_document_paths_are_ignored(repo):
     git(repo, "add", "--", "documents/.crawlstate.json")
     git(repo, "commit", "--no-verify", "-m", "crawl: update conditional-GET state")
     report = Detector(repo).run()
-    assert report.created == 0 and report.suppressed == 0
+    assert (report.created, report.suppressed, report.skipped) == (0, 0, 1)
     assert records_in(repo) == []
 
 
