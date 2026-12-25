@@ -22,7 +22,7 @@ RUN_URL = "https://github.test/runs/1"
 CLOSING_RULE = """\
 Close this issue once one run after the latest alert here has done all of this:
 - pushed the archive
-- run summarize, with `failed=0` and no `aborted` or `capped` in its report, \
+- run summarize, with `failed=0` and no `aborted`, `capped` or `withdrawn` in its report, \
 and `written` above 0 if any alert on this issue says summaries failed
 - deployed the site
 
@@ -64,7 +64,7 @@ def alert(tmp_path, archive_push, summarize_failed, summaries_push, deploy, open
     return (tmp_path / "calls").read_text().split(), (tmp_path / "body").read_text()
 
 
-FAILED = "failed, so some records have no summary"
+FAILED = "failed, so some records have no summary or the primary model was withdrawn"
 NONE_FAILED = "none failed, and any new ones were pushed"
 NOT_RUN = "none pushed, summarize did not run or did not finish"
 UNKNOWN = "unknown, check the run"
