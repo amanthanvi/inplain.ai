@@ -47,6 +47,7 @@ from urllib.parse import urljoin
 import trafilatura
 
 from . import REPO_ROOT, schema, setup_cli_logging
+from .extract import policy_page
 from .git import Git, GitError, commit_message
 from .net import (
     DEFAULT_TIMEOUT,
@@ -330,12 +331,20 @@ def extract_text(payload: bytes, url: str) -> str | None:
     ``fast=True`` disables trafilatura's own fallback algorithms: one
     extractor means a diff reflects the policy changing, not the extractor
     changing its mind between runs. Bytes go in undecoded so trafilatura does
-    the encoding detection.
+    the encoding detection. ``favor_recall=True`` keeps lists in table cells.
+
+    A change here, or to trafilatura, changes the Snapshots without any policy
+    changing. Commit fresh ones with it (``python -m inplain.crawl
+    --no-commit``): detect records a hand-made Snapshot but never publishes it.
     """
+    page = policy_page(unmask_emails(payload))
+    if page is None:
+        return None
     return trafilatura.extract(
-        unmask_emails(payload),
+        page,
         url=url,
         fast=True,
+        favor_recall=True,
         include_comments=False,
         include_tables=True,
         output_format="txt",

@@ -126,6 +126,9 @@ history of that file.
   line in a policy structurally invisible. They are tracked and surfaced.
 - Every suppression records its reason. A change hidden without a recorded
   rationale is unacceptable in a trust product.
+- **A better copy of a page is not a change to it.** When the extractor or
+  trafilatura changes, commit fresh Snapshots by hand in the same pull request.
+  A Snapshot the crawler didn't commit is recorded and never published.
 
 ## 8. Crawling conduct
 

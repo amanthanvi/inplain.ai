@@ -1,3 +1,4 @@
+Terms of Use
 Effective August 1, 2025
 Welcome to Cloudflare! As used in these Terms of Use, "Cloudflare", "us" or "we" refers to Cloudflare, Inc. and its affiliates.
 PLEASE READ THE FOLLOWING CAREFULLY AS IT AFFECTS YOUR LEGAL RIGHTS. These terms of use (“Terms”), along with Cloudflare’s Privacy Policy, govern your use of Cloudflare’s Websites and Online Services. For the purposes of these Terms, (i) “Websites” refers to www.cloudflare.com, as well as the other websites that Cloudflare operates and that link to these Terms, and (ii) “Online Services” means Cloudflare’s products and services that are publicly available without a subscription or a Cloudflare account, including, but not limited to, the 1.1.1.1 Public DNS Resolver service, including 1.1.1.1 for Families, Cloudflare Time Services, RPKI Portal, and Distributed Web Gateway and Resolver. If you do not agree to these Terms, you must not access or use our Websites or Online Services.

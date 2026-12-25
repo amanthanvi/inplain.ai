@@ -35,6 +35,11 @@ def commit_message(document: Document) -> str:
     )
 
 
+def is_crawl_commit(message: str) -> bool:
+    """False for a Snapshot committed by hand, as when the extractor changes."""
+    return message.startswith("crawl: ")
+
+
 def message_identity(message: str) -> tuple[str | None, str | None]:
     """(company_name, url) as :func:`commit_message` wrote them, or None for
     a line the message lacks (a hand-made commit)."""

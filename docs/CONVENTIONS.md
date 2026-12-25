@@ -10,6 +10,7 @@ catalog.json                 # 30 companies / 52 URLs — the curated input
 inplain/                     # ONE Python package, stdlib-leaning
   __init__.py
   crawl.py                   # T1: catalog → fetch → extract → write documents/
+  extract.py                 # T1: the part of a page trafilatura should read
   net.py                     # T1: SSRF-safe, IP-pinned, size-capped transport
   robots.py                  # T1: protego robots.txt, per origin, fail-closed
   git.py                     # the git datastore + the Snapshot commit message

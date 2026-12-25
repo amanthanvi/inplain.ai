@@ -2,6 +2,23 @@ Discord Privacy Policy
 Effective: December 15, 2026
 Last Updated: November 23, 2026
 Welcome!
+A little bit about Discord
+The information we collect
+Information you provide to us
+Information we collect automatically
+Information we receive from other sources
+How we use your information
+How we disclose your information
+Data retention
+How we protect your information
+How to control your privacy
+International data transfers
+Services offered by third parties
+Data Protection Officer
+Information about local privacy laws
+Changes to this Privacy Policy
+Contact us
+Welcome!
 This Privacy Policy explains how we collect, use, store, protect, and share your personal information through our services. If you reside in the European Economic Area (“EEA”), Discord Netherlands BV is the “data controller” of your personal information collected through the services (as defined in our Terms of Service). For everyone else, Discord Inc. is the data controller. It’s important that you read this entire policy, but here’s a summary to get you started:
 - We care a lot about privacy. We are committed to enabling you to build meaningful connections around the joy of playing games through voice, video and text features. Respecting user privacy is a key part of that mission.
 - We don’t sell your personal information. Our business is funded through subscriptions, paid products, and sponsored content, not based on selling your personal information to third parties.

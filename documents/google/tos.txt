@@ -26,6 +26,7 @@ Your relationship with Google
 These terms help define the relationship between you and Google. When we speak of “Google,” “we,” “us,” and “our,” we mean Google LLC and its affiliates. Broadly speaking, we give you permission to access and use our services if you agree to follow these terms, which reflect how Google’s business works and how we earn money.
 What you can expect from us
 Provide a broad range of useful services
+We provide a broad range of services that are subject to these terms, including:
 - apps and sites (like Search and Maps)
 - platforms (like Google Shopping)
 - integrated services (like Maps embedded in other companies’ apps or sites)
@@ -37,11 +38,13 @@ We’re constantly developing new technologies and features to improve our servi
 If we make material changes that negatively impact your use of our services or if we stop offering a service, we’ll provide you with reasonable advance notice, except in urgent situations such as preventing abuse, responding to legal requirements, or addressing security and operability issues. We’ll also provide you with an opportunity to export your content from your Google Account using Google Takeout, subject to applicable law and policies.
 What we expect from you
 Follow these terms and service-specific additional terms
+The permission we give you to access and use our services continues as long as you comply with:
 - these terms
 - service-specific additional terms, which could, for example, include things like additional age requirements
 You also agree that our Privacy Policy applies to your use of our services. We provide resources like the Copyright Help Center, Safety Center, Transparency Center, and descriptions of our technologies from our policies site to answer common questions and to set expectations about using our services. Finally, we may provide specific instructions and warnings within our services – such as dialog boxes that alert you to important information.
 Although we give you permission to use our services, we retain any intellectual property rights we have in the services.
 Respect others
+We want to maintain a respectful environment for everyone, which means you must follow these basic rules of conduct:
 - comply with applicable laws, including export control, sanctions, and human trafficking laws
 - respect the rights of others, including privacy and intellectual property rights
 - don’t abuse or harm others or yourself (or threaten or encourage such abuse or harm) — for example, by misleading, defrauding, illegally impersonating, defaming, bullying, harassing, or stalking others
@@ -77,6 +80,7 @@ What’s not covered
   - publicly-available factual information that you provide, such as corrections to the address of a local business. That information doesn’t require a license because it’s considered common knowledge that everyone’s free to use.
   - feedback that you offer, such as suggestions to improve our services. Feedback is covered in the Service-related communications section below.
 Scope
+This license is:
 - worldwide, which means it’s valid anywhere in the world
 - non-exclusive, which means you can license your content to others
 - royalty-free, which means there are no monetary fees for this license
@@ -94,6 +98,7 @@ This license is for the limited purpose of:
   - for spam, malware, and illegal content
   - to recognize patterns in data, such as determining when to suggest a new album in Google Photos to keep related photos together
   - to customize our services for you, such as providing recommendations and personalized search results, content, and ads (which you can change or turn off in Ads Settings)
+ This analysis occurs as the content is sent, received, and when it is stored.
 - using content you’ve shared publicly to promote the services. For example, to promote a Google app, we might quote a review you wrote. Or to promote Google Play, we might show a screenshot of the app you offer in the Play Store.
 - developing new technologies and services for Google consistent with these terms
 Duration
@@ -106,6 +111,7 @@ Your Google Account
 If you meet these age requirements you can create a Google Account for your convenience. Some services require that you have a Google Account in order to work — for example, to use Gmail, you need a Google Account so that you have a place to send and receive your email.
 You’re responsible for what you do with your Google Account, including taking reasonable steps to keep your Google Account secure, and we encourage you to regularly use the Security Checkup.
 Using Google services on behalf of an organization or business
+Many organizations, such as businesses, non-profits, and schools, take advantage of our services. To use our services on behalf of an organization:
 - an authorized representative of that organization must agree to these terms
 - your organization’s administrator may assign a Google Account to you. That administrator might require you to follow additional rules and may be able to access or disable your Google Account.
 Service-related communications
@@ -126,6 +132,7 @@ Other content
 Finally, some of our services give you access to content that belongs to other people or organizations — for example, a store owner’s description of their own business, or a newspaper article displayed in Google News. You may not use this content without that person or organization’s permission, or as otherwise allowed by law. The views expressed in other people or organizations’ content are theirs, and don’t necessarily reflect Google’s views.
 Software in Google services
 Some of our services include downloadable or preloaded software. We give you permission to use that software as part of the services.
+The license we give you is:
 - worldwide, which means it’s valid anywhere in the world
 - non-exclusive, which means that we can license the software to others
 - royalty-free, which means there are no monetary fees for this license
@@ -142,6 +149,7 @@ Liabilities
 For all users
 Both the law and these terms try to strike a balance as to what you or Google can claim from the other in case of problems. That’s why the law requires everyone to be responsible for certain liabilities — but not others — under these terms.
 These terms only limit our responsibilities as allowed by applicable law. These terms don’t limit liability for gross negligence or willful misconduct.
+To the extent allowed by applicable law:
 - Google is liable only for its breaches of these terms or applicable service-specific additional terms
 - Google isn’t liable for:
   - loss of profits, revenues, business opportunities, goodwill, or anticipated savings
@@ -223,3 +231,4 @@ Things that you create, upload, submit, store, send, receive, or share using our
 - emails you send and receive through Gmail
 - pictures you share with friends through Photos
 - travel itineraries that you share with Google
+Opens in a new tab(opens a footnote)

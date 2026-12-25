@@ -181,6 +181,8 @@ Refunds for Upgrades
 If you upgrade from one product or plan to another (for example, from a one-time purchase of a Course to Coursera Plus monthly), you may cancel as applicable within the trial period days of the upgrade, only where trial period is offered as a part of the new product to avoid being charged on the next billing date or request a refund within 7 days of the date of first payment or start date of the new product, whichever is earlier if no trial period is offered.
 If you upgrade from Coursera Plus monthly to a Coursera Plus annual plan, then you may cancel the subscription plan within 14 days from the date the first payment is made for the new Coursera Plus annual plan to receive a refund.
 Please allow 7 – 10 business days for any applicable refund to be processed and reflected in your account.
+3. Premium Content
+Refunds are not available where you have accessed, unlocked, or otherwise obtained any benefit or item of value from premium content made available as part of a purchase, including any content designated as restricted or protected by a paywall or other access control mechanism.
 4. Degree and University Certificate Programs
 Refund policies for Degree, and University Certificate programs are set and administered by the content provider offering the program. You should consult the institution’s policies and communications for specific refund terms.
 5. Other Paid Services

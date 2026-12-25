@@ -438,15 +438,17 @@ def test_rerun_is_idempotent(repo):
     assert Detector(repo).run().created == 1
 
 
-def test_identity_falls_back_to_catalog_for_manual_commits(repo):
+def test_a_snapshot_committed_by_hand_is_recorded_but_not_published(repo):
     commit_doc(repo, BASE_LINES)
     sha = commit_doc(
         repo,
         BASE_LINES[:4] + [SELL_SENTENCE] + BASE_LINES[4:],
-        message="manual edit, no structured trailer",
+        message="Copy the whole policy (#1)",
     )
-    Detector(repo).run()
+    assert Detector(repo).run().created == 0
     record = schema.load_record(repo / "changes" / f"example-privacy-{sha[:7]}.json")
+    assert record["materiality"]["material"] is False
+    assert record["materiality"]["reason"] == "recaptured_not_changed"
     # conftest's seeded catalog.json supplies the identity instead
     assert record["company_name"] == "Example"
     assert record["source_url"] == "https://example.com/privacy"
