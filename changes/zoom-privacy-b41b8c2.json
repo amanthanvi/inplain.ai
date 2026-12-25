@@ -89,7 +89,7 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T04:55:33Z",
-      "headline": "Zoom may train AI on business support chats if the business opts in",
+      "headline": "Zoom may train AI on business support calls and chats if the business opts in",
       "important": true,
       "model": "deepseek-v4.1-flash",
       "overview": "The business has to switch it on. It covers Zoom's Virtual Agent and Contact Center tools, and personal data is removed first. Zoom still doesn't train AI on Meetings or Chat.",

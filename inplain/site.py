@@ -52,7 +52,7 @@ import math
 import re
 import shutil
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -157,6 +157,8 @@ def short_date(iso: str, this_year: str = "") -> str:
 # untouched stretches cut to an ellipsis, and the uncut paragraphs sit behind a
 # <details> whenever anything was cut.
 
+MORE_MIN = 20  # characters that "Show more" has to add
+PARAGRAPH_MAX = 1500  # characters, before only the sentences around a quote are shown
 FULL_MAX = 5000  # characters of an edit nothing quotes, before GitHub is the place to read it
 OPEN_ROWS = 10  # in the list of all changes, before older months are closed
 EDITS_SHOWN = 8  # on a page without a Summary, before "more edits"
@@ -179,12 +181,15 @@ class Cut:
 PAGE = Cut(context=60, run=280, other=120, total=700)
 
 
+_LINK_NOTE = re.compile(r"\s*(?:\(|- )opens in (?:a )?new (?:window|tab)(?: or (?:window|tab))?\)?", re.IGNORECASE)
+
+
 def _clean(lines: list[str]) -> list[str]:
     """Extraction leaves list dashes, heading marks and table pipes in the
     text. They are layout, not the policy's words: a table cell is a line."""
     out = []
     for line in lines:
-        for cell in line.split("|"):
+        for cell in _LINK_NOTE.sub("", line).split("|"):
             text = re.sub(r"^\s*(?:[-*]|#+)\s+", "", cell)
             if text.strip("-: "):
                 out.append(re.sub(r"\s+", " ", text).strip())
@@ -349,7 +354,7 @@ def _settle(parts: list[Segment]) -> list[Segment]:
 def _find(text: str, quote: str) -> tuple[int, int] | None:
     """Where a Citation's quote sits: its words, whatever punctuation the
     cleaning moved between them, with the punctuation that closes it."""
-    words = re.findall(r"\w+", quote)
+    words = re.findall(r"\w+", _LINK_NOTE.sub("", quote))
     if not words:
         return None
     match = re.search(r"\W+".join(map(re.escape, words)) + r"[.,;:)]*", text, re.IGNORECASE)
@@ -407,27 +412,29 @@ def _choose(parts: list[Segment], quotes: Sequence[Quote], cut: Cut) -> list[lis
 
 def _show(
     parts: list[Segment], chosen: list[list[tuple[int, int]]], side: str
-) -> tuple[Markup | None, bool]:
+) -> Markup | None:
     """One Side of a passage, as a reader would have found it: the chosen
     stretches, an ellipsis for each gap, and the words that differ from the
     other Side marked. ``None`` when nothing on this Side changed."""
     mine = "del" if side == "removed" else "ins"
     if not any(kind == mine and spans for (kind, _), spans in zip(parts, chosen)):
-        return None, False
+        return None
     plain = any(not kind and spans for (kind, _), spans in zip(parts, chosen))
     out: list[str] = []
-    gap = left_out = False
+    gap = False
     for (kind, text), spans in zip(parts, chosen):
         if kind not in ("", mine):
             continue
         at = 0
         for start, end in _whole_words(text, spans):
-            gap = gap or bool(text[at:start].strip())
+            skipped = text[at:start]
+            gap = gap or bool(skipped.strip())
             piece = str(escape(text[start:end]))
+            if skipped and not gap and out and not out[-1][-1:].isspace():
+                out.append(" ")
             if gap:
                 out.append("… " if not out else " … ")
                 piece = piece.lstrip()
-                left_out = True
             if kind and plain and piece.strip():  # nothing to mark when all of it is new
                 core = piece.strip()
                 piece = piece.replace(core, f"<mark>{core}</mark>", 1)
@@ -436,8 +443,7 @@ def _show(
         gap = gap or bool(text[at:].strip())
     if gap:
         out.append(" …")
-        left_out = True
-    return Markup(re.sub(r"\s*…", " …", "".join(out)).strip()), left_out
+    return Markup(re.sub(r"\s*…", " …", "".join(out)).strip())
 
 
 def _whole_words(text: str, spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -481,32 +487,75 @@ def _headline_point(headline: str, company: str, lines: Sequence[dict[str, Any]]
     return shared.index(max(shared))
 
 
+def _paragraphs(lines: list[str]) -> list[str]:
+    """Whole lines, a table row as one: its cells only make sense together."""
+    return [text for line in lines if (text := " · ".join(_clean([line])))]
+
+
+def _pieces(text: str, end: str) -> Iterator[tuple[int, int]]:
+    """The spans of a text between matches of ``end``."""
+    at = 0
+    for match in re.finditer(end, text):
+        yield at, match.start()
+        at = match.end()
+    yield at, len(text)
+
+
+_SENTENCE_END = r"(?<=[.;:?!])\s+"
+Spans = list[tuple[int, int]]
+
+
+def _counterparts(text: str, spans: Spans, other: str, end: str) -> Spans:
+    """For each stretch of ``text`` that a quote touches, the one on the other
+    Side it was or became."""
+    found = []
+    theirs = list(_pieces(other, end))
+    for a, b in _pieces(text, end):
+        if any(a < stop and start < b for start, stop in spans):
+            alike = [_alike(text[a:b], other[c:d]) for c, d in theirs]
+            if max(alike) >= WORD_MARK_MIN_SIMILARITY:
+                found.append(theirs[alike.index(max(alike))])
+    return found
+
+
+def _around(paragraph: str, spans: Spans) -> str:
+    """A paragraph, or from one as long as a page the sentences the spans
+    touch, with their neighbours and an ellipsis for each gap."""
+    if len(paragraph) <= PARAGRAPH_MAX:
+        return paragraph
+    sentences = list(_pieces(paragraph, _SENTENCE_END))
+    touched = [n for n, (a, b) in enumerate(sentences) if any(a < stop and start < b for start, stop in spans)]
+    near = {n + step for n in touched for step in (-1, 0, 1)}
+    out: list[str] = []
+    for n, (a, b) in enumerate(sentences):
+        if n in near:
+            out.append(paragraph[a:b])
+        elif not out or out[-1] != "…":
+            out.append("…")
+    return " ".join(out)
+
+
 def _quoted_lines(hunk: dict[str, Any], quotes: Sequence[Quote]) -> dict[str, Any]:
     """A Hunk without the paragraphs a Claim doesn't quote. One Hunk can be a
     whole policy, and a reader who opens a Claim wants the paragraph it is
     about: the quoted one, and the one on the other Side it was or became."""
-    lines = {side: _clean(hunk[side]) for side in ("removed", "added")}
-    keep: dict[str, set[int]] = {"removed": set(), "added": set()}
-    for side, quote in quotes:
-        span = _find("\n".join(lines[side]), quote)
-        at = 0
-        for index, line in enumerate(lines[side]):
-            if span and at < span[1] and span[0] < at + len(line):
-                keep[side].add(index)
-            at += len(line) + 1
-    if not any(keep.values()):
+    text = {side: "\n".join(_paragraphs(hunk[side])) for side in ("removed", "added")}
+    said = {
+        side: [span for of, quote in quotes if of == side and (span := _find(text[side], quote))]
+        for side in text
+    }
+    if not any(said.values()):
         return hunk
-    pairs = {("removed", "added"): set(keep["removed"]), ("added", "removed"): set(keep["added"])}
-    for (side, other), quoted in pairs.items():
-        for index in quoted:
-            match = max(
-                range(len(lines[other])),
-                key=lambda n: _alike(lines[side][index], lines[other][n]),
-                default=None,
-            )
-            if match is not None and _alike(lines[side][index], lines[other][match]) >= WORD_MARK_MIN_SIMILARITY:
-                keep[other].add(match)
-    return {**hunk, **{side: [lines[side][n] for n in sorted(keep[side])] for side in lines}}
+    out = {}
+    for side, other in (("removed", "added"), ("added", "removed")):
+        rows = said[side] + _counterparts(text[other], said[other], text[side], "\n")
+        words = said[side] + _counterparts(text[other], said[other], text[side], _SENTENCE_END)
+        out[side] = [
+            _around(text[side][a:b], [(start - a, stop - a) for start, stop in words])
+            for a, b in _pieces(text[side], "\n")
+            if any(a < stop and start < b for start, stop in rows)
+        ]
+    return {**hunk, **out}
 
 
 def passage(hunk: dict[str, Any], quotes: Sequence[Quote] = (), *, fresh: bool = True) -> dict[str, Any]:
@@ -518,18 +567,18 @@ def passage(hunk: dict[str, Any], quotes: Sequence[Quote] = (), *, fresh: bool =
     if not any(kind for kind, _ in parts):  # punctuation is all there is to show
         parts = whole
     chosen = _choose(parts, quotes, PAGE)
-    before, cut_before = _show(parts, chosen, "removed")
-    now, cut_now = _show(parts, chosen, "added")
+    before = _show(parts, chosen, "removed")
+    now = _show(parts, chosen, "added")
     if before is None and now is None:  # the same words, laid out another way
         now = escape(" ".join(_clean(hunk["added"] or hunk["removed"])))
     view = {"id": hunk["id"] if fresh else None, "before": before, "now": now, "full": None}
-    readable = quotes or sum(len(text) for _, text in whole) <= FULL_MAX
-    if readable and (cut_before or cut_now or parts != whole):
-        everything = [[(0, len(text))] for _, text in whole]
-        view["full"] = {
-            "before": _show(whole, everything, "removed")[0],
-            "now": _show(whole, everything, "added")[0],
-        }
+    if not quotes and sum(len(text) for _, text in whole) > FULL_MAX:
+        return view
+    everything = [[(0, len(text))] for _, text in whole]
+    full = [_show(whole, everything, side) for side in ("removed", "added")]
+    size = [sum(len(Markup(text or "").striptags()) for text in pair) for pair in (full, (before, now))]
+    if size[0] > size[1] + MORE_MIN:
+        view["full"] = {"before": full[0], "now": full[1]}
     return view
 
 

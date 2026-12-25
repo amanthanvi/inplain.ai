@@ -771,6 +771,16 @@
             "hunk": "h1",
             "quote": "we may limit the level of detail we provide about our detection, moderation, and enforcement systems, including where disclosure could enable circumvention",
             "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "We use automated systems and, where appropriate, human review to detect, prevent, and address content and behavior that may violate our User Agreement, policies, or applicable law.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "This may also apply to messages, listings, images, videos, livestreams, comments, reactions, transcripts, captions, reports, and other user-generated content shared through our Services.",
+            "side": "added"
           }
         ],
         "text": "Messages sent through eBay tools are received by eBay before forwarding, and automated systems may filter, assess and escalate chats, emails, listings, images, videos and livestream content. eBay also says it may withhold detail about detection and enforcement systems where disclosure could enable circumvention."

@@ -491,7 +491,7 @@ def test_every_point_opens_to_the_words_it_quotes(built: SimpleNamespace) -> Non
             html = built.pages[f"changes/{record['id']}/index.html"]
             start = html.index(f'id="claim-{number}"')
             end = html.find('<details class="point"', start)
-            block = re.sub(r"<summary>Full passage</summary>.*?</details>", "", html[start:end], flags=re.S)
+            block = re.sub(r"<summary><span class=\"shut\">Show more.*?</details>", "", html[start:end], flags=re.S)
             for citation in bullet["citations"]:
                 label = "before" if citation["side"] == "removed" else "now"
                 shown = "".join(re.findall(rf'<div class="{label}">.*?</dd>', block, flags=re.S))
@@ -510,6 +510,37 @@ def test_a_point_opens_the_paragraph_it_quotes_not_the_whole_policy() -> None:
         [("removed", "no later than 2 years after collection")],
     )
     assert letters(view["full"]["before"]) == plain(old) and letters(view["full"]["now"]) == plain(new)
+
+
+def test_a_table_row_is_matched_whole() -> None:
+    """Split into cells, "Yes" or a legal basis matched another row's."""
+    old = ["| To run the site | For our legitimate interests to grow our business |",
+           "| To send you marketing about our products and offers | With your consent |"]
+    new = ["| To run the site | For our legitimate interests to grow our business and brand |",
+           "| To send you marketing about our products and offers | For our legitimate interests to grow our business |"]
+    before, now = cut(old, new, ("removed", "products and offers | With your consent"),
+                      ("added", "products and offers | For our legitimate interests to grow our business"))
+    assert "To run the site" not in before + now and "legitimate" not in before
+    assert "offers · <mark>With your consent</mark>" in before
+
+
+def test_a_paragraph_as_long_as_a_page_is_cut_to_the_sentences_quoted() -> None:
+    filler = [f"Rule {n} of the arbitration agreement covers matter {n} in detail." for n in range(60)]
+    old = " ".join([*filler, "Arbitration is run by the AAA.", *filler])
+    new = " ".join([*filler, "Arbitration is run by JAMS.", *filler])
+    view = site.passage(hunk([old], [new]), [("removed", "run by the AAA"), ("added", "run by JAMS")])
+    shown = str((view["full"] or view)["now"])
+    assert "run by <mark>JAMS</mark>" in shown and len(shown) < 600
+
+
+def test_a_sentence_added_after_a_full_stop_keeps_its_space() -> None:
+    _, now = cut(["We keep your data."], ["We keep your data. We sell it too."], ("added", "We sell it too."))
+    assert "data. <mark>We sell it too.</mark>" in now
+
+
+def test_the_note_a_page_adds_to_a_link_is_left_out() -> None:
+    _, now = cut([], ["See our Notice(opens in a new tab or window)."], ("added", "See our Notice(opens in a new tab or window)"))
+    assert now == "See our Notice."
 
 
 def test_the_point_behind_the_headline_opens_the_page() -> None:

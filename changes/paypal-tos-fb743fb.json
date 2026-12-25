@@ -151,10 +151,10 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T03:55:00Z",
-      "headline": "PayPal no longer promises to pay arbitration fees on small claims",
+      "headline": "PayPal no longer promises to pay arbitration fees on claims up to $10,000",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "The promise covered claims of $10,000 or less. You also give up jury trials, even if a case goes to court, and the new rules apply to arbitrations already filed.",
+      "overview": "Fees now follow the rules of JAMS, the new arbitration company. You also give up jury trials, even if a case goes to court, and the new rules apply to arbitrations already filed.",
       "points": [
         {
           "line": "The \"last updated\" date is now September 14, 2026, instead of June 29, 2026",

@@ -457,6 +457,13 @@ tbody th a {
   scroll-margin-top: var(--space-3);
 }
 
+/* The longer text takes the place of the short one. */
+.passage:has(> details[open]) > .sides,
+details[open] > summary > .shut,
+details:not([open]) > summary > .open {
+  display: none;
+}
+
 /* The policy's own words, old over new. */
 .sides {
   display: grid;
@@ -541,10 +548,17 @@ h1 + p {
   }
 }
 
+/* With a column for the labels, the toggle belongs under the words. */
+@media (min-width: 30.01em) {
+  .passage > details > summary {
+    margin-left: calc(var(--side) + var(--space-3));
+  }
+}
+
 /* On a phone the label sits above the words, so they get the full width, and
    a long company name keeps its line to itself and the document. */
 @media (max-width: 30em) {
-  article > .by {
+  .by {
     flex-wrap: wrap;
   }
 
@@ -600,7 +614,6 @@ h1 + p {
   .skip,
   .site-nav,
   .site-foot,
-  .again,
   summary {
     display: none;
   }
@@ -630,6 +643,10 @@ h1 + p {
 
   .now mark {
     text-decoration: underline;
+  }
+
+  .passage > .sides:not(:only-child) {
+    display: none; /* the longer text prints */
   }
 
   .point > summary {

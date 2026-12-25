@@ -57,8 +57,8 @@
 <div class="passage"{% if passage.id %} id="{{ passage.id }}"{% endif %}>
 {{ sides(passage.before, passage.now) }}
 {%- if passage.full %}
-<details{% if not passage.id %} class="again"{% endif %}>
-<summary>Full passage</summary>
+<details>
+<summary><span class="shut">Show more</span><span class="open">Show less</span></summary>
 {{ sides(passage.full.before, passage.full.now) }}
 </details>
 {%- endif %}
