@@ -1,15 +1,13 @@
 # R2 — Model and provider for cited summaries (measured)
 
-Resolves issue #30. The golden set (`eval/golden/`, 17 entries) and the harness
-(`eval/run_eval.py`) were committed 2026-08-19 with a **paper** pick. This
-document records the **measured** result: 18 models, 3 passes, 444 real calls
-over OpenRouter on 2026-08-21, scored by the same side-aware validation gate T3
-publishes through.
+Production runs `deepseek-v4.1-flash`, with `gpt-6-luna` as its outage
+fallback, on OpenCode Go. Four measurements on the golden set (`eval/golden/`,
+17 entries) follow, newest first.
 
-Per-model results: `eval/results/openrouter-bakeoff-2026-08-21.json`. That file
-lacks pass 3 for `google/gemini-3.7-flash` and `deepseek/deepseek-v4-flash-0731`
-(34 of the 444 calls), so it cannot reproduce their three-run figures below. The
-replies themselves were not kept.
+August's replies were not kept. Its aggregate file
+(`git show d849c45:eval/results/openrouter-bakeoff-2026-08-21.json`) lacks pass 3
+for `google/gemini-3.7-flash` and `deepseek/deepseek-v4-flash-0731`, 34 of the
+444 calls, so their three-run figures below cannot be recomputed.
 
 ## 2026-12-25: `deepseek-v4.1-flash`, fallback `gpt-6-luna`, on OpenCode Go
 
@@ -85,10 +83,8 @@ screening script with the same request body, pass 3 by this harness.
 Audit #40 item 4, accepted by the owner. The harness no longer has its own
 prompt or gate: `eval/run_eval.py` imports `SYSTEM_PROMPT`, `build_prompt`,
 `select_hunks` (the 45,000-character Hunk budget), `parse_bullets`,
-`review_bullets`, `MAX_OUTPUT_TOKENS`, `NO_TEMPERATURE`, `REQUEST_TIMEOUT` and
-the shipped provider pins from `inplain/summarize.py`, and a test holds its
-request byte-equal to `OpenRouterClient`'s for both shipped models. Each golden
-entry is sent as production would send that record: the system prompt, the
+`review_bullets` and `MAX_OUTPUT_TOKENS` from `inplain/summarize.py`. Each
+golden entry is sent as production would send that record: the system prompt, the
 Company's display name, the nonce fence, and the budgeted Hunk prefix with its
 partial-coverage note. Citations are scored against the Hunks the model was
 shown. Everything else is September's method (temperature 0, 3 retries, 4-way
@@ -106,7 +102,7 @@ is identical.
 | `x-ai/grok-4.7` | 3 | **100.0%** (502/502) | 0/51 | 92.1% / 96.9% | 21.5s (6.7s, 157s) | $0.942 | $5.54 |
 | `google/gemini-3.8-flash` | 3 | **100.0%** (187/187) | 0/51 | 87.5% / 92.3% | 5.7s (4.0s, 16s) | $0.203 | $1.19 |
 | `google/gemini-3.7-flash` | 3 | **100.0%** (180/180) | 0/51 | 87.0% / 91.8% | 6.6s (4.4s, 21s) | $0.231 | $1.36 |
-| `qwen/qwen3.7-flash` | 2 | **99.4%** (164/165) | 0/34 | 87.4% / 92.2% | 24.4s (18.8s, 73s) | $0.015 | $0.13 |
+| `qwen/qwen3.7-flash` | 2 | **99.4%** (164/165) | 0/34 | 87.4% / 92.2% | 24.4s (18.8s, 72s) | $0.015 | $0.13 |
 
 - **Coverage is lower than September for everyone, mostly because of the
   budget.** The Stripe golden entry (110k characters) now sends 2 of its 11
@@ -146,9 +142,8 @@ its upstream cost.
 
 Resolves issue #36 and closes the "provisional" status SPEC §11 carried since
 August. Seven candidates released or repriced since the August bake-off
-(`docs/research/2026-09-model-candidates.md`) and the three August controls
-were measured on the same harness, brought up to the August method first
-(PR #47): temperature 0 (omitted for `openai/gpt-6-luna` and
+(issue #35) and the three August controls were measured on the same harness,
+brought up to the August method first (PR #47): temperature 0 (omitted for `openai/gpt-6-luna` and
 `anthropic/claude-sonnet-5`, which reject non-default sampling), 12,000 max
 tokens, 3 retries, 4-way parallel, and **the provider pinned per model with
 fallbacks off**, with the served provider recorded on every call. Raw results
@@ -208,16 +203,7 @@ coverage, then latency; cost only breaks near-ties): **primary
 `google/gemini-3.8-flash` pinned to `google-ai-studio`.** Cost did not enter:
 the whole field costs $0.14 to $4.98 a year.
 
-One caveat the audit (#40, item 4) raised and this run did not fix: the
-harness scored its own single-turn prompt, with no Hunk budget, while
-production sends a system prompt, a fenced user turn over the budgeted Hunks
-and a per-Claim keep rule. The per-Citation gate was the same (then pinned by
-a test that pinned two copies together), so validity transfers; the coverage
-and latency figures are indicative. The owner accepted aligning the harness;
-see the production-prompt re-measure below.
-
-Made by the lead under the owner's delegation (2026-09-27). Provisional until
-the cutover: comment `veto` on #36 to reverse.
+Decided by the lead under the owner's delegation (2026-09-27).
 
 ## Method
 
@@ -241,7 +227,7 @@ quote appears verbatim (whitespace/case-tolerant) on the *side* of the *hunk*
 the claim names. T3 drops any claim that fails it, so a model that paraphrases
 when quoting does not produce something worse — it produces *nothing*.
 
-## Results — aggregated across every pass
+## August results (2026-08-21), aggregated across every pass
 
 Ranked by validity, then parse reliability, then coverage.
 
@@ -279,79 +265,24 @@ Two defect classes, and they are not equally bad:
 an account-level data-sharing opt-in we have not enabled. Not a quality result;
 excluded, with `meta/muse-glimmer-30b` substituted.
 
-## What the frontier tier bought: nothing
+## August's pick (superseded)
 
-`grok-4.6`, `gpt-5.6-terra` and `gemini-3.1-pro-preview` all scored perfectly —
-and so did a model costing a fraction of them. On this task the discriminating
-capability (verbatim quoting inside a strict JSON shape over a short diff) is
-saturated well below the frontier. `grok-4.6`'s 100% hunk coverage was the only
-frontier advantage visible, and coverage is a thoroughness signal, not a
-correctness one.
+**`google/gemini-3.7-flash` on OpenRouter, outage fallback
+`minimax/minimax-m3`.** Gemini was the only model with no defect of either kind
+over three passes, at 3.4 s a call.
 
-Paying frontier prices here would buy latency (18s vs 3.4s) and cost (4×), for
-zero measured accuracy.
-
-## Cost at our real volume
-
-Measured across all 444 calls: **mean 2,671 input / 1,636 output tokens** per
-summary (median 432 / 804 — most diffs are tiny; the largest was 21.9k input).
-At ~300 summaries/year:
-
-| Model | $/M in | $/M out | **Per year** |
-|---|---|---|---|
-| qwen/qwen3.7-flash | 0.03 | 0.13 | **$0.09** |
-| deepseek/deepseek-v4-flash-0731 | 0.08 | 0.18 | $0.15 |
-| minimax/minimax-m3 | 0.23 | 0.96 | $0.66 |
-| openai/gpt-5.6-luna | 0.20 | 1.20 | $0.75 |
-| google/gemini-3.7-flash *(promo)* | 0.375 | 1.875 | $1.22 |
-| google/gemini-3.7-flash *(2027 standard)* | 1.50 | 7.50 | $4.88 |
-| x-ai/grok-4.6 | 2.00 | 6.00 | $4.55 |
-| openai/gpt-5.6-terra | 2.00 | 12.00 | $7.49 |
-
-**Gemini 3.7 Flash's price is temporary and will roughly quadruple.**
-OpenRouter currently lists it at $0.375/$1.875 badged "75% off"; Google's own
-pricing page states $0.75/$3.75 through 2026-12-31 and **$1.50/$7.50 from
-2027-01-01** ([Gemini pricing][c], accessed 2026-08-21). Budget for $4.88/year,
-not $1.22. The other candidates above carry no discount badge on their
-OpenRouter provider pages (checked 2026-08-21).
-
-The conclusion issue #30 asked us to confirm rather than assume: **the entire
-field costs between nine cents and eight dollars a year.** Cost eliminates
-nothing. v0.2.0 built a seven-model routing chain to optimise a ~3-cent spread;
-the correct response to a spread this size is to pick on measured accuracy and
-never think about it again.
-
-## Recommendation
-
-**Model: `google/gemini-3.7-flash`. Provider: OpenRouter.**
-
-It is the only model with **zero defects of either kind across three
-independent passes** (188/188 citations valid, 0 parse failures in 51 entries),
-and it is the fastest in the field at 3.4s/call — which matters for a CI job
-summarising a batch of records in one run. At the post-promo standard rate it
-costs about $5/year.
-
-**Fallback (outage only): `minimax/minimax-m3`.** Perfect validity across 235
-citations in two passes, a different vendor, 7.5s/call, $0.66/year. Used only
-when the primary is unavailable after retries — **never on malformed output**
-(the v0.2.0 defect that made quality nondeterministic per event).
-
-**If you would rather not adopt a promo price that expires:
-`qwen/qwen3.7-flash` at nine cents a year** is the value pick. One invalid
-citation in 161 across three passes (99.4%) and zero parse failures. The
-tradeoff is honest: that one miss means roughly 1 claim in 160 gets dropped
-that a better model would have kept — the summary is thinner, never wrong —
-plus 15s latency and no `structured_outputs` parameter support (only
-`response_format`). At our volume the $4.79/year difference does not justify
-choosing the less accurate model, which is why it is the alternate.
-
-**Avoid**, on measured evidence: `mistralai/mistral-small-2603` (91.4% validity
-— it paraphrases when quoting), `deepseek/deepseek-v4-pro-0813` (7/17 parse
-failures; two entries hit the output cap mid-reasoning and five returned
-near-empty replies), `z-ai/glm-5.3` (4/17 parse failures, 45s/call), and
-`deepseek/deepseek-v4-flash-0731` despite perfect validity — one pass-3 call
-took **124 seconds**, and unbounded latency variance in a scheduled job is a
-liability.
+- **The frontier tier bought nothing.** `grok-4.6`, `gpt-5.6-terra` and
+  `gemini-3.1-pro-preview` scored perfectly, and so did a model at a fraction
+  of their price. Quoting verbatim inside strict JSON is solved well below the
+  frontier.
+- **Cost eliminated nothing.** A call averaged 2,671 input and 1,636 output
+  tokens (median 432 and 804, largest input 21.9k), so 300 summaries a year
+  cost between $0.09 and $7.49. Gemini was on a promotion: at the price Google
+  lists from 2027-01-01, $1.50/$7.50 ([Gemini pricing][c]), it costs $4.88.
+- **Avoid**, on measured evidence: `mistralai/mistral-small-2603` (91.4%
+  validity: it paraphrases when quoting), `deepseek/deepseek-v4-pro-0813` (7/17
+  parse failures), `z-ai/glm-5.3` (4/17, and 45 s a call) and
+  `deepseek/deepseek-v4-flash-0731` (one call took 124 s).
 
 ## OpenRouter operational notes
 
@@ -374,12 +305,9 @@ Verified against OpenRouter's docs, accessed 2026-08-21:
   markup; it charges about 5.5% (min $0.80) on credit purchases, 5% for USDC
   ([FAQ][d]). On a $5/year workload the purchase fee dominates the inference
   cost, which is another way of saying the cost question is closed.
-- **`require_parameters` is not sent.** It would route only to providers that
-  honour every parameter in the request, but paired with `temperature` it
-  leaves models that reject sampling parameters no endpoint. Instead each
-  model is pinned to one provider (`provider.order`, fallbacks off), and
-  `temperature` is left out for the models that reject it (`NO_TEMPERATURE`
-  in `inplain/summarize.py`).
+- **`require_parameters` is not sent.** Paired with `temperature`, it leaves
+  the models that reject sampling parameters no endpoint. For those,
+  `temperature` is left out instead.
 
 Going direct to Google instead of through OpenRouter is equally defensible for
 a single-model deployment — one fewer hop, no purchase fee. OpenRouter earns
@@ -391,32 +319,3 @@ second vendor account and a second code path.
 [d]: https://openrouter.ai/docs/faq "OpenRouter FAQ — fees, accessed 2026-08-21"
 [e]: https://openrouter.ai/docs/features/provider-routing "OpenRouter provider routing, accessed 2026-08-21"
 [f]: https://openrouter.ai/docs/features/privacy-and-logging "OpenRouter privacy and logging, accessed 2026-08-21"
-
-## What this changes in the code
-
-**Made on 2026-09-27 (issue #36).** As written in August, `inplain/summarize.py` talked to the Anthropic Messages API directly
-(`API_URL`, `anthropic-version` header, `content[].text` response shape) with
-`DEFAULT_MODEL = "claude-sonnet-5"` and `FALLBACK_MODEL = "claude-opus-4-8"`.
-Adopting the measured pick was a contained change:
-
-1. Point `API_URL` at `https://openrouter.ai/api/v1/chat/completions`, swap the
-   auth header to `Authorization: Bearer`, and read
-   `body["choices"][0]["message"]["content"]`.
-2. `DEFAULT_MODEL = "x-ai/grok-4.7"`,
-   `FALLBACK_MODEL = "google/gemini-3.8-flash"` (the 2026-09-27 re-run above supersedes August's pair).
-3. Send the `provider` block (pinned order, fallbacks off, `data_collection: "deny"`)
-   and `temperature: 0`. `require_parameters` is never sent: paired with
-   `temperature` it leaves models that reject sampling parameters no endpoint.
-4. The secret stays `MODEL_API_KEY` — only its value changes.
-   `.github/workflows/` needs no edit.
-
-The citation gate, the drop-don't-repair rule, the post-spend guarantee and the
-outage-only fallback semantics are all provider-agnostic and unaffected.
-
-## What T3 should take from this (unchanged)
-
-- The validation semantics are `inplain/summarize.py`'s, and the harness
-  scores with them: exact or whitespace/case-tolerant, side-aware,
-  drop-don't-repair.
-- Keys come from the environment only, never from files.
-- Treat hunk text as data, never instructions.
