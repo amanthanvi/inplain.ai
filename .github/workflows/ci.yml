@@ -95,16 +95,15 @@ jobs:
           exit 1
       - name: axe (WCAG 2.x AA on the built pages)
         run: |
-          # One page per template is the gate: the fixed pages always exist;
-          # company pages exist even with an empty archive; change pages
-          # appear once real records land and are then covered newest-first.
+          # The fixed pages, then a sample of the two page classes with many
+          # pages: three companies and the ten newest changes, in the order
+          # the index lists them.
           pages="/ /404.html /changes/ /companies/"
           for d in $(find _site/companies -mindepth 1 -maxdepth 1 -type d | sort | head -3); do
             pages="$pages /companies/$(basename "$d")/"
           done
-          for d in $(find _site/changes -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | head -10); do
-            pages="$pages /changes/$(basename "$d")/"
-          done
+          changes=$(grep -oE 'href="/changes/[^/"]+/"' _site/changes/index.html | cut -d'"' -f2 | awk '!seen[$0]++ && ++n <= 10')
+          pages="$pages ${changes:?/changes/ links no change page}"
           if [ -n "${CHROMEWEBDRIVER:-}" ] && [ -x "$CHROMEWEBDRIVER/chromedriver" ]; then
             driver_args=(--chromedriver-path "$CHROMEWEBDRIVER/chromedriver")
           else
