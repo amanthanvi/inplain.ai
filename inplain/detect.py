@@ -21,8 +21,7 @@ import difflib
 import logging
 import re
 import sys
-from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -52,7 +51,6 @@ REASON_EFFECTIVE_DATE = "effective_date_change"
 REASON_BELOW_THRESHOLD = "below_sentence_threshold"
 REASON_COSMETIC = "known_cosmetic_only"
 REASON_SPACING = "whitespace_only"
-REASON_MOVED = "moved_lines_only"
 REASON_RETURN = "returns_to_recent_version"
 
 # "© 2026 Example", "(c) 2025", "Copyright © 2019-2026 Acme Inc."
@@ -82,7 +80,7 @@ _EFFECTIVE_KEYWORDS = re.compile(
 # coming change or a link to an old version carries a keyword and a date too,
 # but they are not this version's date.
 _OWN_DATE_LINE = re.compile(
-    rf"^\W*(this\s+[\w' ]{{1,40}}?\s+(is|was)\s+)?{_EFFECTIVE_KEYWORDS.pattern}",
+    rf"^\W*((this|these|our)\s+[\w' ]{{1,40}}?\s+(is|was|are|were)\s+)?{_EFFECTIVE_KEYWORDS.pattern}",
     re.IGNORECASE,
 )
 _MONTHS = {
@@ -129,9 +127,10 @@ _DOCUMENT_FILE = re.compile(r"^documents/(?P<company>[a-z0-9-]+)/(?P<doc>[a-z0-9
 # line classification
 
 
-def parse_effective_date(line: str) -> str | None:
-    """The first date on the line, normalized to YYYY-MM-DD, or None."""
+def _dates(line: str) -> list[str]:
+    """Every date on the line, in order, normalized to YYYY-MM-DD."""
     matches = [match for pattern in _DATE_PATTERNS for match in pattern.finditer(line)]
+    dates = []
     for match in sorted(matches, key=re.Match.start):
         a, b, c = match.groups()
         try:
@@ -141,10 +140,15 @@ def parse_effective_date(line: str) -> str | None:
                 date = datetime(int(c), _MONTHS[b.lower()], int(a))
             else:
                 date = datetime(int(c), _MONTHS[a.lower()], int(b))
-        except (KeyError, ValueError):
+        except ValueError:  # February 31
             continue
-        return date.strftime("%Y-%m-%d")
-    return None
+        dates.append(date.strftime("%Y-%m-%d"))
+    return dates
+
+
+def parse_effective_date(line: str) -> str | None:
+    """The first date on the line, normalized to YYYY-MM-DD, or None."""
+    return next(iter(_dates(line)), None)
 
 
 def is_effective_date_line(line: str) -> bool:
@@ -165,15 +169,13 @@ def _normalized(line: str) -> str:
     return " ".join(line.split())
 
 
-def normalized_chars(lines: Iterable[str]) -> int:
+def normalized_chars(lines: Sequence[str]) -> int:
     """Changed content measured in normalized characters: whitespace runs
     collapse to one space so formatting churn cannot buy materiality."""
     return sum(len(_normalized(line)) for line in lines)
 
 
-def _comparable(line: str) -> str:
-    """The normalized line, same length, with the year of a copyright notice
-    masked: a yearly bump leaves it equal."""
+def _mask_year(line: str) -> str:
     return _COPYRIGHT_NOTICE.sub(
         lambda notice: re.sub(r"\d", "0", notice[0]), _normalized(line)
     )
@@ -195,8 +197,8 @@ def stated_date(lines: Sequence[str]) -> str | None:
     return None
 
 
-def _effective_dates(lines: Sequence[str]) -> set[str | None]:
-    return {parse_effective_date(line) for line in lines if is_effective_date_line(line)}
+def _effective_dates(lines: Sequence[str]) -> set[str]:
+    return {date for line in lines if is_effective_date_line(line) for date in _dates(line)}
 
 
 # --------------------------------------------------------------------------
@@ -257,10 +259,8 @@ def diff_lines(old_lines: Sequence[str], new_lines: Sequence[str]) -> Diff:
 def assess_materiality(diff: Diff, *, returned: bool = False) -> Materiality:
     """The gate, in absolute normalized characters of changed prose.
 
-    Cosmetic lines and spacing-only Hunks add and remove nothing. Neither does
-    a line both Sides carry, whichever Hunks it is in: it moved, and difflib
-    picks which of two swapped lines did, so counting it would make the verdict
-    depend on direction. A changed effective date is material on its own
+    Cosmetic lines, spacing-only Hunks and a yearly bump of a copyright notice
+    add and remove nothing. A changed effective date is material on its own
     (AC-5). A return to a recent version (``returned``) never is.
     ``added_chars`` and ``removed_chars`` record what was measured, whatever
     the verdict.
@@ -268,12 +268,19 @@ def assess_materiality(diff: Diff, *, returned: bool = False) -> Materiality:
     changed = [h for h in diff.hunks if not spacing_only(h.removed, h.added)]
     removed_lines = [line for hunk in changed for line in hunk.removed]
     added_lines = [line for hunk in changed for line in hunk.added]
-    removed, added = (
-        Counter(_comparable(line) for line in lines if not is_cosmetic_line(line))
+    # Real terms can follow the notice on its line, so only the year is ignored.
+    bumped = set.intersection(
+        *(
+            {_mask_year(line) for line in lines if _COPYRIGHT_NOTICE.search(line)}
+            for lines in (removed_lines, added_lines)
+        )
+    )
+    removed_prose, added_prose = (
+        [ln for ln in lines if not is_cosmetic_line(ln) and _mask_year(ln) not in bumped]
         for lines in (removed_lines, added_lines)
     )
-    added_chars = normalized_chars((added - removed).elements())
-    removed_chars = normalized_chars((removed - added).elements())
+    added_chars = normalized_chars(added_prose)
+    removed_chars = normalized_chars(removed_prose)
 
     # Any effective date counts here, a banner's included. Rewording a dated
     # line without changing its date does not.
@@ -289,9 +296,7 @@ def assess_materiality(diff: Diff, *, returned: bool = False) -> Materiality:
         material, reason = True, REASON_REMOVED
     elif effective_touched:
         material, reason = True, REASON_EFFECTIVE_DATE
-    elif sorted(map(_normalized, removed_lines)) == sorted(map(_normalized, added_lines)):
-        material, reason = False, REASON_MOVED
-    elif added == removed:
+    elif not added_prose and not removed_prose:
         material, reason = False, REASON_COSMETIC
     else:
         material, reason = False, REASON_BELOW_THRESHOLD

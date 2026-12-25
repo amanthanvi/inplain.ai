@@ -45,6 +45,10 @@ jobs:
     # while the next scheduled run queues behind it.
     timeout-minutes: 30
     outputs:
+      # What the alert job may claim about each push: the step's own outcome
+      # ('skipped' after an earlier failure, empty if the runner died).
+      archive_push: ${{ steps.push_archive.outcome }}
+      summaries_push: ${{ steps.push_summaries.outcome }}
       summarize_failed: ${{ steps.summarize.outputs.summarize_failed }}
     permissions:
       contents: write # the crawl commits snapshots and change records back
@@ -111,6 +115,7 @@ jobs:
           fi
 
       - name: Push the archive (snapshots + change records)
+        id: push_archive
         # BEFORE summarize on purpose: the archive must never be hostage to
         # the model provider. GITHUB_TOKEN on purpose (see the header): its
         # pushes trigger no workflow runs. Nothing to push is a normal,
@@ -132,7 +137,9 @@ jobs:
             note="MODEL_API_KEY secret is not set; summarize skipped. Records stay retryable — the next run with a key summarizes them."
             echo "$note"
             echo "**Summarize:** $note" >> "$GITHUB_STEP_SUMMARY"
-            echo "summarize_failed=false" >> "$GITHUB_OUTPUT"
+            # Not 'true', so it raises no alert; not 'false', so an alert
+            # raised by another stage does not read it as success.
+            echo "summarize_failed=skipped" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           set +e
@@ -147,12 +154,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then
             echo "summarize_failed=true" >> "$GITHUB_OUTPUT"
-            echo "::warning::summarize left records unsummarised (exit $status); the next run retries them, except any listed as capped= (docs/operations.md)"
+            echo "::warning::summarize needs attention (exit $status): it left records unsummarised or its primary model was withdrawn. The next run retries, except any record listed as capped= (docs/operations.md)"
           else
             echo "summarize_failed=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Commit and push summaries
+        id: push_summaries
         run: |
           if [ -d changes ]; then
             git add changes/
@@ -227,20 +235,63 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TITLE: Scheduled crawl failing
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ARCHIVE_PUSH: ${{ needs.crawl.outputs.archive_push }}
+          SUMMARIZE_FAILED: ${{ needs.crawl.outputs.summarize_failed }}
+          SUMMARIES_PUSH: ${{ needs.crawl.outputs.summaries_push }}
+          DEPLOY: ${{ needs.deploy.result }}
+        # Say what each stage did, and never guess: a stage that was cut off
+        # reports nothing, and that reads as unknown, not as fine or broken.
+        # tests/test_crawl_alert.py runs this script against a stub gh.
         run: |
+          case "$ARCHIVE_PUSH" in
+            success) archive="pushed" ;;
+            failure | skipped) archive="not pushed" ;;
+            *) archive="unknown, check the run" ;;
+          esac
+          case "$SUMMARIZE_FAILED/$SUMMARIES_PUSH" in
+            true/success) summaries="failed, so some records have no summary" ;;
+            true/failure | true/skipped) summaries="failed, and any that were written were not pushed" ;;
+            true/*) summaries="failed, check the run for any that were written" ;;
+            skipped/*) summaries="skipped, the MODEL_API_KEY secret is not set" ;;
+            false/success) summaries="none failed, and any new ones were pushed" ;;
+            false/failure | false/skipped) summaries="none failed, but any new ones were not pushed" ;;
+            /skipped) summaries="none pushed, summarize did not run or did not finish" ;;
+            *) summaries="unknown, check the run" ;;
+          esac
+          case "$DEPLOY" in
+            success) site="deployed" ;;
+            failure) site="deploy failed" ;;
+            skipped) site="not deployed" ;;
+            *) site="unknown, check the run" ;;
+          esac
+          # One closing rule, whatever failed: a rule about this failure only
+          # would drop the stages it leaves out, and whatever an earlier alert
+          # on the same issue is still waiting for.
+          status="- Archive: $archive
+          - Summaries: $summaries
+          - Site: $site
+
+          Close this issue once one run after the latest alert here has done all of this:
+          - pushed the archive
+          - run summarize, with \`failed=0\` and no \`aborted\` or \`capped\` in its report, and \`written\` above 0 if any alert on this issue says summaries failed
+          - deployed the site
+
+          A green run alone is not proof, because it stays green when summaries fail or are skipped. See docs/operations.md."
           number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
             --search "in:title \"$TITLE\"" --json number,title \
             --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
           if [ -n "$number" ]; then
             gh issue comment "$number" --repo "$GITHUB_REPOSITORY" \
-              --body "Still failing: $RUN_URL"
+              --body "Still failing: $RUN_URL
+
+          $status"
             echo "updated open issue #$number"
           else
             url=$(gh issue create --repo "$GITHUB_REPOSITORY" \
               --title "$TITLE" \
-              --body "The scheduled crawl workflow failed. Latest failing run: $RUN_URL
+              --body "The scheduled crawl needs attention: $RUN_URL
 
-          Until this is fixed the archive is not being updated. Close this issue once a scheduled run succeeds.")
+          $status")
             number="${url##*/}"
             echo "created issue #$number"
           fi

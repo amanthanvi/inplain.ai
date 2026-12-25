@@ -790,11 +790,11 @@
   ],
   "id": "cloudflare-privacy-a1b59e5",
   "materiality": {
-    "added_chars": 18195,
+    "added_chars": 19328,
     "effective_date_change": null,
     "material": true,
     "reason": "added_prose_exceeds_sentence_threshold",
-    "removed_chars": 17755,
+    "removed_chars": 18888,
     "similarity_badge": 0.5587
   },
   "parent_commit": "2ec1d11fa2c8ffda685bc4325cc9fa131df46554",

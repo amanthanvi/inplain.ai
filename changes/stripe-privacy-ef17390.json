@@ -1265,14 +1265,14 @@
   ],
   "id": "stripe-privacy-ef17390",
   "materiality": {
-    "added_chars": 64617,
+    "added_chars": 68363,
     "effective_date_change": {
       "from": "2026-04-28",
       "to": "2026-11-20"
     },
     "material": true,
     "reason": "added_prose_exceeds_sentence_threshold",
-    "removed_chars": 45205,
+    "removed_chars": 48951,
     "similarity_badge": 0.3226
   },
   "parent_commit": "761f9fbaa1d036befcdf04271c32d8320f4b3e7a",

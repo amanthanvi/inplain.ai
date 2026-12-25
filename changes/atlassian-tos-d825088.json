@@ -61,11 +61,11 @@
   ],
   "id": "atlassian-tos-d825088",
   "materiality": {
-    "added_chars": 19,
+    "added_chars": 47,
     "effective_date_change": null,
     "material": false,
     "reason": "returns_to_recent_version",
-    "removed_chars": 15,
+    "removed_chars": 43,
     "similarity_badge": 0.999
   },
   "parent_commit": "c3e4af7e0988d451f02fa7024a81ebbe89e50568",

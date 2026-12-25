@@ -14,7 +14,6 @@ from inplain.detect import (
     REASON_BELOW_THRESHOLD,
     REASON_COSMETIC,
     REASON_EFFECTIVE_DATE,
-    REASON_MOVED,
     REASON_REMOVED,
     REASON_RETURN,
     REASON_SPACING,
@@ -87,6 +86,7 @@ def test_parse_effective_date_formats():
     assert parse_effective_date("Effective date: January 1, 2025") == "2025-01-01"
     assert parse_effective_date("Last updated: 2025-06-01") == "2025-06-01"
     assert parse_effective_date("Updated 14 March 2026") == "2026-03-14"
+    assert parse_effective_date("Updated 2 April 2026, replacing March 1, 2025") == "2026-04-02"
     assert parse_effective_date("no date here") is None
     assert parse_effective_date("Effective February 31, 2026") is None  # not a date
     # the first date on the line, whatever format each one is in
@@ -182,17 +182,10 @@ def test_spacing_only_hunk_is_suppressed_with_reason(old, new):
     assert materiality.added_chars == materiality.removed_chars == 0
 
 
-def test_a_moved_line_is_not_counted_in_either_direction():
-    old = ["Terms", LONG_LINE, "Related content"]
-    new = [LONG_LINE, "Terms", "Recommended for you"]
-    there, back = (assess_materiality(diff_lines(*pair)) for pair in ((old, new), (new, old)))
-    assert (there.material, there.reason) == (back.material, back.reason)
-    assert (there.material, there.reason) == (False, REASON_BELOW_THRESHOLD)
-    assert (there.removed_chars, there.added_chars) == (15, 19)  # the label only
-    assert (back.removed_chars, back.added_chars) == (19, 15)
-
-    materiality = assess_materiality(diff_lines(old[:2], new[:2]))
-    assert (materiality.material, materiality.reason) == (False, REASON_MOVED)
+def test_a_term_moved_to_another_list_is_material():
+    before = ["We never share:", LONG_LINE, "- your name", "We share:", "- crash reports"]
+    after = ["We never share:", "- your name", "We share:", "- crash reports", LONG_LINE]
+    assert assess_materiality(diff_lines(before, after)).material
 
 
 COPYRIGHT_TERMS = "Copyright 2026 Example, LLC. No part of this site may be reproduced without permission."
@@ -356,6 +349,18 @@ BANNER = "This Privacy Policy will be updated on November 20, 2026. See the chan
             ["This Privacy Policy is effective as of January 15, 2027."],
             {"from": "2025-11-04", "to": "2027-01-15"},
         ),
+        (
+            ["These Terms are effective as of May 1, 2025."],
+            ["Our Terms were last updated on May 1, 2026."],
+            {"from": "2025-05-01", "to": "2026-05-01"},
+        ),
+        # Too short to publish on length: only the dates make these material.
+        ([OWN_DATE], ["New terms effective January 1, 2027", OWN_DATE], None),
+        (
+            ["Effective December 15, 2026. Last Revised May 26, 2026"],
+            ["Effective December 15, 2026. Last Revised July 1, 2026"],
+            None,
+        ),
     ],
 )
 def test_the_date_change_is_the_documents_own(old, new, change):
@@ -480,8 +485,9 @@ def test_a_return_to_a_version_left_within_14_days_is_not_material(repo):
     commits = [
         (new, "2026-01-10", True),
         (old, "2026-01-24", False),  # left 14 days ago
-        (new, "2026-01-25", False),
-        (old, "2026-02-09", True),  # left 15 days ago: a real revert
+        (new, "2026-02-03", False),
+        (old, "2026-02-13", False),  # left 10 days ago, whenever it was first left
+        (new, "2026-02-28", True),  # left 15 days ago: a real revert
     ]
     shas = [
         commit_doc(repo, lines, date=f"{date}T00:00:00+00:00") for lines, date, _ in commits

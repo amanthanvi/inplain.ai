@@ -24,7 +24,7 @@ pages. On a push to `main` with `DEPLOY_PAGES=true`, the checked site deploys.
 | Crawl commits back without retriggering CI (no loop) | `crawl.yml` pushes with `GITHUB_TOKEN` (its events start no workflow runs — hosting.md §1; **never** replace it with a PAT), identity `github-actions[bot]`; belt-and-braces: `ci.yml` `paths-ignore: documents/**, changes/**` |
 | Two crawls never overlap | `crawl.yml` `concurrency: group: crawl, cancel-in-progress: false` |
 | A failed crawl must not publish a broken site | deploy artifact is produced only after crawl, detect, summarize, and the all-or-nothing site build all succeed (single job, sequential steps); `--strict` is deliberately absent so a partial crawl still publishes the other 55 documents |
-| Failures make noise a human sees | `alert-on-failure` job creates-or-updates (and pins) the issue **"Scheduled crawl failing"** with the run link; close it once a scheduled run is green |
+| Failures make noise a human sees | `alert-on-failure` job creates-or-updates (and pins) the issue **"Scheduled crawl failing"** with the run link and what each stage did; `docs/operations.md` says when to close it (a green run is not enough) |
 | Citation integrity — AC-3/AC-4 (quote verbatim, on the named side) | pytest in `ci.yml` runs the full suite, citation-integrity tests included, on every push and PR |
 | Token boundary — no raw hex/px outside `static/tokens.css` (D1, SPEC §9) | `npm run lint:css` (stylelint) in `ci.yml` |
 | Accessibility floor (SPEC §9) | axe at `--tags wcag2a,wcag2aa` with `--exit` against the built pages (fixed pages + the first 3 company pages + up to 10 change pages — one page per template class, since pages of a class share markup) in `ci.yml` |

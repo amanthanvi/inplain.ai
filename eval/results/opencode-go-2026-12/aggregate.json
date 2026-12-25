@@ -1,0 +1,59 @@
+{
+  "method": "inplain/summarize.py SYSTEM_PROMPT + build_prompt over select_hunks (HUNK_CHAR_BUDGET 45000), scored by parse_bullets + review_bullets against the Hunks shown; temperature 0 (omitted for anthropic/claude-sonnet-5, openai/gpt-6-luna), max_tokens 12000, 3 retries on 408/429/5xx/timeout/connection error, 4-way parallel per model, provider pinned with fallbacks off and data collection denied; --provider opencode is production's own request",
+  "passes": {
+    "1": [
+      "deepseek-v4.1-flash",
+      "gpt-6-luna"
+    ],
+    "2": [
+      "deepseek-v4.1-flash",
+      "gpt-6-luna"
+    ],
+    "3": [
+      "deepseek-v4.1-flash",
+      "gpt-6-luna"
+    ]
+  },
+  "aggregate": [
+    {
+      "model": "deepseek-v4.1-flash",
+      "runs": 3,
+      "entries": 51,
+      "citations": 271,
+      "valid": 271,
+      "validity": 1.0,
+      "claim_drop": 0.0,
+      "parse_failures": 0,
+      "call_failures": 0,
+      "coverage": 0.911,
+      "mean_latency": 8.8,
+      "served_providers": {
+        "opencode": 51
+      },
+      "mean_input_tokens": 1717.1,
+      "mean_output_tokens": 1256.7,
+      "mean_reasoning_tokens": 918.8,
+      "cost_usd": 0
+    },
+    {
+      "model": "gpt-6-luna",
+      "runs": 3,
+      "entries": 51,
+      "citations": 228,
+      "valid": 228,
+      "validity": 1.0,
+      "claim_drop": 0.0,
+      "parse_failures": 0,
+      "call_failures": 0,
+      "coverage": 0.8816,
+      "mean_latency": 3.8,
+      "served_providers": {
+        "opencode": 51
+      },
+      "mean_input_tokens": 1665.1,
+      "mean_output_tokens": 484.4,
+      "mean_reasoning_tokens": 191.8,
+      "cost_usd": 0
+    }
+  ]
+}

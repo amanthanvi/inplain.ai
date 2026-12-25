@@ -594,11 +594,11 @@
   ],
   "id": "ebay-privacy-b50846d",
   "materiality": {
-    "added_chars": 29967,
+    "added_chars": 64376,
     "effective_date_change": null,
     "material": true,
     "reason": "added_prose_exceeds_sentence_threshold",
-    "removed_chars": 23360,
+    "removed_chars": 57769,
     "similarity_badge": 0.5093
   },
   "parent_commit": "8e7b1a32bdca5929c5cbd2484baad352cd5dc79e",
