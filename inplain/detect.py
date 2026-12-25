@@ -47,7 +47,8 @@ import difflib
 import logging
 import re
 import sys
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -73,6 +74,12 @@ REASON_EFFECTIVE_DATE = "effective_date_change"
 REASON_BELOW_THRESHOLD = "below_sentence_threshold"
 REASON_COSMETIC = "known_cosmetic_only"
 REASON_SPACING = "whitespace_only"
+REASON_MOVED = "moved_lines_only"
+
+# "© 2026 Example", "(c) 2025", "Copyright © 2019-2026 Acme Inc."
+_COPYRIGHT_NOTICE = re.compile(
+    r"^\s*(copyright\s*(©|\(c\))?|©|\(c\))([\s–-]*(19|20)\d{2})+\b", re.IGNORECASE
+)
 
 # Known-cosmetic patterns: copyright lines and page numbers, and NOTHING that
 # could match an effective-date line (v0.2.0 stripped those as noise, which
@@ -80,9 +87,7 @@ REASON_SPACING = "whitespace_only"
 # Deliberately narrow: a cosmetic line the patterns miss just counts as prose,
 # which errs toward material — the safe direction.
 COSMETIC_PATTERNS = (
-    # "© 2026 Example", "(c) 2025", "Copyright © 2024 Acme Inc."
-    re.compile(r"^\s*(copyright\s*)?(©|\(c\))\s*(19|20)\d{2}\b", re.IGNORECASE),
-    re.compile(r"^\s*copyright\s*(19|20)\d{2}\b", re.IGNORECASE),
+    _COPYRIGHT_NOTICE,
     re.compile(r"^\s*page\s+\d+(\s+of\s+\d+)?\s*$", re.IGNORECASE),
     re.compile(r"^\s*-?\s*\d+\s*-?\s*$"),  # a bare page number
 )
@@ -142,8 +147,6 @@ _DATE_PATTERNS = (
 
 _DOCUMENT_FILE = re.compile(r"^(?P<company>[a-z0-9-]+)/(?P<doc>[a-z0-9-]+)\.txt$")
 
-_WHITESPACE = re.compile(r"\s+")
-
 
 # --------------------------------------------------------------------------
 # line classification
@@ -174,15 +177,29 @@ def is_effective_date_line(line: str) -> bool:
 
 
 def is_cosmetic_line(line: str) -> bool:
-    if is_effective_date_line(line):
+    """Shorter than a sentence and matching a cosmetic pattern: real terms can
+    follow a copyright notice on the same line."""
+    if is_effective_date_line(line) or normalized_chars([line]) >= SENTENCE_CHARS:
         return False
     return any(pattern.search(line) for pattern in COSMETIC_PATTERNS)
 
 
-def normalized_chars(lines: Sequence[str]) -> int:
+def _normalized(line: str) -> str:
+    return " ".join(line.split())
+
+
+def normalized_chars(lines: Iterable[str]) -> int:
     """Changed content measured in normalized characters: whitespace runs
     collapse to one space so formatting churn cannot buy materiality."""
-    return sum(len(_WHITESPACE.sub(" ", line).strip()) for line in lines)
+    return sum(len(_normalized(line)) for line in lines)
+
+
+def _comparable(line: str) -> str:
+    """The normalized line, same length, with the year of a copyright notice
+    masked: a yearly bump leaves it equal."""
+    return _COPYRIGHT_NOTICE.sub(
+        lambda notice: re.sub(r"\d", "0", notice[0]), _normalized(line)
+    )
 
 
 def spacing_only(removed: Sequence[str], added: Sequence[str]) -> bool:
@@ -279,15 +296,19 @@ def assess_materiality(diff: Diff) -> Materiality:
     exactly what was gated. The document-similarity ratio takes no part in the
     decision — it is stored as a display badge and nothing more.
     Spacing-only Hunks are left out entirely: their Sides carry the same
-    words, so they add and remove nothing.
+    words, so they add and remove nothing. So is a line both Sides carry,
+    whichever Hunks it is in: it moved. difflib picks which of two swapped
+    lines "moved", so counting it would make the verdict depend on direction.
     """
     changed = [h for h in diff.hunks if not spacing_only(h.removed, h.added)]
     removed_lines = [line for hunk in changed for line in hunk.removed]
     added_lines = [line for hunk in changed for line in hunk.added]
-    removed_prose = [line for line in removed_lines if not is_cosmetic_line(line)]
-    added_prose = [line for line in added_lines if not is_cosmetic_line(line)]
-    added_chars = normalized_chars(added_prose)
-    removed_chars = normalized_chars(removed_prose)
+    removed, added = (
+        Counter(_comparable(line) for line in lines if not is_cosmetic_line(line))
+        for lines in (removed_lines, added_lines)
+    )
+    added_chars = normalized_chars((added - removed).elements())
+    removed_chars = normalized_chars((removed - added).elements())
 
     # Any effective date counts here, a banner's included. Rewording a dated
     # line without changing its date does not.
@@ -303,7 +324,9 @@ def assess_materiality(diff: Diff) -> Materiality:
         # An effective-date-only change IS material (AC-5), and the reason
         # records exactly that.
         material, reason = True, REASON_EFFECTIVE_DATE
-    elif not added_prose and not removed_prose and (added_lines or removed_lines):
+    elif sorted(map(_normalized, removed_lines)) == sorted(map(_normalized, added_lines)):
+        material, reason = False, REASON_MOVED
+    elif added == removed:
         material, reason = False, REASON_COSMETIC
     else:
         material, reason = False, REASON_BELOW_THRESHOLD

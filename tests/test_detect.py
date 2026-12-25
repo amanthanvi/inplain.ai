@@ -20,6 +20,7 @@ from inplain.detect import (
     REASON_BELOW_THRESHOLD,
     REASON_COSMETIC,
     REASON_EFFECTIVE_DATE,
+    REASON_MOVED,
     REASON_REMOVED,
     REASON_SPACING,
     SENTENCE_CHARS,
@@ -210,6 +211,35 @@ def test_reflowed_line_is_not_material():
     materiality = assess_materiality(diff_lines(["a", LONG_LINE, "z"], ["a", first, second, "z"]))
     assert materiality.material is False
     assert materiality.reason == REASON_SPACING
+
+
+def test_a_moved_line_is_not_counted_in_either_direction():
+    old = ["Terms", LONG_LINE, "Related content"]
+    new = [LONG_LINE, "Terms", "Recommended for you"]
+    there, back = (assess_materiality(diff_lines(*pair)) for pair in ((old, new), (new, old)))
+    assert (there.material, there.reason) == (back.material, back.reason)
+    assert (there.material, there.reason) == (False, REASON_BELOW_THRESHOLD)
+    assert (there.removed_chars, there.added_chars) == (15, 19)  # the label only
+    assert (back.removed_chars, back.added_chars) == (19, 15)
+
+    materiality = assess_materiality(diff_lines(old[:2], new[:2]))
+    assert (materiality.material, materiality.reason) == (False, REASON_MOVED)
+
+
+COPYRIGHT_TERMS = "Copyright 2026 Example, LLC. No part of this site may be reproduced without permission."
+
+
+@pytest.mark.parametrize(
+    ("new", "verdict"),
+    [
+        (COPYRIGHT_TERMS + " You grant us a licence to sell your content.", (True, REASON_ADDED)),
+        (COPYRIGHT_TERMS.replace("2026", "2027"), (False, REASON_COSMETIC)),
+    ],
+    ids=["terms changed", "yearly bump"],
+)
+def test_terms_behind_a_copyright_notice_are_measured(new, verdict):
+    materiality = assess_materiality(diff_lines(["a", COPYRIGHT_TERMS], ["a", new]))
+    assert (materiality.material, materiality.reason) == verdict
 
 
 def test_sentence_insert_beside_a_spacing_only_hunk_stays_material():
