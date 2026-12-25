@@ -11,10 +11,12 @@
 <div class="passage"{% if p.id %} id="{{ p.id }}"{% endif %}>
 <p class="redline">{{ p.text }}</p>
 {%- if p.full %}
-<details>
+<details{% if p.again %} class="again"{% endif %}>
 <summary>Full passage</summary>
 <p class="redline">{{ p.full }}</p>
 </details>
+{%- elif p.see %}
+<p class="see"><a href="#{{ p.see }}">Full passage</a></p>
 {%- endif %}
 </div>
 {%- endmacro %}

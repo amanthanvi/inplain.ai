@@ -482,6 +482,41 @@ def test_every_row_shows_a_change(built: SimpleNamespace) -> None:
         assert re.search(r"</(?:ins|del)>", site.row_words(record["hunks"])), record["id"]
 
 
+def test_edits_a_few_words_apart_read_as_one_phrase() -> None:
+    text = cut(["2.11 Proton Scribe: Proton Scribe is a feature that helps you write."],
+               ["2.11 Scribe writing assistant: Scribe writing assistant is a feature that helps you write."])
+    assert "</span>Proton Scribe: Proton Scribe</del>" in text
+    assert "</span>Scribe writing assistant: Scribe writing assistant</ins>" in text
+
+
+def test_a_rewrite_leaves_its_shared_start_and_end_unmarked() -> None:
+    list_ = "Identity and contact data; account data; "
+    old, new = "purchase history", "profile data; messages you send to us; " * 12
+    text = cut([list_ + old + " with your consent"], [list_ + new + "with your consent"])
+    assert "Identity" not in re.sub(r"<(del|ins).*?</\1>", "", text) or "<del" in text
+    assert not re.search(r"<(?:del|ins)[^>]*>(?:(?!</).)*Identity", text)
+
+
+def test_a_row_shows_the_news_before_a_new_date() -> None:
+    old = "Update notes (May 1, 2026): how we handle your calls and recordings."
+    new = "Update notes (June 2, 2026): how we sell your calls and recordings."
+    row = str(site.row_words([hunk([old], [new])]))
+    assert "sell</ins>" in row and "May 1" not in row and not row.startswith("… ,")
+
+
+@pytest.mark.parametrize(
+    ("text", "row"),
+    [
+        ("Deletion takes longer. The rest is unchanged.", "Deletion takes longer."),
+        ("The U.S. state table is filled in. More.", "The U.S. state table is filled in."),
+        ("No full stop here", "No full stop here"),
+        ("word " * 80, ("word " * 48).strip() + " …"),
+    ],
+)
+def test_a_point_in_a_list_ends_with_its_first_sentence(text: str, row: str) -> None:
+    assert site._first_sentence(text) == row
+
+
 def test_a_short_text_kept_inside_a_longer_one_is_not_struck() -> None:
     old = "Legitimate interests under Article 6 of the GDPR"
     text = cut([old], ["To provide the services and to improve them for you and others. " * 6 + old])
@@ -500,6 +535,7 @@ def test_punctuation_is_quiet_beside_a_real_edit_and_a_whole_word_alone() -> Non
         ("Effective May 1, 2025", "Effective 2 June 2026", True),
         ("Last updated 2025-05-01.", "Last updated 2026-06-02.", True),
         ("Updated July 7, 2026", "", True),
+        ("Updated July 7, 2026 Privacy Policy", "", True),
         ("We share data.", "We share data", True),
         ("We do not sell data", "We do sell data", False),
         ("Kept 12 months", "Kept 24 months", False),
@@ -512,7 +548,9 @@ def test_minor_is_a_date_or_punctuation(removed: str, added: str, minor: bool) -
 
 def test_a_passage_past_the_token_cap_is_not_compared() -> None:
     words = " ".join(["word"] * (site.WORD_MARK_MAX_TOKENS // 2 + 1))
-    assert [k for k, _ in site.segments(hunk([words], [words + " more"]))] == ["del", "ins"]
+    assert site._align(words, words + " more", site._TOKEN) is None
+    # Its shared start still isn't shown as removed.
+    assert [k for k, _ in site.segments(hunk([words], [words + " more"]))] == ["", "ins"]
 
 
 def test_table_pipes_and_list_marks_are_not_shown() -> None:

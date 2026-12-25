@@ -158,7 +158,9 @@ def short_date(iso: str, this_year: str = "") -> str:
 # untouched stretches cut to an ellipsis, and the uncut passage sits behind a
 # <details> whenever anything was cut.
 
+REPEAT_MAX = 8000  # a longer whole passage is in the page once
 PASSAGES_SHOWN = 8  # on a page without a Summary, before "more edits"
+BETWEEN = 40  # the most untouched text that two edits read across as one
 LONG_RUN = 160  # new or removed text longer than this is a passage, not a phrase
 
 Segment = tuple[str, str]  # (kind, text); kind is "", "del" or "ins"
@@ -177,7 +179,7 @@ class Cut:
 
 PAGE = Cut(context=60, run=280, old=280, other=120, total=700)
 ROW = Cut(context=24, run=90, old=40, other=40, total=60)
-ROW_MAX = 150  # characters of a point, or of a redline, in a list row
+ROW_MAX = 240  # characters of a point in a list row, when its first sentence is longer
 
 
 def _clean(lines: list[str]) -> list[str]:
@@ -226,6 +228,36 @@ def _align(old: str, new: str, token: re.Pattern[str]) -> list[Segment] | None:
         else:  # a change, or a space between two changes: one changed phrase
             gone, fresh = gone + was, fresh + now
     flush()
+    return _phrases(out)
+
+
+def _phrases(parts: list[Segment]) -> list[Segment]:
+    """Edits only a few words apart as one: the old phrase, then the new. Word
+    by word they interleave into a line nobody can read. The rule is the usual
+    one for diffs: the words between must be shorter than the edits around."""
+    groups: list[list[str]] = []  # [plain, old, new], changes and plain text in turn
+    for kind, text in parts:
+        if not kind:
+            groups.append([text, "", ""])
+        elif groups and not groups[-1][0]:
+            groups[-1][1 if kind == "del" else 2] += text
+        else:
+            groups.append(["", text if kind == "del" else "", text if kind == "ins" else ""])
+    size = lambda group: max(len(group[1]), len(group[2]))  # noqa: E731
+    index = 1
+    while index < len(groups) - 1:
+        plain = groups[index][0]
+        near = plain and "\n" not in plain and len(plain) <= BETWEEN
+        if near and len(plain) <= min(size(groups[index - 1]), size(groups[index + 1])):
+            before, after = groups[index - 1], groups[index + 1]
+            merged = ["", before[1] + plain + after[1], before[2] + plain + after[2]]
+            groups[index - 1 : index + 2] = [merged]
+            index = max(1, index - 1)
+        else:
+            index += 1
+    out: list[Segment] = []
+    for plain, old, new in groups:
+        out += [(kind, text) for kind, text in (("", plain), ("del", old), ("ins", new)) if text]
     return out
 
 
@@ -244,7 +276,20 @@ def _compare(removed: tuple[str, ...], added: tuple[str, ...]) -> list[Segment]:
     aligned = _align(old, new, token)
     if aligned is None:
         aligned = _align_lines(_clean(hunk["removed"]), _clean(hunk["added"]), token)
-    return [s for s in aligned if s[1]] if aligned else [("del", old), ("ins", new)]
+    return [s for s in aligned if s[1]] if aligned else _middle(old, new)
+
+
+def _middle(old: str, new: str) -> list[Segment]:
+    """Old then new, without the words both start or end with."""
+    a, b = old.split(" "), new.split(" ")
+    start = end = 0
+    while start < min(len(a), len(b)) and a[start] == b[start]:
+        start += 1
+    while end < min(len(a), len(b)) - start and a[-1 - end] == b[-1 - end]:
+        end += 1
+    parts = [("", a[:start]), ("del", a[start : len(a) - end]), ("ins", b[start : len(b) - end]), ("", a[len(a) - end :])]
+    out = [(kind, " ".join(words)) for kind, words in parts if words]
+    return [(kind, text if i == len(out) - 1 or kind == "del" else text + " ") for i, (kind, text) in enumerate(out)]
 
 
 def _align_lines(old: list[str], new: list[str], token: re.Pattern[str]) -> list[Segment] | None:
@@ -277,6 +322,24 @@ def _align_lines(old: list[str], new: list[str], token: re.Pattern[str]) -> list
             out += _align(was, now, token) or [("del", was), ("ins", now)]
             out.append(("", "\n"))
         i, j = to_i + 1, to_j + 1
+    return out
+
+
+def _undated(parts: list[Segment]) -> list[Segment]:
+    """Without the new date, when something else changed too. The date may be
+    a part of one: "May 1" when the year stayed."""
+    dates = [bool(kind and _PART_OF_DATE.fullmatch(text.strip(" ,.()"))) for kind, text in parts]
+    if not any(kind and not date for (kind, _), date in zip(parts, dates)):
+        return parts
+    out: list[Segment] = []
+    for (kind, text), date in zip(parts, dates):
+        if date and kind == "del":
+            continue
+        kind = "" if date else kind
+        if out and not kind and not out[-1][0]:
+            out[-1] = ("", out[-1][1] + text)
+        else:
+            out.append((kind, text))
     return out
 
 
@@ -365,7 +428,9 @@ def _choose(parts: list[Segment], quotes: Sequence[Quote], cut: Cut) -> list[lis
     return chosen
 
 
-def _show(parts: list[Segment], chosen: list[list[tuple[int, int]]]) -> tuple[Markup, bool]:
+def _show(
+    parts: list[Segment], chosen: list[list[tuple[int, int]]], *, row: bool = False
+) -> tuple[Markup, bool]:
     """The chosen stretches as markup, an ellipsis for each gap, and whether
     any words were left out."""
     out: list[str] = []
@@ -376,29 +441,35 @@ def _show(parts: list[Segment], chosen: list[list[tuple[int, int]]]) -> tuple[Ma
         for start, end in _whole_words(text, spans):
             gap = gap or bool(text[at:start].strip())
             piece = text[start:end]
-            if gap:
+            passage = kind and (len(parts) == 1 or (len(text) > LONG_RUN and not row))
+            left_out = left_out or gap
+            if passage and at == 0:  # its + or − belongs at the start of a line
+                out.append(" …\n" if gap and out else "\n" if out else "")
+                piece = piece.lstrip()
+            elif gap:
                 out.append("… " if not out else " … ")
                 piece = piece.lstrip()
-                left_out = True
             elif previous[0] == "del" and kind == "ins":
-                # Old words then new words need a break the text never had.
-                out.append("\n" if len(previous[1]) > LONG_RUN or len(text) > LONG_RUN else " ")
-            passage = len(text) > LONG_RUN or len(parts) == 1
-            out.append(_run(kind, piece, long=passage, first=at == 0))
+                # Old words then new words need a space the text never had.
+                out.append("\n" if len(previous[1]) > LONG_RUN and not row else " ")
+            out.append(_run(kind, piece, long=bool(passage), first=at == 0))
             gap, at = False, end
             previous = (kind, text)
         gap = gap or bool(text[at:].strip())
     if gap:
         out.append(" …")
         left_out = True
-    return Markup(re.sub(r"\s*…", " …", "".join(out)).strip()), left_out
+    text = re.sub(r"\s*\n\s*", "\n", "".join(out))
+    return Markup(re.sub(r"\s*…", " …", text).strip()), left_out
 
 
 def _whole_words(text: str, spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
     """Spans in order, widened or trimmed to whole words, near ones joined."""
     out: list[tuple[int, int]] = []
     for start, end in sorted(spans):
-        if 0 < start and text[start - 1].isalnum() and text[start].isalnum():
+        if 0 < start < len(text) and not text[start - 1].isspace() and (
+            text[start - 1].isalnum() or not text[start].isalnum()
+        ):
             space = text.find(" ", start, end)
             start = space + 1 if space >= 0 else start
         if end < len(text) and text[end - 1].isalnum():
@@ -429,7 +500,9 @@ def redline(hunk: dict[str, Any], quotes: Sequence[Quote] = (), cut: Cut = PAGE)
     """The part of a Hunk worth reading, and whether anything was left out."""
     whole = segments(hunk)
     parts = whole if is_minor(hunk) else _settle(whole)
-    text, left_out = _show(parts, _choose(parts, quotes, cut))
+    if cut is ROW:
+        parts = _undated([(kind, text.replace("\n", " ")) for kind, text in parts])
+    text, left_out = _show(parts, _choose(parts, quotes, cut), row=cut is ROW)
     return text, left_out or parts != whole
 
 
@@ -438,12 +511,14 @@ def full_redline(hunk: dict[str, Any]) -> Markup:
     return _show(parts, [[(0, len(text))] for _, text in parts])[0]
 
 
-def _head(text: str, limit: int) -> str:
-    """The start of ``text``, ending at a word."""
-    if len(text) <= limit:
+def _first_sentence(text: str) -> str:
+    """For a list row. Cut at a word only when the sentence is very long."""
+    end = re.search(r"(?<=[a-z0-9)”\"])[.!?](?=\s+[A-Z“])", text)
+    if end and end.end() <= ROW_MAX:
+        return text[: end.end()]
+    if len(text) <= ROW_MAX:
         return text
-    cut = text.rfind(" ", 0, limit)
-    return text[: cut if cut > 0 else limit].rstrip(" ,;:") + " …"
+    return text[: text.rfind(" ", 0, ROW_MAX)].rstrip(" ,;:") + " …"
 
 
 def row_words(hunks: list[dict[str, Any]]) -> Markup:
@@ -462,7 +537,8 @@ def row_words(hunks: list[dict[str, Any]]) -> Markup:
 
 def _slight(hunk: dict[str, Any]) -> bool:
     """A minor edit, or a section title on its own."""
-    return is_minor(hunk) or not any(map(_is_sentence, _clean(hunk["removed"] + hunk["added"])))
+    changed = "\n".join(text for kind, text in segments(hunk) if kind)
+    return is_minor(hunk) or not any(map(_is_sentence, changed.split("\n")))
 
 
 def _is_sentence(text: str) -> bool:
@@ -504,12 +580,19 @@ _DATE = re.compile(
 )
 
 
+_PART_OF_DATE = re.compile(
+    r"(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?|\d{1,4}|[\s,/-])+", re.IGNORECASE
+)
+
+
 def is_date_only(hunk: dict[str, Any]) -> bool:
     """Whether a date line is all that changed, came or went."""
     old, new = (_letters(_DATE.sub("", " ".join(hunk[side]))) for side in ("removed", "added"))
     if hunk["removed"] and hunk["added"]:
         return old == new and bool(old)
-    return bool(re.fullmatch(r"(?:last|updated?|modified|revised|effective|date|asof|on)+", old + new))
+    titles = "|".join(_letters(title) for title in set(DOC_TITLES.values()))
+    words = rf"(?:last|updated?|modified|revised|effective|date|asof|on|{titles})+"
+    return bool(re.fullmatch(words, old + new))
 
 
 def is_minor(hunk: dict[str, Any]) -> bool:
@@ -550,18 +633,27 @@ def _claims(record: dict[str, Any]) -> tuple[list[dict[str, Any]], set[str]]:
                 {
                     "id": hunk_id if fresh else None,
                     "text": text,
-                    "full": full_redline(hunks[hunk_id]) if fresh and left_out else None,
+                    **_whole(hunks[hunk_id], left_out, fresh=fresh),
                 }
             )
         groups.append({"points": [point], "passages": passages, "proof": proof})
     return groups, cited
 
 
+def _whole(hunk: dict[str, Any], left_out: bool, *, fresh: bool = True) -> dict[str, Any]:
+    """How a cut passage offers the whole one: behind its own toggle, or, when
+    it is very long and already in the page, by a link to it."""
+    whole = full_redline(hunk) if left_out else None
+    if whole and not fresh and len(whole) > REPEAT_MAX:
+        return {"full": None, "see": hunk["id"], "again": True}
+    return {"full": whole, "see": None, "again": not fresh}
+
+
 def _passages(hunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     for hunk in hunks:
         text, left_out = redline(hunk)
-        out.append({"id": hunk["id"], "text": text, "full": full_redline(hunk) if left_out else None})
+        out.append({"id": hunk["id"], "text": text, **_whole(hunk, left_out)})
     return out
 
 
@@ -571,12 +663,12 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
     groups, cited = _claims(record)
     # Spacing is not an edit. Without a Summary the biggest few are the page.
     worded = [h for h in record["hunks"] if not spacing_only(h["removed"], h["added"])]
-    others = [h for h in worded or record["hunks"] if h["id"] not in cited and segments(h)]
+    others = [h for h in worded or record["hunks"] if h["id"] not in cited and any(kind for kind, _ in segments(h))]
     others = ranked(others)
     solid = sum(not _slight(h) for h in others) or len(others)
     shown = 0 if groups else min(PASSAGES_SHOWN, solid)
     lead = groups[0]["points"][0] if groups else None
-    lead = _head(lead["text"], ROW_MAX) if lead and not lead["minor"] else None
+    lead = _first_sentence(lead["text"]) if lead and not lead["minor"] else None
     return {
         "id": record["id"],
         "url": f"/changes/{record['id']}/",

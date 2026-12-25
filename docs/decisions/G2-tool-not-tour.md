@@ -24,7 +24,7 @@ without having to explain itself."
 6. **One column, one colour.** The same layout on a phone and a desktop. Yellow
    means new words and nothing else, and it stays off the lists.
 7. **Method goes on About.** Who writes the summaries, what is checked and what
-   can go wrong is said once, and "AI summary" links there from every summary.
+   can go wrong is said once. A page with a summary only says "AI summary".
 
 A new sentence, label or box has to pass one test: what would a reader fail to
 do without it?

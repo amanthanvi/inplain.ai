@@ -422,13 +422,17 @@ ins.long {
 }
 
 /* No highlighter in a list. */
-.words ins {
+.words ins,
+.words ins.long {
   background: none;
   color: var(--ink);
 }
 
-.words ins.long {
-  color: inherit;
+.see {
+  padding: var(--space-2) 0;
+  font-family: var(--font-ours);
+  font-size: var(--text-sm);
+  color: var(--muted);
 }
 
 .mk {
@@ -526,6 +530,8 @@ h1 + p {
   .skip,
   .site-nav,
   .site-foot,
+  .see,
+  .again,
   summary {
     display: none;
   }
