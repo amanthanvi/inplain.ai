@@ -9,8 +9,7 @@ so there are exactly two signals a human ever has to act on.
 The `alert-on-failure` job creates or updates it whenever a `crawl` run goes
 red or is killed after 30 minutes, which GitHub records as cancelled, or when
 the summarize step reports `summarize_failed=true`. A partial crawl (some
-Documents unreachable) is a success by design and does not open it, but a
-crawl in which every Document was blocked or failed turns the run red. So a red
+Documents unreachable) is a success by design and does not open it, so a red
 run means something systemic.
 
 1. Open the run link in the issue. The issue says how far the run got: whether
