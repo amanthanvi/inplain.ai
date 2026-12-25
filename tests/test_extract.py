@@ -43,6 +43,16 @@ def test_new_markup_around_the_same_words_changes_nothing(section: str):
     assert lines(f"<main>{FILLER}{section}{FILLER}</main>") == lines(plain)
 
 
+def test_a_label_on_one_part_does_not_hide_the_rest():
+    part = f'<div itemprop="articleBody">{FILLER}</div>'
+    assert lines(f"<main><p>{SHARING}</p>{part}</main>") == lines(f"<main><p>{SHARING}</p>{FILLER}</main>")
+
+
+def test_a_policy_inside_a_template_is_read():
+    page = f"<div><template><main><p>{SHARING}</p>{FILLER}</main></template></div>"
+    assert lines(page) == lines(f"<main><p>{SHARING}</p>{FILLER}</main>")
+
+
 def test_menus_and_share_bars_stay_out():
     furniture = f'<ul class="menu">{MENU}</ul><div class="share-bar"><a href="/x">Post</a> it</div>'
     assert lines(f"{furniture}<main>{furniture}{FILLER}</main>") == lines(f"<main>{FILLER}</main>")

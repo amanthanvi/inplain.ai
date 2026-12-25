@@ -7,7 +7,7 @@ aren't in a ``<p>``. Policies break all three: the AWS section on sharing is
 the text that vanished was published as "removed".
 
 :func:`policy_page` makes those choices by looking at the text instead, then
-removes the names so trafilatura has nothing left to judge by.
+removes every label so trafilatura has nothing left to judge by.
 """
 
 from __future__ import annotations
@@ -27,10 +27,10 @@ MAIN_SHARE = 0.8
 
 _UNLINKED = XPath(
     "descendant-or-self::text()[not(ancestor::a or ancestor::script or ancestor::style"
-    " or ancestor::noscript or ancestor::template or ancestor::svg"
+    " or ancestor::noscript or ancestor::svg"
     " or ancestor::nav or ancestor::footer)]"
 )
-_NAMES = ("id", "class", "style", "role", "aria-hidden")
+_KEPT_ATTRIBUTES = frozenset({"href", "colspan", "rowspan"})
 _INLINE = frozenset(
     "a abbr b bdi bdo br cite code del dfn em font i ins kbd mark q s samp small"
     " span strong sub sup time tt u var wbr".split()
@@ -113,8 +113,8 @@ def policy_page(payload: bytes) -> HtmlElement | None:
             break
 
     for element in page.iter("*"):
-        for name in _NAMES:
-            element.attrib.pop(name, None)
+        for name in set(element.attrib) - _KEPT_ATTRIBUTES:
+            del element.attrib[name]
         if element.tag == "time":  # trafilatura deletes these, dates and all
             element.tag = "span"
     main.tag = "article"  # the one tag trafilatura takes as the main text
