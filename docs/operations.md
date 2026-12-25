@@ -28,7 +28,10 @@ it, so a red run means something systemic.
      the record through a pull request; the archive is already safe.
    - **Summarize warning only:** the archive and site are fine, and the
      records are published honestly summary-less and retried next run.
-     Check the `MODEL_API_KEY` secret and the provider's status and credit.
+     Check the `MODEL_API_KEY` secret (an OpenCode Go key) and the plan's
+     status and allowance. `withdrawn=<model>` in the summarize report means
+     the plan dropped the primary model and the fallback is doing its work:
+     measure a replacement (`docs/model-eval.md`).
      A record whose paid reply produced no summary (an unusable reply, no
      Valid citation) counts it in its `summary_attempts`; after three it
      is no longer sent and stays summary-less, and every run alerts and
