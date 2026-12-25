@@ -25,10 +25,7 @@
   "id": "dropbox-privacy-072f30c",
   "materiality": {
     "added_chars": 90,
-    "effective_date_change": {
-      "from": null,
-      "to": "2027-01-01"
-    },
+    "effective_date_change": null,
     "material": true,
     "reason": "added_prose_exceeds_sentence_threshold",
     "removed_chars": 0,

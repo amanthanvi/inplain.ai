@@ -791,10 +791,7 @@
   "id": "cloudflare-privacy-a1b59e5",
   "materiality": {
     "added_chars": 19328,
-    "effective_date_change": {
-      "from": null,
-      "to": "2027-01-15"
-    },
+    "effective_date_change": null,
     "material": true,
     "reason": "added_prose_exceeds_sentence_threshold",
     "removed_chars": 18888,

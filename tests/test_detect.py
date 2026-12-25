@@ -92,6 +92,7 @@ def test_parse_effective_date_formats():
     assert parse_effective_date("Effective date: January 1, 2025") == "2025-01-01"
     assert parse_effective_date("Last updated: 2025-06-01") == "2025-06-01"
     assert parse_effective_date("Updated 14 March 2026") == "2026-03-14"
+    assert parse_effective_date("Updated 2 April 2026, replacing March 1, 2025") == "2026-04-02"
     assert parse_effective_date("no date here") is None
     assert parse_effective_date("Effective February 31, 2026") is None  # not a date
 
@@ -331,6 +332,61 @@ def test_one_sided_effective_date_change_records_the_present_side():
 
     m = assess_materiality(diff_lines(new, old))
     assert m.effective_date_change == {"from": None, "to": "2024-01-05"}
+
+
+OWN_DATE = "Last updated: April 28, 2026"
+BANNER = "This Privacy Policy will be updated on November 20, 2026. See the changes."
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "change"),
+    [
+        # The banner names the coming date; the policy still states its own.
+        ([OWN_DATE], [BANNER, OWN_DATE], None),
+        # The banner comes down as the new version takes effect.
+        (
+            [BANNER, OWN_DATE],
+            ["Last updated: November 20, 2026"],
+            {"from": "2026-04-28", "to": "2026-11-20"},
+        ),
+        # Links to superseded versions carry dates of their own.
+        (
+            ["Previous Notice (effective April 8, 2024 to April 20, 2025)"],
+            ["Previous Notice (effective April 21, 2025 to November 25, 2026)"],
+            None,
+        ),
+        (
+            ["This Privacy Policy is effective as of November 4th, 2025."],
+            ["This Privacy Policy is effective as of January 15, 2027."],
+            {"from": "2025-11-04", "to": "2027-01-15"},
+        ),
+        (
+            ["These Terms are effective as of May 1, 2025."],
+            ["Our Terms were last updated on May 1, 2026."],
+            {"from": "2025-05-01", "to": "2026-05-01"},
+        ),
+        # Too short to publish on length: only the dates make these material.
+        ([OWN_DATE], ["New terms effective January 1, 2027", OWN_DATE], None),
+        (
+            ["Effective December 15, 2026. Last Revised May 26, 2026"],
+            ["Effective December 15, 2026. Last Revised July 1, 2026"],
+            None,
+        ),
+    ],
+)
+def test_the_date_change_is_the_documents_own(old, new, change):
+    m = assess_materiality(diff_lines(old, new))
+    assert m.material  # a dated notice is worth publishing either way
+    assert m.effective_date_change == change
+
+
+def test_rewording_a_dated_line_is_not_a_date_change():
+    m = assess_materiality(
+        diff_lines(["Last updated: July 1, 2026"], ["Last updated on July 1, 2026"])
+    )
+    assert (m.material, m.reason) == (False, REASON_BELOW_THRESHOLD)
+    assert m.effective_date_change is None
+
 
 def test_subthreshold_cosmetic_edit_is_suppressed_with_reason(repo):
     """Suppressed means unpublished, not unrecorded: the record is written,
