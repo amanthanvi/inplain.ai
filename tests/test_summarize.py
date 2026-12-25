@@ -697,6 +697,14 @@ class TestSummariesWritten:
         pending = write_record(changes, make_record(seed="pending"))
         assert summarizer(changes, FakeClient()).pending() == [pending]
 
+    def test_a_record_that_is_not_utf8_is_reported_and_skipped(self, changes, caplog):
+        good = write_record(changes, make_record())
+        (changes / "bad.json").write_bytes('{"company_name": "Café"}'.encode("cp1252"))
+        client = FakeClient(reply([bullet("t", [cite(quote="You may opt out")])]))
+        assert summarizer(changes, client).run().written == 1
+        assert "summary" in schema.load_record(good)
+        assert "bad.json" in caplog.text
+
     def test_limit_caps_the_run(self, changes):
         for index in range(3):
             write_record(changes, make_record(company=f"c{index}", company_name=f"C{index}"))

@@ -717,7 +717,7 @@ class Summarizer:
         for path in sorted(self.changes_dir.glob("*.json")):
             try:
                 record = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError) as exc:
+            except (OSError, ValueError) as exc:
                 log.warning("skipping unreadable record %s: %s", path.name, exc)
                 continue
             if not isinstance(record, dict):
@@ -750,7 +750,7 @@ class Summarizer:
         for path in sorted(self.changes_dir.glob("*.json")):
             try:
                 record = schema.load_record(path)
-            except (OSError, json.JSONDecodeError, schema.SchemaError):
+            except (OSError, ValueError):
                 continue  # pending() and the site build report these
             summary = record.get("summary")
             if summary is None:
@@ -766,7 +766,7 @@ class Summarizer:
         if there is none and the model has to be asked."""
         try:
             record = schema.load_record(path)
-        except (OSError, json.JSONDecodeError, schema.SchemaError):
+        except (OSError, ValueError):
             return None  # summarize_record reports it
         summary = published.get(self._prompt_key(record))
         if summary is None:
@@ -788,7 +788,7 @@ class Summarizer:
             candidate.pop("summary_attempts", None)
             try:
                 schema.dump_record(candidate, path)
-            except (OSError, schema.SchemaError) as exc:
+            except (OSError, ValueError) as exc:
                 outcome.status, outcome.detail = WRITE_FAILURE, str(exc)
                 log.warning("%s: reused summary was not written: %s", path.stem, exc)
                 return outcome
@@ -807,7 +807,7 @@ class Summarizer:
         """
         try:
             record = schema.load_record(path)
-        except (OSError, json.JSONDecodeError, schema.SchemaError) as exc:
+        except (OSError, ValueError) as exc:
             log.warning("cannot summarize %s: %s", path.name, exc)
             return Outcome(record_id=path.stem, status=UNREADABLE, detail=str(exc))
 
