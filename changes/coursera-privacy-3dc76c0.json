@@ -464,5 +464,120 @@
   },
   "parent_commit": "3c1466f823871c381bbf3c86e24d76bec17341c0",
   "schema_version": 1,
-  "source_url": "https://www.coursera.org/about/privacy"
+  "source_url": "https://www.coursera.org/about/privacy",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "As a result of the Coursera and Udemy merger we are simplifying our legal entity structure.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Effective January 1, 2027, Udemy, Inc. will change its name to Coursera Learning Group Inc. The renamed company will provide both the Coursera and Udemy platforms and services, with the exceptions listed below. Coursera, Inc. will remain the parent company.",
+            "side": "added"
+          }
+        ],
+        "text": "Coursera attributes the change to its merger with Udemy and a simplification of its legal entity structure; Udemy, Inc. is renamed Coursera Learning Group Inc., which will provide both platforms, while Coursera, Inc. remains the parent."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "We’ve combined the Coursera and Udemy privacy notices into a single Privacy Notice and updated it to reflect our new company structure. The restructuring does not significantly change how we handle your personal information. Your privacy rights and choices stay the same.",
+            "side": "added"
+          }
+        ],
+        "text": "The Coursera and Udemy privacy notices are combined into one, and Coursera says the restructuring does not significantly change data handling and that privacy rights and choices remain the same."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "You’ll keep access to your accounts, courses, progress, and certificates, and your saved payment details will carry over. Your price, plan, renewal date, refund rights, and dispute resolution terms stay the same.",
+            "side": "added"
+          }
+        ],
+        "text": "Users are told no action is needed; account access, course progress, certificates and saved payment details carry over, and pricing, plan, renewal, refund and dispute terms stay the same."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "Last updated: October 14, 2026.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h2",
+            "quote": "Last updated: January 1, 2027",
+            "side": "added"
+          }
+        ],
+        "text": "The privacy notice’s effective date changes from October 14, 2026 to January 1, 2027."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Coursera Learning Group Inc. (“CLG”) operates the Coursera and Udemy websites, mobile applications, APIs and related services, and any other services that link to this Privacy Notice (each a “Service” and together, the “Services”).",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "We are the controller of the personal information we process about you through the Services, meaning that we determine the means and purposes of collecting, using, storing, disclosing and otherwise processing your personal information.",
+            "side": "added"
+          }
+        ],
+        "text": "Coursera Learning Group Inc. is identified as operating both the Coursera and Udemy services and as the controller of personal information processed through those services."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "If your agreement is with Coursera, Inc., Coursera Learning Group Inc. will replace it as your contracting entity on January 1, 2027. If your agreement is with Coursera Europe B.V., your contracting entity will remain unchanged.",
+            "side": "added"
+          }
+        ],
+        "text": "For some Coursera agreements, Coursera Learning Group Inc. will replace Coursera, Inc. as the contracting entity on January 1, 2027, while agreements with Coursera Europe B.V. remain unchanged."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "In some cases, such as Coursera degree programs and Udemy Business, we act as a processor on behalf of another organization, and that organization’s privacy notice applies.",
+            "side": "added"
+          }
+        ],
+        "text": "The revised notice says Coursera Learning Group Inc. acts as a processor for Coursera degree programs and Udemy Business, where another organization’s privacy notice applies."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Each Service has its own Terms of Use, which continue to apply to your use of that Service: the Coursera Terms of Use and the Udemy Terms of Use.",
+            "side": "added"
+          }
+        ],
+        "text": "Each service continues to have its own Terms of Use, specifically the Coursera Terms of Use and the Udemy Terms of Use."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Coursera Learning Group Inc. is a Delaware corporation with its principal place of business at 600 Harrison Street, 3rd Floor, San Francisco, California, USA 94107.",
+            "side": "added"
+          }
+        ],
+        "text": "The notice lists Coursera Learning Group Inc.’s principal place of business as 600 Harrison Street, 3rd Floor, San Francisco, California, USA 94107."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 3,
+      "total_hunks": 4
+    },
+    "generated_at": "2026-12-25T05:00:24Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

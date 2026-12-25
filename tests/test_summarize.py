@@ -1,6 +1,6 @@
 """T3 — cited summaries and side-aware citation validation (issue #23).
 
-No network: the HTTP call is injected into :class:`OpenRouterClient` (tests
+No network: the HTTP call is injected into :class:`ModelClient` (tests
 hand it real ``requests.Response`` objects, so the error classification runs
 for real), and the Summarizer takes the client as an argument.
 
@@ -27,7 +27,8 @@ from inplain.summarize import (
     ModelOutage,
     ModelReplyError,
     ModelRequestError,
-    OpenRouterClient,
+    ModelWithdrawn,
+    ModelClient,
     Summarizer,
     build_prompt,
     citation_failure,
@@ -175,7 +176,6 @@ def completion_body(text: str | None) -> dict:
     return {
         "id": "gen-1",
         "model": summarize.DEFAULT_MODEL,
-        "provider": summarize.PROVIDER_PINS[summarize.DEFAULT_MODEL],
         "choices": [{"message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
     }
 
@@ -424,9 +424,9 @@ class TestSelectHunks:
 MODEL = summarize.DEFAULT_MODEL
 
 
-class TestOpenRouterClient:
+class TestModelClient:
     def _client(self, post):
-        return OpenRouterClient("test-key", post=post)
+        return ModelClient("test-key", post=post)
 
     def test_happy_path_returns_the_message_content(self):
         seen = {}
@@ -436,7 +436,7 @@ class TestOpenRouterClient:
             return http_response(completion_body('{"bullets": []}'))
 
         assert self._client(post).complete(MODEL, "sys", "user") == '{"bullets": []}'
-        assert seen["url"] == "https://openrouter.ai/api/v1/chat/completions"
+        assert seen["url"] == summarize.API_URL
         assert seen["headers"]["Authorization"] == "Bearer test-key"
         assert seen["payload"]["model"] == MODEL
         assert seen["payload"]["messages"] == [
@@ -444,41 +444,34 @@ class TestOpenRouterClient:
             {"role": "user", "content": "user"},
         ]
 
-    def test_the_provider_is_pinned_with_no_fallback_and_no_data_collection(self):
-        seen = {}
+    def test_a_malformed_key_is_not_repeated_in_the_error(self):
+        # requests refuses the header before any connection, quoting it.
+        client = ModelClient("se\ncret-key")
+        with pytest.raises(ModelRequestError) as caught:
+            client.complete(MODEL, "s", "u")
+        assert "cret" not in str(caught.value)
 
-        def post(url, headers=None, json=None, timeout=None):
-            seen.update(payload=json)
-            return http_response(completion_body('{"bullets": []}'))
+    def test_a_400_that_only_quotes_the_document_is_not_a_withdrawal(self):
+        def post(*args, **kwargs):
+            return http_response({"error": "bad input: 'tax isn't included'"}, status=400)
 
-        self._client(post).complete(MODEL, "s", "u")
-        assert seen["payload"]["provider"] == {
-            "order": [summarize.PROVIDER_PINS[MODEL]],
-            "allow_fallbacks": False,
-            "data_collection": "deny",
-        }
-        assert "require_parameters" not in seen["payload"]["provider"]
+        with pytest.raises(ModelRequestError):
+            self._client(post).complete(MODEL, "s", "u")
 
-    def test_temperature_zero_except_for_models_that_reject_it(self, monkeypatch):
-        monkeypatch.setitem(summarize.PROVIDER_PINS, "vendor/accepts", "vendor")
-        monkeypatch.setitem(summarize.PROVIDER_PINS, "anthropic/claude-sonnet-5", "anthropic")
+    def test_only_deepseek_is_told_to_think_less(self):
         sent = []
 
         def post(url, headers=None, json=None, timeout=None):
             sent.append(json)
             return http_response(completion_body('{"bullets": []}'))
 
-        self._client(post).complete("vendor/accepts", "s", "u")
-        self._client(post).complete("anthropic/claude-sonnet-5", "s", "u")
-        assert sent[0]["temperature"] == 0
-        assert "temperature" not in sent[1]
-
-    def test_an_unpinned_model_is_refused_without_a_call(self):
-        def post(*args, **kwargs):  # pragma: no cover - must not be reached
-            raise AssertionError("an unpinned model must never reach the network")
-
-        with pytest.raises(ModelRequestError, match="no provider pin"):
-            self._client(post).complete("vendor/unlisted", "s", "u")
+        for model in (summarize.DEFAULT_MODEL, summarize.FALLBACK_MODEL):
+            self._client(post).complete(model, "s", "u")
+        assert {p["model"]: p.get("reasoning_effort") for p in sent} == {
+            "deepseek-v4.1-flash": "low",
+            "gpt-6-luna": None,
+        }
+        assert [p["temperature"] for p in sent] == [0, 0]
 
     @pytest.mark.parametrize(
         "exc",
@@ -499,7 +492,18 @@ class TestOpenRouterClient:
         with pytest.raises(ModelOutage):
             self._client(post).complete(MODEL, "s", "u")
 
-    @pytest.mark.parametrize("status", [400, 401, 402, 403, 404])
+    @pytest.mark.parametrize(
+        ("status", "message"),
+        [(400, f"Model {MODEL} isn't included in OpenCode Go."), (404, "Not found")],
+    )
+    def test_a_withdrawn_model_is_named(self, status, message):
+        def post(*args, **kwargs):
+            return http_response({"error": {"message": message}}, status=status)
+
+        with pytest.raises(ModelWithdrawn, match=MODEL):
+            self._client(post).complete(MODEL, "s", "u")
+
+    @pytest.mark.parametrize("status", [400, 401, 402, 403])
     def test_client_errors_are_request_errors_not_outages(self, status):
         def post(*args, **kwargs):
             return http_response({"error": "x"}, status=status)
@@ -549,9 +553,9 @@ class TestOpenRouterClient:
 
 
 class TestResolveApiKey:
-    def test_prefers_model_api_key_then_openrouter(self):
-        assert resolve_api_key({"MODEL_API_KEY": "a", "OPENROUTER_API_KEY": "b"}) == "a"
-        assert resolve_api_key({"OPENROUTER_API_KEY": "b"}) == "b"
+    def test_prefers_model_api_key_then_opencode(self):
+        assert resolve_api_key({"MODEL_API_KEY": "a", "OPENCODE_GO_API_KEY": "b"}) == "a"
+        assert resolve_api_key({"OPENCODE_GO_API_KEY": "b"}) == "b"
         assert resolve_api_key({"ANTHROPIC_API_KEY": "c"}) is None
 
     def test_blank_and_missing_are_no_key(self):
@@ -695,7 +699,7 @@ class TestSummariesWritten:
 
     def test_limit_caps_the_run(self, changes):
         for index in range(3):
-            write_record(changes, make_record(seed=f"r{index}"))
+            write_record(changes, make_record(company=f"c{index}", company_name=f"C{index}"))
         client = FakeClient(reply([bullet("t", [cite(quote="You may opt out")])]))
         report = summarizer(changes, client).run(limit=2)
         assert report.eligible == 3
@@ -845,6 +849,104 @@ class TestNoRaiseAfterTheModelReturns:
         assert "never written" in caplog.text
 
 
+class TestReuse:
+    """A page that flips between two versions yields the same diff over and
+    over. The second one is never sent."""
+
+    GOOD = reply([bullet("t", [cite(quote="You may opt out")])])
+
+    def test_an_identical_change_copies_the_published_summary(self, changes):
+        first = write_record(changes, make_record(seed="a"))
+        summarizer(changes, FakeClient(self.GOOD)).run()
+        repeat = make_record(seed="b")
+        repeat["summary_attempts"] = 1
+        path = write_record(changes, repeat)
+        client = FakeClient("unused")
+        report = summarizer(changes, client, model="vendor/newer").run()
+        assert client.calls == []
+        # Not `written`: that count is the evidence that the model works.
+        assert (report.reused, report.written, report.failed) == (1, 0, 0)
+        copied = schema.load_record(path)
+        assert copied["summary"] == schema.load_record(first)["summary"], "model and date included"
+        assert "summary_attempts" not in copied
+
+    def test_repeats_within_one_run_cost_one_call(self, changes):
+        for seed in "abc":
+            write_record(changes, make_record(seed=seed))
+        client = FakeClient(self.GOOD)
+        report = summarizer(changes, client).run()
+        assert len(client.calls) == 1
+        assert (report.written, report.reused) == (1, 2)
+
+    def test_reuse_still_happens_when_the_model_refuses_us(self, changes):
+        # Sorts first and needs the model, so the run is refused before the repeat.
+        write_record(changes, make_record(company="a-new", company_name="A New One"))
+        done = make_record(company="b-old", seed="1")
+        done["summary"] = {
+            "model": "m",
+            "generated_at": "2026-01-01T00:00:00Z",
+            "coverage": {"covered_hunks": 1, "total_hunks": 1},
+            "bullets": [bullet("t", [cite(quote="You may opt out")])],
+        }
+        write_record(changes, done)
+        repeat = write_record(changes, make_record(company="b-old", seed="2"))
+        client = FakeClient(ModelRequestError("HTTP 401", status=401))
+        report = summarizer(changes, client).run()
+        assert report.aborted and len(client.calls) == 1
+        assert (report.failed, report.reused) == (1, 1)
+        assert "summary" in schema.load_record(repeat)
+
+    @pytest.mark.parametrize(
+        "other",
+        [
+            {"company_name": "Other, Inc."},
+            {"doc": "tos"},
+            {"hunks": [{**HUNK, "added": ["You may opt out by post."]}]},
+            {"hunks": [{**HUNK, "context_before": ["Marketing"]}]},
+            {"hunks": [{**HUNK, "added": HUNK["removed"], "removed": HUNK["added"]}]},
+        ],
+    )
+    def test_anything_the_model_would_see_differently_is_sent(self, changes, other):
+        write_record(changes, make_record(seed="a"))
+        summarizer(changes, FakeClient(self.GOOD)).run()
+        write_record(changes, make_record(seed="b", **other))
+        client = FakeClient("COMPLIANT")
+        report = summarizer(changes, client).run()
+        assert len(client.calls) == 1 and report.reused == 0
+
+    def test_a_summary_that_fails_the_gate_is_not_spread(self, changes):
+        bad = make_record(seed="a")
+        bad["summary"] = {
+            "model": "m",
+            "generated_at": "2026-01-01T00:00:00Z",
+            "coverage": {"covered_hunks": 1, "total_hunks": 1},
+            "bullets": [bullet("t", [cite(quote="never in the document")])],
+        }
+        write_record(changes, bad)
+        write_record(changes, make_record(seed="b"))
+        client = FakeClient(self.GOOD)
+        report = summarizer(changes, client).run()
+        assert len(client.calls) == 1 and (report.written, report.reused) == (1, 0)
+
+    def test_a_capped_record_can_still_be_a_repeat(self, changes):
+        write_record(changes, make_record(seed="a"))
+        summarizer(changes, FakeClient(self.GOOD)).run()
+        capped = make_record(seed="b")
+        capped["summary_attempts"] = summarize.MAX_SUMMARY_ATTEMPTS
+        path = write_record(changes, capped)
+        report = summarizer(changes, FakeClient("unused")).run()
+        assert (report.reused, report.capped) == (1, [])
+        assert "summary" in schema.load_record(path)
+
+    def test_a_dry_run_writes_no_reused_summary(self, changes):
+        write_record(changes, make_record(seed="a"))
+        summarizer(changes, FakeClient(self.GOOD)).run()
+        path = write_record(changes, make_record(seed="b"))
+        before = path.read_bytes()
+        assert summarizer(changes, FakeClient(), dry_run=True).run().reused == 1
+        assert path.read_bytes() == before
+
+
 class TestRetryCap:
     def test_a_record_that_keeps_failing_stops_being_sent(self, changes):
         path = write_record(changes, make_record())
@@ -871,7 +973,7 @@ class TestRetryCap:
         path = write_record(changes, record)
         client = FakeClient("unused")
         monkeypatch.setenv("MODEL_API_KEY", "k")
-        monkeypatch.setattr(summarize, "OpenRouterClient", lambda *a, **k: client)
+        monkeypatch.setattr(summarize, "ModelClient", lambda *a, **k: client)
         code = summarize.main(["--root", str(changes.parent), "--changes", str(changes)])
         assert code == 1
         assert f"failed=0 capped={path.stem}" in capsys.readouterr().out
@@ -922,6 +1024,38 @@ class TestFallback:
         assert client.models == [summarize.DEFAULT_MODEL, summarize.FALLBACK_MODEL]
         assert report.written == 1
         assert schema.load_record(path)["summary"]["model"] == summarize.FALLBACK_MODEL
+
+    def test_an_unavailable_primary_is_not_asked_again_in_the_same_run(self, changes):
+        """Each ask can take REQUEST_TIMEOUT, and the CI job has 30 minutes.
+        Every fallback call is reported, also one with an unusable reply."""
+        for name in "ABC":
+            write_record(changes, make_record(company=name.lower(), company_name=name))
+        client = FakeClient(
+            ModelOutage("timed out"), "COMPLIANT", reply([bullet("t", [cite(quote="You may opt out")])])
+        )
+        report = summarizer(changes, client).run()
+        assert client.models == [summarize.DEFAULT_MODEL, *[summarize.FALLBACK_MODEL] * 3]
+        assert (report.written, report.failed, report.fallback) == (2, 1, 3)
+
+    def test_a_withdrawn_primary_uses_the_fallback_and_fails_the_run(
+        self, changes, monkeypatch, capsys
+    ):
+        """The records still get summaries, but nobody runs on the fallback for
+        months without being told."""
+        path = write_record(changes, make_record())
+        client = FakeClient(
+            ModelWithdrawn("gone (HTTP 404)"),
+            reply([bullet("t", [cite(quote="You may opt out")])]),
+        )
+        monkeypatch.setenv("MODEL_API_KEY", "k")
+        monkeypatch.setattr(summarize, "ModelClient", lambda *a, **k: client)
+        code = summarize.main(["--root", str(changes.parent), "--changes", str(changes)])
+        assert code == 1
+        assert schema.load_record(path)["summary"]["model"] == summarize.FALLBACK_MODEL
+        assert (
+            f"written=1 failed=0 fallback=1 withdrawn={summarize.DEFAULT_MODEL}"
+            in capsys.readouterr().out
+        )
 
     def test_malformed_output_never_triggers_the_fallback(self, changes):
         write_record(changes, make_record())
@@ -997,12 +1131,12 @@ class TestCli:
         path = write_record(changes, make_record())
         before = path.read_bytes()
         monkeypatch.delenv("MODEL_API_KEY", raising=False)
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+        monkeypatch.delenv("OPENCODE_GO_API_KEY", raising=False)
 
         def never(*args, **kwargs):  # pragma: no cover - must not be reached
             raise AssertionError("no client may be built without a key")
 
-        monkeypatch.setattr(summarize, "OpenRouterClient", never)
+        monkeypatch.setattr(summarize, "ModelClient", never)
         monkeypatch.setattr(
             Summarizer, "run", lambda *a, **k: pytest.fail("the run must not start")
         )
@@ -1015,7 +1149,7 @@ class TestCli:
         path = write_record(changes, make_record())
         before = path.read_bytes()
         monkeypatch.delenv("MODEL_API_KEY", raising=False)
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+        monkeypatch.delenv("OPENCODE_GO_API_KEY", raising=False)
         code = summarize.main(
             ["--root", str(changes.parent), "--changes", str(changes), "--dry-run"]
         )
@@ -1027,16 +1161,16 @@ class TestCli:
         write_record(changes, make_record())
         monkeypatch.setenv("MODEL_API_KEY", "k")
         monkeypatch.setattr(
-            summarize, "OpenRouterClient", lambda *a, **k: FakeClient("COMPLIANT")
+            summarize, "ModelClient", lambda *a, **k: FakeClient("COMPLIANT")
         )
         code = summarize.main(["--root", str(changes.parent), "--changes", str(changes)])
         assert code == 1
         assert "failed=1" in capsys.readouterr().out
 
     def test_nothing_to_do_is_success(self, changes, monkeypatch, capsys):
-        monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+        monkeypatch.setenv("OPENCODE_GO_API_KEY", "k")
         monkeypatch.setattr(
-            summarize, "OpenRouterClient", lambda *a, **k: FakeClient("unused")
+            summarize, "ModelClient", lambda *a, **k: FakeClient("unused")
         )
         code = summarize.main(["--root", str(changes.parent), "--changes", str(changes)])
         assert code == 0
@@ -1046,7 +1180,7 @@ class TestCli:
         write_record(changes, make_record())
         client = FakeClient(reply([bullet("t", [cite(quote="You may opt out")])]))
         monkeypatch.setenv("MODEL_API_KEY", "k")
-        monkeypatch.setattr(summarize, "OpenRouterClient", lambda *a, **k: client)
+        monkeypatch.setattr(summarize, "ModelClient", lambda *a, **k: client)
         summarize.main(
             [
                 "--root",

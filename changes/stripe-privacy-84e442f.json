@@ -25,10 +25,7 @@
   "id": "stripe-privacy-84e442f",
   "materiality": {
     "added_chars": 102,
-    "effective_date_change": {
-      "from": null,
-      "to": "2026-11-20"
-    },
+    "effective_date_change": null,
     "material": true,
     "reason": "added_prose_exceeds_sentence_threshold",
     "removed_chars": 0,

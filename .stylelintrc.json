@@ -13,7 +13,7 @@
     ],
     "declaration-property-value-disallowed-list": [
       { "/.*/": ["/100vh/"] },
-      { "message": "Use 100dvh, not 100vh (SPEC §9)." }
+      { "message": "Use 100dvh, not 100vh: 100vh ignores the mobile URL bar." }
     ]
   },
   "overrides": [

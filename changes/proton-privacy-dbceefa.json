@@ -39,5 +39,45 @@
   },
   "parent_commit": "6631add5368980d980767a9e424b83fd7ddbb434",
   "schema_version": 1,
-  "source_url": "https://proton.me/legal/privacy"
+  "source_url": "https://proton.me/legal/privacy",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "2.11 Proton Scribe: Proton Scribe is a feature",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "2.11 Scribe writing assistant: Scribe writing assistant is a feature",
+            "side": "added"
+          }
+        ],
+        "text": "The section heading for the writing-assistant feature was renamed from \"Proton Scribe\" to \"Scribe writing assistant\", a branding/wording change only; the described functionality is unchanged."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Proton Scribe does not use content data or any of your data to train its models.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Scribe writing assistant does not use content data or any of your data to train its models.",
+            "side": "added"
+          }
+        ],
+        "text": "The same rename is applied to the statement that the assistant does not train models on user data, so the substance of that privacy commitment remains identical."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 1,
+      "total_hunks": 1
+    },
+    "generated_at": "2026-12-25T05:03:34Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

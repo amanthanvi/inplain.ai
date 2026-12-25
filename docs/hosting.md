@@ -1,31 +1,20 @@
-# R1 — Hosting recommendation and cutover
+# Hosting
 
-**Date:** 2026-08-19. Resolves the hosting question in SPEC §11 and
-[#29](https://github.com/amanthanvi/inplain.ai/issues/29). Supersedes the
-Railway brief in #19 (written for a six-service topology that no longer
-exists). All prices, quotas, and limits below were verified against the linked
-sources on **2026-08-19**; none are from memory.
+GitHub Actions runs the daily crawl and the build, and GitHub Pages serves the
+site at <https://inplain.ai>. Chosen on 2026-08-19
+([#29](https://github.com/amanthanvi/inplain.ai/issues/29)); the quotas and
+limits below were checked against the linked sources that day.
 
-**Recommendation in one line:** GitHub Actions for the daily crawl and the
-build, GitHub Pages for the site, one repository secret for the model API key,
-zero new accounts — with the public deploy gated on the repo going public
-(which is itself gated on #8's key rotation; its history rewrite was executed
-on 2026-08-03).
+It depends on these settings:
 
-Facts observed 2026-08-19 that frame everything below:
-
-- The repo is **private** (`gh api repos/amanthanvi/inplain.ai` →
-  `visibility: private`).
-- The owner's plan class could not be read via API (`gh api user` returns
-  `plan: null` with the current token scopes); treat it as **GitHub Free**
-  until the owner confirms otherwise. Nothing in the recommendation depends on
-  it being Pro.
-- `inplain.ai` resolves to Vercel (`216.198.79.65`, `64.29.17.65`;
-  `www` is a CNAME to `671942f11af8d056.vercel-dns-017.com`), serving the old
-  app.
-- The domain's nameservers are **already Cloudflare**
-  (`nikon.ns.cloudflare.com`, `rihana.ns.cloudflare.com`). DNS cutover is a
-  record edit in an existing Cloudflare dashboard, not a registrar change.
+- **Public repository:** makes runners and Pages free (§3).
+- **Pages:** source "GitHub Actions", custom domain `inplain.ai`, Enforce HTTPS
+  on (§6).
+- **Secret `MODEL_API_KEY`:** the model provider's key (§5).
+- **Variable `DEPLOY_PAGES`:** `true`. Any other value stops both workflows
+  from deploying.
+- **Actions permissions:** only GitHub-owned actions are allowed, so a workflow
+  that uses any other action cannot run.
 
 ---
 
@@ -56,15 +45,8 @@ and deploys the site in the same run** (via `actions/upload-pages-artifact` +
 the crawl uses (it pushes to the default branch and opens no PRs). Corollary for T6: **never** swap the crawl's push credential for a PAT
 or GitHub App token, or the loop protection disappears (same doc).
 
-**Belt and braces**, both documented in
-[Workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions)
-(accessed 2026-08-19):
-
-1. `ci.yml` uses `on.push.paths-ignore: ["documents/**", "changes/**"]` so
-   that even a credentialed push of crawler output could not trigger CI.
-2. Both workflows set `concurrency` (e.g.
-   `group: crawl, cancel-in-progress: false`) so a delayed scheduled run can
-   never overlap a manual `workflow_dispatch` run and race on the push.
+The crawl also sets `concurrency` (`group: crawl, cancel-in-progress: false`),
+so a delayed scheduled run can never overlap a manual one and race on the push.
 
 ## 2. Schedule reliability vs a daily crawl
 
@@ -83,47 +65,17 @@ Assessment against this product: delays of minutes-to-hours and the occasional
 dropped day are **acceptable** — SPEC §8 already concludes "Daily is
 sufficient. Policies change a few times a year." A missed crawl is caught by
 the next day's run because change detection diffs against the last committed
-snapshot, not against "yesterday". Mitigations T6 should encode:
+snapshot, not against "yesterday". `docs/operations.md` §2 covers the 60-day
+disable.
 
-- Schedule at an off-hour minute (e.g. `17 4 * * *`), per the docs' advice to
-  avoid top-of-hour load.
-- Add `workflow_dispatch` so a dropped run can be re-fired by hand.
-- The 60-day auto-disable applies once public. The crawl's own commits count
-  as repository activity only unreliably (they are bot-attributed); treat
-  "GitHub emailed that the schedule was disabled" as an open risk (§7) and
-  re-enable from the Actions tab if it ever fires.
+## 3. Cost and limits
 
-## 3. Cost and limits: private now, public later
-
-### Actions minutes
-
-- **Private repo (current state):** GitHub Free includes **2,000
-  minutes/month** (Pro: 3,000)
-  ([About billing for GitHub Actions](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions),
-  accessed 2026-08-19).
-- **Public repo (endgame):** "The use of standard GitHub-hosted runners is
-  free: In public repositories." (same page) — i.e. **$0, no minute
-  metering**.
-
-Sizing: a daily crawl of 52 URLs with per-host politeness delays, plus pip
-install, diff, summarize, and a static build of tens of pages, is realistically
-5–10 minutes/run → **~150–300 minutes/month**, plus CI pushes. Comfortably
-inside the private-repo Free allowance, and free outright once public.
-
-### Pages availability
-
-- **GitHub Free: Pages in public repositories only.** GitHub Pro adds Pages in
-  private repositories
-  ([GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans),
-  accessed 2026-08-19).
-- Consequence: **while the repo is private on a Free plan, GitHub Pages cannot
-  serve the site at all.** This is fine: the site must not go live before the
-  repo goes public anyway, because publishing requires the datastore-is-git
-  trust story and, more bluntly, the live Clerk `sk_live` key is not yet
-  rotated (#8): the 2026-08-03 history rewrite removed it from every branch,
-  but GitHub's `refs/pull/1..6/head` still reach pre-rewrite commits.
-  Private-phase runs upload `_site/` as a workflow artifact for inspection
-  instead of deploying.
+Everything is free because the repository is public. "The use of standard
+GitHub-hosted runners is free: In public repositories."
+([About billing for GitHub Actions](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions),
+accessed 2026-08-19). GitHub Free serves Pages from public repositories only
+([GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans),
+accessed 2026-08-19), so on that plan going private takes the site down.
 
 ### Pages limits vs this site's scale
 
@@ -141,7 +93,7 @@ Also relevant from the same page: Pages may not be used as free hosting for a
 primarily commercial/SaaS site — inplain.ai has no billing and no accounts
 (SPEC §2), so this is a public-interest content site and compliant.
 
-## 4. Cloudflare Pages, honestly assessed
+## 4. Fallback: Cloudflare Pages
 
 Free-plan limits
 ([Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/),
@@ -151,52 +103,33 @@ and unlimited" on both free and paid plans
 ([Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/),
 accessed 2026-08-19).
 
-What it would add here:
-
-- **Genuinely better:** no bandwidth ceiling at all (vs the 100 GB soft
-  limit), and it can deploy from a **private** repo on the free plan — the one
-  scenario GitHub Pages on Free cannot serve.
-- **Not actually a new account:** the domain's DNS is already on Cloudflare,
-  so the account exists.
-- **What it costs anyway:** a second deploy target and credential surface
-  (a Cloudflare API token or the git integration's repo access) for a site
-  whose builder, scheduler, datastore, and issue tracker are already GitHub.
-  The 500 builds/month cap is a non-issue but the extra moving part is real.
-
-Verdict: **not chosen.** At tens of text pages, GitHub Pages' soft limits are
-not a constraint, and keeping crawl→commit→deploy inside one platform with one
-token is worth more than unlimited bandwidth we will not use. Cloudflare Pages
-is the documented **fallback** if either (a) the owner wants the site live
-*before* the repo flips public without paying for Pro, or (b) Pages bandwidth
-ever becomes real. Switching later is a rebuild-free re-point: the artifact is
-a static `_site/` directory either way.
+**Not chosen:** its one advantage here is unlimited bandwidth, which tens of
+text pages do not need, and it costs a second deploy target and credential. It
+is the fallback if Pages bandwidth ever becomes a constraint. Switching is a
+re-point, because the artifact is a static `_site/` directory either way.
 
 ## 5. The single secret
 
-The model API key (OpenRouter or whichever provider R2's eval selects) lives
-as a **GitHub Actions repository secret**, e.g. `MODEL_API_KEY`, injected only
-into the summarize step's environment. Repository secrets are redacted from
-logs ([Using secrets in GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions),
+The model provider's API key is the **GitHub Actions repository secret**
+`MODEL_API_KEY`, injected only into the summarize step's environment.
+Repository secrets are redacted from logs
+([Using secrets in GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions),
 accessed 2026-08-19); limits are 100 secrets/repository, 48 KB each
 ([Understanding GitHub secret types](https://docs.github.com/en/code-security/getting-started/understanding-github-secret-types),
 accessed 2026-08-19) — we need one. It is never written to `documents/`,
-`changes/`, or `_site/`, so the public-repo flip does not expose it. No other
-secret exists in the target architecture: the site is static and the crawler
-authenticates to nothing.
+`changes/`, or `_site/`. No other secret exists: the site is static and the
+crawler authenticates to nothing.
 
-Fork-safety note for T6, since the endgame is public: "With the exception of
-`GITHUB_TOKEN`, secrets are not passed to the runner when a workflow is
-triggered from a forked repository"
+Fork safety: "With the exception of `GITHUB_TOKEN`, secrets are not passed to
+the runner when a workflow is triggered from a forked repository"
 ([using secrets in GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions),
 accessed 2026-08-19) — so a fork PR can never see `MODEL_API_KEY`; keep the
 summarize step out of any `pull_request`-triggered workflow regardless, so it
 never even attempts to run without it.
 
-## 6. Custom-domain cutover (owner-access-required throughout)
+## 6. Custom domain
 
-Current state (observed 2026-08-19): apex `inplain.ai` → A `216.198.79.65`,
-`64.29.17.65` (Vercel); `www` → CNAME `671942f11af8d056.vercel-dns-017.com`;
-nameservers already Cloudflare. Target records, from
+The DNS zone is on Cloudflare. The records, from
 [Managing a custom domain for your GitHub Pages site](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
 (accessed 2026-08-19):
 
@@ -206,23 +139,18 @@ nameservers already Cloudflare. Target records, from
   `2606:50c0:8002::153`, `2606:50c0:8003::153`
 - `www` CNAME: `amanthanvi.github.io`
 
-The same doc recommends **verifying the custom domain before adding it** (to
-prevent takeover) and notes **Enforce HTTPS** can take up to 24 h to become
-available. Because the zone is Cloudflare-managed: set the new records to
-**DNS-only (grey cloud)** at least until GitHub has issued the certificate and
-Enforce HTTPS is on. (Operational guidance, no single primary source: GitHub's
-custom-domain doc specifies records pointing directly at the Pages IPs and
-does not cover proxied setups; Cloudflare's proxy answers with its own
-certificate, which is exactly the condition that stalls issuance.)
+Keep them **DNS-only (grey cloud)**: Cloudflare's proxy answers with its own
+certificate, which can stall GitHub's. The domain is verified on the GitHub
+account, which prevents a takeover.
 
-Vercel teardown (owner dashboard): remove `inplain.ai` and `www.inplain.ai`
-from the Vercel project's Domains, then delete the project (and the Clerk
-integration with it). Do this *after* DNS has flipped and the Pages site is
-confirmed serving, so the old app — not an error page — covers propagation.
+The site's URLs are root-absolute (`/changes/…`), so it only works at the root
+of a domain, not under `amanthanvi.github.io/inplain.ai/`.
 
 ---
 
 ## 7. Recommendation and runbook
+
+Completed: this is the plan the site went live by, not work to do.
 
 **Recommendation:** GitHub Actions (scheduled crawl + build, one repo secret)
 + GitHub Pages (site + Atom feeds) on the custom domain, deployed from the crawl
@@ -274,29 +202,3 @@ No new accounts, no new platforms, $0/month in the public endgame.
     domains from the Vercel project and delete the project.
 13. Watch the next two scheduled runs end-to-end: crawl → commit → deploy,
     no CI re-trigger, no overlap.
-
-## 8. Open risks
-
-- **Schedule drift/drops:** documented best-effort behavior (§2). Accepted at
-  daily cadence; `workflow_dispatch` is the manual override. If a run is
-  dropped, nothing is lost — the next diff spans both days.
-- **60-day auto-disable of schedules in public repos:** bot commits may not
-  reset the inactivity clock. Cheap insurance: any human commit/issue activity
-  does; failing that, re-enable from the Actions tab when GitHub emails.
-- **Pages soft limits are discretionary:** 100 GB/month bandwidth and
-  10 builds/hour are "soft" — GitHub may throttle rather than hard-fail. At
-  this scale the margin is ~1000×, but a traffic spike (e.g. a viral change
-  record) is the one scenario to watch; Cloudflare Pages is the pressure
-  valve.
-- **Plan class unverified:** the API would not disclose the owner's plan. If
-  the owner is on Free (assumed), the private phase simply cannot deploy
-  Pages — the runbook already accounts for that; nothing breaks if it turns
-  out to be Pro.
-- **Secret in history:** no branch reaches the live Clerk key since the
-  2026-08-03 rewrite (re-verified 2026-09-27), but GitHub's six
-  `refs/pull/1..6/head` refs still reach pre-rewrite commits, so until step 6's
-  rotation completes, flipping public exposes the live key. The runbook
-  hard-gates on it; the risk is sequencing error, not design.
-- **Proxied-DNS vs Pages TLS:** the zone being on Cloudflare means an
-  accidental orange-cloud on the new records can stall GitHub's certificate
-  issuance. Runbook specifies DNS-only.

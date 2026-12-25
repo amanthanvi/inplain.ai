@@ -791,10 +791,7 @@
   "id": "cloudflare-privacy-a1b59e5",
   "materiality": {
     "added_chars": 19328,
-    "effective_date_change": {
-      "from": null,
-      "to": "2027-01-15"
-    },
+    "effective_date_change": null,
     "material": true,
     "reason": "added_prose_exceeds_sentence_threshold",
     "removed_chars": 18888,
@@ -802,5 +799,115 @@
   },
   "parent_commit": "2ec1d11fa2c8ffda685bc4325cc9fa131df46554",
   "schema_version": 1,
-  "source_url": "https://www.cloudflare.com/privacypolicy/"
+  "source_url": "https://www.cloudflare.com/privacypolicy/",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "An updated version of this Privacy Policy goes into effect January 15, 2027. View the updated policy here.",
+            "side": "added"
+          }
+        ],
+        "text": "A new banner at the top of the policy alerts readers that an updated version will take effect on January 15, 2027 and links to that updated policy."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Overview",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "If you have questions about these terms or anything else about Cloudflare, please don't hesitate to contact us:",
+            "side": "removed"
+          }
+        ],
+        "text": "The revision removes the prior introductory overview/navigation list and the general contact block from the top of the document."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "CLOUDFLARE’S PROMISE",
+            "side": "added"
+          },
+          {
+            "hunk": "h4",
+            "quote": "1. POLICY APPLICATION",
+            "side": "added"
+          },
+          {
+            "hunk": "h6",
+            "quote": "2. INFORMATION WE COLLECT (Categories of Data Subjects)",
+            "side": "added"
+          },
+          {
+            "hunk": "h7",
+            "quote": "3. HOW WE USE INFORMATION WE COLLECT",
+            "side": "added"
+          },
+          {
+            "hunk": "h10",
+            "quote": "4. DATA AGGREGATION",
+            "side": "added"
+          },
+          {
+            "hunk": "h11",
+            "quote": "5. INFORMATION SHARING",
+            "side": "added"
+          },
+          {
+            "hunk": "h13",
+            "quote": "6. NOTICE TO EU, UK, AND SWISS RESIDENTS",
+            "side": "added"
+          }
+        ],
+        "text": "The policy adds a “CLOUDFLARE’S PROMISE” heading and numbered section headings, including for policy application, information collected, use of information, data aggregation, information sharing, and the EU/UK/Swiss notice."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h6",
+            "quote": "Website Visitors",
+            "side": "removed"
+          },
+          {
+            "hunk": "h6",
+            "quote": "- Website Visitors",
+            "side": "added"
+          },
+          {
+            "hunk": "h5",
+            "quote": "- Attendees: Those who visit our offices or provide their information to Cloudflare or Cloudflare representatives when they attend or register to attend Cloudflare-sponsored events or other events at which Cloudflare (and/or its representatives) participates, as well as those who participate in Cloudflare’s studies such as user experience research.",
+            "side": "added"
+          }
+        ],
+        "text": "The data-subject categories were reformatted into hyphenated bullet points with indented sub-items, while retaining the same category wording."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h8",
+            "quote": "Provide, operate, maintain, improve, and promote the Websites and Services for all users of the Websites and Services;",
+            "side": "removed"
+          },
+          {
+            "hunk": "h8",
+            "quote": "- Provide, operate, maintain, improve, and promote the Websites and Services for all users of the Websites and Services;",
+            "side": "added"
+          }
+        ],
+        "text": "Lists of how Cloudflare uses information were similarly converted to hyphenated bullets without changing the listed purposes."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 13,
+      "total_hunks": 35
+    },
+    "generated_at": "2026-12-25T05:00:04Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }
