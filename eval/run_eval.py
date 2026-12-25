@@ -338,7 +338,10 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
             resp = post(url, headers=headers, json=payload, timeout=summarize.REQUEST_TIMEOUT)
         except requests.exceptions.Timeout:
             error = f"timed out after {summarize.REQUEST_TIMEOUT}s"
-        except requests.exceptions.ConnectionError as exc:
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.ChunkedEncodingError,  # dropped while the reply was read
+        ) as exc:
             error = redact(f"connection failed: {exc}")
         except requests.exceptions.RequestException as exc:
             raise CallFailed(redact(f"request failed: {exc}")) from exc

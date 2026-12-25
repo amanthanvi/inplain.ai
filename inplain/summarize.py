@@ -565,8 +565,11 @@ class ModelClient:
             )
         except requests.exceptions.Timeout as exc:
             raise ModelOutage(f"request timed out after {self.timeout}s: {exc}") from exc
-        except requests.exceptions.ConnectionError as exc:
-            raise ModelOutage(f"could not connect to the model API: {exc}") from exc
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.ChunkedEncodingError,  # dropped while the reply was read
+        ) as exc:
+            raise ModelOutage(f"the connection to the model API failed: {exc}") from exc
         except requests.exceptions.RequestException as exc:
             # An unclassified transport fault. Treated as a request error, not
             # an outage: we do not spend on a fallback for a failure mode we

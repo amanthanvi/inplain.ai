@@ -139,9 +139,10 @@ def test_408_429_5xx_timeouts_and_dropped_connections_are_retried_three_times():
     post = scripted(
         http_response(status=408),
         requests.exceptions.ConnectionError("read timed out"),
+        requests.exceptions.ChunkedEncodingError("dropped mid-reply"),
         http_response(completion()),
     )
-    assert call("google/gemini-3.8-flash", post)["attempts"] == 3
+    assert call("google/gemini-3.8-flash", post)["attempts"] == 4
 
     exhausted = scripted(http_response(status=502))
     with pytest.raises(run_eval.CallFailed, match="gave up after 3 retries"):

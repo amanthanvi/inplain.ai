@@ -475,7 +475,11 @@ class TestModelClient:
 
     @pytest.mark.parametrize(
         "exc",
-        [requests.exceptions.Timeout("slow"), requests.exceptions.ConnectionError("refused")],
+        [
+            requests.exceptions.Timeout("slow"),
+            requests.exceptions.ConnectionError("refused"),
+            requests.exceptions.ChunkedEncodingError("dropped mid-reply"),
+        ],
     )
     def test_timeout_and_connection_errors_are_outages(self, exc):
         def post(*args, **kwargs):
