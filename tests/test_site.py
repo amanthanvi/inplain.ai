@@ -530,6 +530,16 @@ def test_the_point_behind_the_headline_opens_the_page() -> None:
     assert not view["rest"]  # a deadline is only a date, and still news
 
 
+def test_an_edit_is_shown_once_and_a_new_section_number_is_not_one() -> None:
+    record = record_from_golden("constructed-negation-sell-to-share", "a" * 40, "2026-05-01")
+    said = "The Services are owned and operated by us"
+    edit = {"removed": [], "added": [f"{said}."]}
+    renumbered = {"removed": ["15. Additional Terms"], "added": ["16 Additional Terms"]}
+    record["hunks"] += [{**record["hunks"][0], "id": name, **change}
+                        for name, change in (("h7", edit), ("h8", edit), ("h9", renumbered))]
+    assert [p["title"] for p in site._change_view(record, "2026")["rest"]] == [said]
+
+
 def test_a_quote_is_looked_up_on_its_own_side() -> None:
     old = ["Legitimate interests", "Consent"]
     new = ["To train our models on your mail. " + "Filler text follows here. " * 20 + "Legitimate interests",

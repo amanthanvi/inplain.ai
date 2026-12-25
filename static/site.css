@@ -325,11 +325,11 @@ summary::after {
   margin: 0 var(--space-1);
   border: solid var(--line);
   border-width: 0 var(--stroke-2) var(--stroke-2) 0;
-  transform: rotate(45deg);
+  transform: translateY(-25%) rotate(45deg);
 }
 
 details[open] > summary::after {
-  transform: rotate(225deg);
+  transform: translateY(25%) rotate(225deg);
 }
 
 .month {

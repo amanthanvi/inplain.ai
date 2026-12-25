@@ -471,7 +471,7 @@
       "headline": "Coursera drops its 2-year limit on keeping your ID check data",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "It now keeps that data as the law allows, or until you ask it to delete it. Face data is still deleted once a check succeeds. Coursera also no longer relies on your consent for all marketing.",
+      "overview": "It now deletes that data as the law requires or when you ask, and face data once a check succeeds. Coursera also no longer relies on your consent for all marketing.",
       "points": [
         {
           "line": "No more 2-year limit on keeping the data from your ID check",

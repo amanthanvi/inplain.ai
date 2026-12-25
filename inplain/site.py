@@ -157,6 +157,7 @@ def short_date(iso: str, this_year: str = "") -> str:
 # untouched stretches cut to an ellipsis, and the uncut paragraphs sit behind a
 # <details> whenever anything was cut.
 
+FULL_MAX = 5000  # characters of an edit nothing quotes, before GitHub is the place to read it
 OPEN_ROWS = 10  # in the list of all changes, before older months are closed
 EDITS_SHOWN = 8  # on a page without a Summary, before "more edits"
 TITLE_MAX = 110  # characters of a line that has no brief to say it better
@@ -522,7 +523,8 @@ def passage(hunk: dict[str, Any], quotes: Sequence[Quote] = (), *, fresh: bool =
     if before is None and now is None:  # the same words, laid out another way
         now = escape(" ".join(_clean(hunk["added"] or hunk["removed"])))
     view = {"id": hunk["id"] if fresh else None, "before": before, "now": now, "full": None}
-    if cut_before or cut_now or parts != whole:
+    readable = quotes or sum(len(text) for _, text in whole) <= FULL_MAX
+    if readable and (cut_before or cut_now or parts != whole):
         everything = [[(0, len(text))] for _, text in whole]
         view["full"] = {
             "before": _show(whole, everything, "removed")[0],
@@ -549,13 +551,13 @@ def _edit_title(hunk: dict[str, Any]) -> str:
 
 
 def _slight(hunk: dict[str, Any]) -> bool:
-    """A minor edit, or a section title on its own."""
+    """A minor edit, or a section title or number on its own."""
     changed = "\n".join(text for kind, text in segments(hunk) if kind)
     return is_minor(hunk) or not any(map(_is_sentence, changed.split("\n")))
 
 
 def _is_sentence(text: str) -> bool:
-    return len(text) > 60 or bool(re.search(r"[.!?;:]$", text))
+    return len(text) > 60 or bool(re.search(r"[^\W\d].*[.!?;:]$", text))
 
 
 def ranked(hunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -612,6 +614,14 @@ def is_minor(hunk: dict[str, Any]) -> bool:
     """A new date, or nothing but punctuation, capitals and spacing."""
     old, new = (_letters(" ".join(hunk[side])) for side in ("removed", "added"))
     return old == new or is_date_only(hunk)
+
+
+def says_nothing_new(record: dict[str, Any]) -> bool:
+    """Only a date or punctuation, or nothing the policy didn't already say.
+    Such a change is on its company's page, and in no list or feed."""
+    brief = (record.get("summary") or {}).get("brief") or {}
+    news = any(point["new"] for point in brief.get("points", [{"new": True}]))
+    return not news or all(map(is_minor, record["hunks"]))
 
 
 def _logo(slug: str) -> str | None:
@@ -678,14 +688,12 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
         {"id": None, "title": _edit_title(hunk), "quoted": True, "text": None, "passages": [passage(hunk)]}
         for hunk in ranked(others or ([] if points else record["hunks"]))
     ]
+    edits = list({(e["title"], e["passages"][0]["before"], e["passages"][0]["now"]): e for e in edits}.values())
     news = [point for point in points if not point["minor"]]
     shown = 0 if points else EDITS_SHOWN
     lead = next((point["title"] for point in points if not point["minor"]), None)
     places = len(others) + len(cited)
-    # Only a date or punctuation, or nothing the policy didn't already say.
-    minor = all(map(is_minor, record["hunks"])) or not any(
-        point["new"] for point in brief.get("points", [{"new": True}])
-    )
+    minor = says_nothing_new(record)
     return {
         "id": record["id"],
         "url": f"/changes/{record['id']}/",
@@ -1062,9 +1070,10 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
             smaller=[c for c in items_by_company[company["slug"]] if c["minor"]],
         )
 
-    # The feeds are part of the site build (AC-8): same publish filter,
-    # same output tree, so pages and feeds can never disagree.
-    report.feeds = len(feeds.write_feeds(records=published, companies=companies, out_dir=out_dir))
+    # The feeds are part of the site build (AC-8): the changes the lists show,
+    # in the same output tree, so pages and feeds can never disagree.
+    listed = [record for record in published if not says_nothing_new(record)]
+    report.feeds = len(feeds.write_feeds(records=listed, companies=companies, out_dir=out_dir))
     return report
 
 

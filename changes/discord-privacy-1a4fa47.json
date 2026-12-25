@@ -485,7 +485,7 @@
       "headline": "Discord server owners can now make posts visible outside Discord",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "That can include search results. Discord may also collect your device's ad ID if you interact with sponsored content, and may be required to let parents see a user's recent activity. Starts December 15, 2026.",
+      "overview": "That can include search results. Discord may also collect your device's ad ID if you interact with sponsored content, and may be required to let parents see a user's recent activity. In effect from December 15, 2026.",
       "points": [
         {
           "line": "Discord's updated policy took effect December 15, 2026",

@@ -9,9 +9,9 @@ runnable standalone as ``python -m inplain.feeds``.
 Load-bearing decisions:
 
 * **The publish filter is shared.** Entries come from
-  :func:`inplain.schema.published` — the exact list the site
-  publishes, so the feeds and the pages can never disagree about what is
-  public. Suppressed records never appear.
+  :func:`inplain.schema.published`, without the changes that say nothing new
+  (:func:`inplain.site.says_nothing_new`): exactly the changes the lists show,
+  so the feeds and the pages can never disagree.
 * **Entry ids are permanent.** Each entry's ``atom:id`` is a tag URI
   (RFC 4151) built from a fixed authority, a FIXED date, and the change
   record's id: ``tag:inplain.ai,2026-08-19:change/<record-id>``. The record id
@@ -259,6 +259,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    from .site import says_nothing_new  # it imports this module
+
     args = build_parser().parse_args(argv)
     setup_cli_logging(log, args.verbose)
     root = args.root or REPO_ROOT
@@ -267,7 +269,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         records = schema.load_records(args.changes or root / "changes")
         published = schema.published(records)
         written = write_feeds(
-            records=published,
+            records=[record for record in published if not says_nothing_new(record)],
             companies=feed_companies(catalog, published),
             out_dir=args.out or root / "_site",
         )

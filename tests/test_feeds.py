@@ -108,9 +108,10 @@ def write_feed_inputs(root: Path, records: dict[str, dict]) -> None:
     )
 
 
-# Global feed order: newest first, exactly schema.published's order.
-GLOBAL_ORDER = ("hostile", "script", "injection", "wholesale", "effdate", "negation")
-EXAMPLE_ORDER = ("hostile", "injection", "wholesale", "effdate", "negation")
+# Global feed order: newest first, as in the lists. "effdate" is only a new
+# date, so it is in neither.
+GLOBAL_ORDER = ("hostile", "script", "injection", "wholesale", "negation")
+EXAMPLE_ORDER = ("hostile", "injection", "wholesale", "negation")
 
 
 @pytest.fixture(scope="module")
@@ -421,7 +422,7 @@ def test_cli_generates_feeds_standalone(
     assert "feeds=4 published=6" in capsys.readouterr().out
     parsed = feedparser.parse((tmp_path / "_site" / "feed.xml").read_bytes())
     assert not parsed.bozo
-    assert len(parsed.entries) == 6
+    assert len(parsed.entries) == len(GLOBAL_ORDER)
 
 
 def test_cli_exits_2_on_invalid_record(
