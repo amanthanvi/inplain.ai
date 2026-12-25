@@ -9,14 +9,20 @@
 {%- for doc in company.docs if doc.source_url %}
 <li><a href="{{ doc.source_url }}" rel="external">{{ doc.title }}</a></li>
 {%- endfor %}
-<li><a href="{{ page.company_feed.href }}" type="application/atom+xml">RSS</a></li>
 </ul>
 </div>
 </header>
 {%- if items %}
 <h2 class="sr">Changes</h2>
 {{ m.rows(items, named=false) }}
-{%- else %}
+{%- elif not smaller %}
 <p>Nothing has changed since <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
 {%- endif %}
+{%- if smaller %}
+<details class="month"{% if not items %} open{% endif %}>
+<summary><h2>Smaller edits</h2> <span>{{ smaller | length }}</span></summary>
+{{ m.rows(smaller, named=false) }}
+</details>
+{%- endif %}
+<p class="more"><a href="{{ page.company_feed.href }}" type="application/atom+xml">RSS for {{ company.name }}</a></p>
 {% endblock %}

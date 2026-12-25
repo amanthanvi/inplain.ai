@@ -153,10 +153,9 @@ def short_date(iso: str, this_year: str = "") -> str:
 #
 # A Hunk holds whole paragraphs, old and new. A reader wants the few words
 # that differ, once. So an edited paragraph renders as one redline with the
-# untouched stretches cut to an ellipsis, and the uncut passage sits behind a
+# untouched stretches cut to an ellipsis, and the uncut paragraphs sit behind a
 # <details> whenever anything was cut.
 
-REPEAT_MAX = 8000  # a longer whole passage is in the page once
 EDITS_SHOWN = 8  # on a page without a Summary, before "more edits"
 TITLE_MAX = 110  # characters of a line that has no brief to say it better
 BETWEEN = 40  # the most untouched text that two edits read across as one
@@ -396,9 +395,9 @@ def _choose(parts: list[Segment], quotes: Sequence[Quote], cut: Cut) -> list[lis
             continue
         if chosen[i]:
             chosen[i] = [(max(0, a - cut.context), min(len(text), b + cut.context)) for a, b in chosen[i]]
-        if i and any(a == 0 for a, _ in chosen[i - 1]) and any(b == len(parts[i - 1][1]) for _, b in chosen[i - 1]):
+        if i and any(b == len(parts[i - 1][1]) for _, b in chosen[i - 1]) and any(a == 0 for a, _ in chosen[i - 1]):
             chosen[i].append((0, min(len(text), cut.context)))
-        if i + 1 < len(parts) and any(a == 0 for a, _ in chosen[i + 1]):
+        if i + 1 < len(parts) and any(not re.search(r"\w", parts[i + 1][1][:a]) for a, _ in chosen[i + 1]):
             chosen[i].append((max(0, len(text) - cut.context), len(text)))
     return chosen
 
@@ -456,22 +455,56 @@ def _whole_words(text: str, spans: list[tuple[int, int]]) -> list[tuple[int, int
     return out
 
 
+def _alike(one: str, other: str) -> float:
+    """The share of the longer line's words that both lines have."""
+    mine, yours = (set(re.findall(r"\w+", line.casefold())) for line in (one, other))
+    return len(mine & yours) / max(len(mine), len(yours), 1)
+
+
+def _quoted_lines(hunk: dict[str, Any], quotes: Sequence[Quote]) -> dict[str, Any]:
+    """A Hunk without the paragraphs a Claim doesn't quote. One Hunk can be a
+    whole policy, and a reader who opens a Claim wants the paragraph it is
+    about: the quoted one, and the one on the other Side it was or became."""
+    lines = {side: _clean(hunk[side]) for side in ("removed", "added")}
+    keep: dict[str, set[int]] = {"removed": set(), "added": set()}
+    for side, quote in quotes:
+        span = _find("\n".join(lines[side]), quote)
+        at = 0
+        for index, line in enumerate(lines[side]):
+            if span and at < span[1] and span[0] < at + len(line):
+                keep[side].add(index)
+            at += len(line) + 1
+    if not any(keep.values()):
+        return hunk
+    pairs = {("removed", "added"): set(keep["removed"]), ("added", "removed"): set(keep["added"])}
+    for (side, other), quoted in pairs.items():
+        for index in quoted:
+            match = max(
+                range(len(lines[other])),
+                key=lambda n: _alike(lines[side][index], lines[other][n]),
+                default=None,
+            )
+            if match is not None and _alike(lines[side][index], lines[other][match]) >= WORD_MARK_MIN_SIMILARITY:
+                keep[other].add(match)
+    return {**hunk, **{side: [lines[side][n] for n in sorted(keep[side])] for side in lines}}
+
+
 def passage(hunk: dict[str, Any], quotes: Sequence[Quote] = (), *, fresh: bool = True) -> dict[str, Any]:
     """A Hunk as its Before and its Now, cut to what is worth reading, with
-    the whole of both when anything was left out."""
+    those paragraphs in full when anything was left out of them."""
+    hunk = _quoted_lines(hunk, quotes)
     whole = segments(hunk)
     parts = whole if is_minor(hunk) else _settle(whole)
     chosen = _choose(parts, quotes, PAGE)
     before, cut_before = _show(parts, chosen, "removed")
     now, cut_now = _show(parts, chosen, "added")
-    view = {"id": hunk["id"] if fresh else None, "before": before, "now": now, "full": None, "see": None}
+    view = {"id": hunk["id"] if fresh else None, "before": before, "now": now, "full": None}
     if cut_before or cut_now or parts != whole:
         everything = [[(0, len(text))] for _, text in whole]
-        full = {side: _show(whole, everything, side)[0] for side in ("removed", "added")}
-        if fresh or sum(len(text or "") for text in full.values()) <= REPEAT_MAX:
-            view["full"] = {"before": full["removed"], "now": full["added"]}
-        else:
-            view["see"] = hunk["id"]
+        view["full"] = {
+            "before": _show(whole, everything, "removed")[0],
+            "now": _show(whole, everything, "added")[0],
+        }
     return view
 
 
@@ -564,22 +597,28 @@ def _logo(slug: str) -> str | None:
 
 def _points(record: dict[str, Any]) -> tuple[list[dict[str, Any]], set[str]]:
     """The Summary as lines to open: each Claim with the passages that prove
-    it, cut around the words it quotes. A Claim about a minor Hunk, or one the
-    brief found was not new, goes last. Returns the points and the ids of the Hunks they cite."""
+    it, cut around the words it quotes. The one the headline is about comes
+    first. One the brief found was not new, or with no brief one about a minor
+    Hunk, goes last. Returns the points and the ids of the Hunks they cite."""
     hunks = {hunk["id"]: hunk for hunk in record["hunks"]}
     summary = record.get("summary") or {}
-    lines = (summary.get("brief") or {}).get("points")
+    brief = summary.get("brief") or {}
+    lines = brief.get("points")
     points: list[dict[str, Any]] = []
     cited: set[str] = set()
     bullets = [
         (
-            all(is_minor(hunks[c["hunk"]]) for c in bullet["citations"])
-            or bool(lines and not lines[number]["new"]),
+            not lines[number]["new"]
+            if lines
+            else all(is_minor(hunks[c["hunk"]]) for c in bullet["citations"]),
             number,
             bullet,
         )
         for number, bullet in enumerate(summary.get("bullets", []))
     ]
+    if lines:
+        about = [_alike(line["line"], brief["headline"]) if line["new"] else -1 for line in lines]
+        bullets.insert(0, bullets.pop(about.index(max(about))))
     for minor, number, bullet in sorted(bullets, key=lambda item: item[0]):
         quotes: dict[str, list[Quote]] = {}
         for citation in bullet["citations"]:
@@ -611,7 +650,7 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
     worded = [h for h in record["hunks"] if not spacing_only(h["removed"], h["added"])]
     others = [h for h in worded if h["id"] not in cited and any(kind for kind, _ in segments(h))]
     edits = [
-        {"id": None, "title": _edit_title(hunk), "text": None, "passages": [passage(hunk)]}
+        {"id": None, "title": _edit_title(hunk), "quoted": True, "text": None, "passages": [passage(hunk)]}
         for hunk in ranked(others or ([] if points else record["hunks"]))
     ]
     news = [point for point in points if not point["minor"]]
@@ -650,7 +689,10 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
 
 
 def _company_views(
-    catalog: list[dict[str, Any]], published: list[dict[str, Any]], this_year: str
+    catalog: list[dict[str, Any]],
+    published: list[dict[str, Any]],
+    changes: list[dict[str, Any]],
+    this_year: str,
 ) -> list[dict[str, Any]]:
     """One view per company: the union of catalog entries and companies that
     appear in published records (a company dropped from the catalog keeps its
@@ -696,8 +738,10 @@ def _company_views(
             for doc, url in sorted(company["doc_urls"].items())
         ]
         company["doc_list"] = ", ".join(doc["title"] for doc in company["docs"])
-        company["change_count"] = len(company["records"])
-        latest = max(last_changed.values(), default=None)
+        # The same changes the lists show, so the numbers agree.
+        news = [c["date"] for c in changes if c["company"] == company["slug"] and not c["minor"]]
+        company["change_count"] = len(news)
+        latest = max(news, default=None)
         company["latest"] = latest
         company["latest_short"] = short_date(latest, this_year) if latest else "—"
     return [companies[slug] for slug in sorted(companies)]
@@ -799,7 +843,7 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
     flips = undone(published)
     for change in changes:
         change["important"] = change["important"] and change["id"] not in flips
-    companies = _company_views(catalog, published, this_year)
+    companies = _company_views(catalog, published, changes, this_year)
     # Listings read alphabetically by name ("Amazon Web Services" files
     # under A, not under its slug "aws"); the slug breaks ties.
     by_name = sorted(companies, key=lambda c: (c["name"].casefold(), c["slug"]))
@@ -946,9 +990,7 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
         write_page(
             f"changes/{change['id']}/index.html",
             "change.html",
-            title=(
-                f"{change['name']}, {change['date_long']} ({change['commit']}) | inplain.ai"
-            ),
+            title=f"{change['headline']} ({change['date_long']}) | inplain.ai",
             nav="changes",
             description=description,
             share={
@@ -974,7 +1016,8 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
             },
             site=site,
             company=company,
-            items=items_by_company[company["slug"]],
+            items=[c for c in items_by_company[company["slug"]] if not c["minor"]],
+            smaller=[c for c in items_by_company[company["slug"]] if c["minor"]],
         )
 
     # The feeds are part of the site build (AC-8): same publish filter,

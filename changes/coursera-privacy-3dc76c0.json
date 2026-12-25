@@ -478,6 +478,10 @@
           "new": true
         },
         {
+          "line": "Only promotional texts always need your consent now, not all marketing",
+          "new": true
+        },
+        {
           "line": "Udemy, Inc. becomes Coursera Learning Group Inc. on January 1, 2027",
           "new": true
         },
@@ -522,6 +526,21 @@
           }
         ],
         "text": "Coursera no longer sets a two-year limit on keeping identity-check data. Biometric facial data is still deleted once verification succeeds, but the outer limit is now applicable law instead of two years after collection."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "to market the products and Services of Coursera’s affiliates (including Udemy, Inc.) to you. | With your consent",
+            "side": "removed"
+          },
+          {
+            "hunk": "h4",
+            "quote": "Your consent for promotional text messages, and our legitimate interests in running and growing our business; or your consent, where the law requires it, for other marketing.",
+            "side": "added"
+          }
+        ],
+        "text": "Coursera no longer relies on your consent for all marketing. It still asks for consent to send promotional texts; for other marketing it relies on its business interests, or on your consent where the law requires it. You can still opt out."
       },
       {
         "citations": [

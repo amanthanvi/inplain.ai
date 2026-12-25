@@ -49,7 +49,7 @@
 {#- One point, closed: a line. Open: the detail, then the policy's words. -#}
 {% macro point(p, open=false) -%}
 <details class="point"{% if p.id %} id="{{ p.id }}"{% endif %}{% if open %} open{% endif %}>
-<summary>{{ p.title }}</summary>
+<summary{% if p.quoted %} class="words"{% endif %}>{{ p.title }}</summary>
 {%- if p.text and p.text.rstrip(".") != p.title %}
 <p>{{ p.text }}</p>
 {%- endif %}
@@ -61,8 +61,6 @@
 <summary>Full passage</summary>
 {{ sides(passage.full.before, passage.full.now) }}
 </details>
-{%- elif passage.see %}
-<p class="see"><a href="#{{ passage.see }}">Full passage</a></p>
 {%- endif %}
 </div>
 {%- endfor %}

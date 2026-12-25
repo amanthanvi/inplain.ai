@@ -500,6 +500,36 @@ def test_every_point_opens_to_the_words_it_quotes(built: SimpleNamespace) -> Non
     assert seen > 5
 
 
+def test_a_point_opens_the_paragraph_it_quotes_not_the_whole_policy() -> None:
+    """A Hunk can be a whole policy, and then a quote sat in a wall of text."""
+    other = [f"Section {n} covers something else entirely, item {n}." for n in range(300)]
+    old = "Face data is deleted after the check and in any event no later than 2 years after collection."
+    new = "Face data is deleted after the check or in any event in accordance with applicable law."
+    view = site.passage(
+        hunk([*other, old], [new, *(line.upper() + " Rewritten." for line in other)]),
+        [("removed", "no later than 2 years after collection")],
+    )
+    assert letters(view["full"]["before"]) == plain(old) and letters(view["full"]["now"]) == plain(new)
+
+
+def test_the_point_behind_the_headline_opens_the_page() -> None:
+    record = record_from_golden("constructed-negation-sell-to-share", "a" * 40, "2026-05-01")
+    said = record["summary"]["bullets"][0]
+    dated = {**said, "text": "New date.", "citations": [{"hunk": "h9", "side": "added", "quote": "May 2, 2026"}]}
+    record["hunks"].append({**record["hunks"][0], "id": "h9", "removed": ["Opt out by May 1, 2026."],
+                            "added": ["Opt out by May 2, 2026."]})
+    record["summary"]["bullets"] = [said, dated, said]
+    record["summary"]["brief"] = {
+        "headline": "Example can now share your data", "overview": "", "important": True,
+        "points": [{"line": "Example says who its partners are", "new": True},
+                   {"line": "You have until May 2, 2026 to opt out", "new": True},
+                   {"line": "Example can share your data with anyone", "new": True}],
+    }
+    view = site._change_view(record, "2026")
+    assert [point["id"] for point in view["points"]] == ["claim-3", "claim-1", "claim-2"]
+    assert not view["rest"]  # a deadline is only a date, and still news
+
+
 def test_a_quote_is_looked_up_on_its_own_side() -> None:
     old = ["Legitimate interests", "Consent"]
     new = ["To train our models on your mail. " + "Filler text follows here. " * 20 + "Legitimate interests",
@@ -508,10 +538,14 @@ def test_a_quote_is_looked_up_on_its_own_side() -> None:
     assert "To train our models" in now
 
 
-def test_nothing_is_cut_without_the_whole_passage_in_the_page(built: SimpleNamespace) -> None:
+def test_an_edit_nothing_quotes_is_in_the_page_in_full(built: SimpleNamespace) -> None:
     for record in schema.published(schema.load_records(built.root / "changes")):
         page = built.pages[f"changes/{record['id']}/index.html"]
+        bullets = (record.get("summary") or {}).get("bullets", [])
+        quoted = {citation["hunk"] for bullet in bullets for citation in bullet["citations"]}
         for h in record["hunks"]:
+            if h["id"] in quoted:
+                continue
             view = site.passage(h)
             whole = view["full"] or view
             for side, label in (("removed", "before"), ("added", "now")):
@@ -647,9 +681,12 @@ def test_company_page_documents_and_history(built: SimpleNamespace) -> None:
         assert built.records[key]["id"] in html
     assert built.records["script"]["id"] not in html  # other company's change
     counts = built.pages["companies/index.html"]
-    for slug, name, count in (("example", "Example", 4), ("other", "Other Co", 1)):
+    listed = built.pages["changes/index.html"]
+    for slug, name, count in (("example", "Example", 3), ("other", "Other Co", 1)):
         row = counts[counts.index(f'href="/companies/{slug}/">{name}</a>') :]
         assert f'<td class="num">{count}</td>' in row[: row.index("</tr>")]
+        assert listed.count(f'href="/changes/{slug}-') == count  # one number everywhere
+    assert html.index("Smaller edits") < html.index(built.records["effdate"]["id"])  # a new date only
 
 
 def test_about_page_says_who_writes_and_what_can_go_wrong(built: SimpleNamespace) -> None:
