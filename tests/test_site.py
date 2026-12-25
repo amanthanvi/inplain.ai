@@ -893,6 +893,19 @@ def test_a_rendering_failure_leaves_the_previous_site(
     assert not (tmp_path / "._site.tmp").exists(), "no half-built tree is left behind"
 
 
+def test_a_quote_the_policy_does_not_contain_fails_the_whole_build(
+    tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    """A hand edit skips the summarizer's gate, so the build applies it too."""
+    records = make_records()
+    record = next(r for r in records.values() if r.get("summary"))
+    record["summary"]["bullets"][0]["citations"][0]["quote"] = "words nobody published"
+    write_inputs(tmp_path, records)
+    assert site.main(["--root", str(tmp_path)]) == 2
+    assert record["id"] in capsys.readouterr().err
+    assert not (tmp_path / "_site").exists()
+
+
 def test_an_output_dir_holding_the_inputs_is_refused(tmp_path: Path) -> None:
     """`--out .` would delete the working tree on the swap."""
     write_inputs(tmp_path, make_records())

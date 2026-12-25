@@ -14,16 +14,12 @@ With D built into the site (#39) and confirmed, the generator
 (last present at 14eb71e). What remains is the record: this file, the
 screenshots, and the sample data, which `tests/test_detect.py` still reads.
 
-**The data.** `sample-hunks.json` is Google's privacy policy, first-party
-archived version 2026-04-02 against the version live on 2026-08-03,
-extracted exactly as the pipeline does: 18 Hunks, including replaced
-paragraphs of roughly 550 to 1,000 characters that differ by a handful of
-words. The
-Summary in `build.py` was hand-written in the shape `summarize.py` emits, and
-every Citation was checked against its Side before a page was written, the way
-the product checks them. The homepage is rendered in its empty state, which
-is the launch state; the Company page and the Change record index carry the
-one record.
+**The data.** `sample-previous.txt` and `sample-current.txt` are Google's
+privacy policy, the first-party archived version of 2026-04-02 against the
+version live on 2026-08-03, extracted exactly as the pipeline does: 18 Hunks,
+including replaced paragraphs of roughly 550 to 1,000 characters that differ by
+a handful of words. The Summary in the screenshots was hand-written, not model
+output, and every Citation in it was checked against its Side.
 
 ## The directions
 
@@ -45,12 +41,6 @@ The screenshots under `screenshots/` were taken with Playwright driving
 Chrome at 1280px and 390px, light and dark, from the generated pages. They
 are the record the blind panel judged.
 
-## Word-level marks
-
-`build.py` also contained the candidate build-time computation for word-level
-marks (`word_spans`): a token diff of a Hunk's removed text against its
-added text, expressed as character offsets in G1's reserved shape, applied
-only when the two sides align (similarity 0.5 or better). Marks are
-presentation; Citations keep validating against whole lines on their Side.
-`wordmarks.html` in each direction showed passages 2 and 6 without and with
-them. The shipped version lives in `inplain/site.py` (`word_spans`). This fed [#38](https://github.com/amanthanvi/inplain.ai/issues/38).
+The `*-wordmarks-*` files show passages 2 and 6 without and with word-level
+marks ([#38](https://github.com/amanthanvi/inplain.ai/issues/38)). The shipped
+version is `word_spans` in `inplain/site.py`.

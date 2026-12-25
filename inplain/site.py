@@ -64,6 +64,7 @@ from markupsafe import Markup, escape
 from . import REPO_ROOT, schema, setup_cli_logging
 from .detect import spacing_only
 from .schema import SchemaError, load_catalog
+from .summarize import citation_failure
 
 log = logging.getLogger("inplain.site")
 
@@ -833,6 +834,16 @@ def build_site(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> Build
     return report
 
 
+def _check_citations(record: dict[str, Any]) -> None:
+    """SPEC §3 where it counts, at publication: the summarizer gates what the
+    model writes, but a record can also be edited by hand."""
+    hunks = {hunk["id"]: hunk for hunk in record["hunks"]}
+    for bullet in (record.get("summary") or {}).get("bullets", ()):
+        for citation in bullet["citations"]:
+            if reason := citation_failure(citation, hunks):
+                raise SchemaError(f"{record['id']}: {reason}: {citation['quote'][:80]!r}")
+
+
 def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildReport:
     # Imported here, not at module top: feeds.py imports SITE_URL and
     # doc_title from this module, so it must be fully initialised first.
@@ -843,6 +854,8 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
     catalog = load_catalog(catalog_path)
     records = schema.load_records(changes_dir)
     published = schema.published(records)
+    for record in published:
+        _check_citations(record)
 
     report = BuildReport(
         published=len(published),

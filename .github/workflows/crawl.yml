@@ -255,7 +255,7 @@ jobs:
             *) archive="unknown, check the run" ;;
           esac
           case "$SUMMARIZE_FAILED/$SUMMARIES_PUSH" in
-            true/success) summaries="failed, so some records have no summary" ;;
+            true/success) summaries="failed, so some records have no summary or the primary model was withdrawn" ;;
             true/failure | true/skipped) summaries="failed, and any that were written were not pushed" ;;
             true/*) summaries="failed, check the run for any that were written" ;;
             skipped/*) summaries="skipped, the MODEL_API_KEY secret is not set" ;;
@@ -279,7 +279,7 @@ jobs:
 
           Close this issue once one run after the latest alert here has done all of this:
           - pushed the archive
-          - run summarize, with \`failed=0\` and no \`aborted\` or \`capped\` in its report, and \`written\` above 0 if any alert on this issue says summaries failed
+          - run summarize, with \`failed=0\` and no \`aborted\`, \`capped\` or \`withdrawn\` in its report, and \`written\` above 0 if any alert on this issue says summaries failed
           - deployed the site
 
           A green run alone is not proof, because it stays green when summaries fail or are skipped. See docs/operations.md."
