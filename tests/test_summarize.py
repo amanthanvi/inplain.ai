@@ -441,6 +441,9 @@ class TestModelClient:
             (http_response({"error": {"code": 429}, "choices": None}), ModelOutage),
             (http_response({"error": {"code": 400, "message": "x"}}), ModelRequestError),
             (http_response({"error": {"message": "no code"}}), ModelReplyError),
+            # not HTTP statuses: a vendor's own code, and a string
+            (http_response({"error": {"code": 1301}}), ModelReplyError),
+            (http_response({"error": {"code": "429"}}), ModelReplyError),
             (http_response(text="<html>gateway</html>"), ModelReplyError),
             (http_response(text="[" * 100_000), ModelReplyError),
             *[
@@ -453,6 +456,10 @@ class TestModelClient:
         with pytest.raises(error) as caught:
             self._client(scripted(answer)).complete(MODEL, "s", "u")
         assert caught.type is error
+
+    def test_a_reply_that_also_carries_an_error_is_kept(self):
+        post = scripted(http_response({**completion_body("reply"), "error": {"code": 502}}))
+        assert self._client(post).complete(MODEL, "s", "u") == "reply"
 
     @pytest.mark.parametrize(
         ("status", "message"),

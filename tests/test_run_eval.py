@@ -220,6 +220,17 @@ def test_the_key_never_reaches_an_error_or_the_results(key):
     assert "[key]" in str(info.value)
 
 
+@pytest.mark.parametrize("status", [200, 400])
+def test_a_key_the_provider_echoes_is_redacted_before_the_text_is_cut(status):
+    body = {"error": {"code": "bad", "message": "x" * 250 + "sk-" + "s" * 60}}
+    with pytest.raises(run_eval.CallFailed) as info:
+        run_eval.call_model(
+            "openrouter", "sk-" + "s" * 60, "x-ai/grok-4.7", "p",
+            scripted(http_response(body, status=status)),
+        )
+    assert "sk-" not in str(info.value)
+
+
 def test_a_wrong_typed_hunk_id_drops_its_claim_alone_as_in_production():
     entries = run_eval.load_golden(limit=1)
     reply = '{"bullets": [{"text": "t", "citations": [{"hunk": ["h1"], "side": "added", "quote": "q"}]}]}'
@@ -258,6 +269,19 @@ def test_a_results_directory_of_another_method_is_refused_before_any_call(
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
     monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
     with pytest.raises(SystemExit, match="another method"):
+        run_eval.main(["--out", str(tmp_path), "--pass", "2", "--model", "x-ai/grok-4.7"])
+
+
+def test_a_pass_with_other_request_settings_is_refused_before_any_call(tmp_path, monkeypatch):
+    recorded = {
+        "pass": 1,
+        "method": run_eval.METHODS["openrouter"],
+        "models": {"x-ai/grok-4.7": {"request": {"provider": {"order": ["other"]}}}},
+    }
+    run_eval.write_json(tmp_path / "pass1.json", recorded)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
+    with pytest.raises(SystemExit, match="other request settings"):
         run_eval.main(["--out", str(tmp_path), "--pass", "2", "--model", "x-ai/grok-4.7"])
 
 

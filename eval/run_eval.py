@@ -38,11 +38,13 @@ Metrics:
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sys
 import time
 from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -82,8 +84,10 @@ PROVIDER_PINS = {
 # Models that get no `temperature`: they return 400 for non-default sampling.
 NO_TEMPERATURE = frozenset({"openai/gpt-6-luna", "anthropic/claude-sonnet-5"})
 
+_PROMPT = summarize.SYSTEM_PROMPT + summarize.USER_TEMPLATE + summarize._PARTIAL_NOTE
 _METHOD = (
-    "inplain/summarize.py SYSTEM_PROMPT + build_prompt over select_hunks "
+    "inplain/summarize.py SYSTEM_PROMPT + build_prompt "
+    f"(sha256 {hashlib.sha256(_PROMPT.encode()).hexdigest()[:12]}) over select_hunks "
     f"(HUNK_CHAR_BUDGET {summarize.HUNK_CHAR_BUDGET}), scored by parse_bullets + "
     "review_bullets against the Hunks shown; temperature 0%s, "
     f"max_tokens {summarize.MAX_OUTPUT_TOKENS}, "
@@ -256,6 +260,13 @@ def build_request(provider: str, api_key: str, model: str,
     return OPENROUTER_URL, {"Authorization": f"Bearer {api_key}"}, payload
 
 
+def recorded_request(provider: str, model: str) -> dict[str, Any]:
+    """The request settings a pass file stores for ``model``: no text, no key."""
+    _, _, request = build_request(provider, "", model, "")
+    del request["messages"]
+    return request
+
+
 class CallFailed(Exception):
     """No usable reply: a non-retryable HTTP error, retries exhausted, or an
     unexpected body. The entry scores as a parse failure: every claim
@@ -295,7 +306,7 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
             latency = time.monotonic() - started
             status = summarize.answer_status(resp)
             if status < 400:
-                return {**read_response(provider, resp, latency), "attempts": attempt}
+                return {**read_response(provider, resp, latency, redact), "attempts": attempt}
             if status in (401, 402):
                 # Bad key or no credit: every later call fails the same way.
                 # Stop before this model's pass is recorded as all failures.
@@ -303,7 +314,7 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
                                  "check the key and credit, nothing was recorded "
                                  "for this model")
             if status not in (408, 429) and status < 500:
-                raise CallFailed(redact(f"HTTP {status}: {resp.text[:300]}"))
+                raise CallFailed(f"HTTP {status}: {redact(resp.text)[:300]}")
             error = f"HTTP {status}"
         if backoff is None:
             break
@@ -312,7 +323,9 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
     raise CallFailed(f"{error}; gave up after {len(RETRY_BACKOFF)} retries")
 
 
-def read_response(provider: str, resp: Any, latency: float) -> dict[str, Any]:
+def read_response(
+    provider: str, resp: Any, latency: float, redact: Callable[[str], str]
+) -> dict[str, Any]:
     try:
         body = resp.json()
     except (ValueError, RecursionError) as exc:
@@ -325,7 +338,9 @@ def read_response(provider: str, resp: Any, latency: float) -> dict[str, Any]:
         served, finish = body.get("provider", provider), choice.get("finish_reason")
         usage = body.get("usage")
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
-        raise CallFailed(f"unexpected response shape: {exc}: {str(body)[:300]}") from exc
+        raise CallFailed(
+            f"unexpected response shape: {exc}: {redact(str(body))[:300]}"
+        ) from exc
     return {
         "served_provider": served,
         "usage": usage,
@@ -492,12 +507,10 @@ def record_pass(out: Path, number: int, provider: str, model: str,
     """Add one model's calls to pass<N>.json, then rebuild aggregate.json from
     every pass file in ``out``."""
     recorded = read_pass(out, number, provider)
-    _, _, request = build_request(provider, "", model, "")
-    del request["messages"]
     recorded["models"][model] = {
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "transport": provider,
-        "request": request,
+        "request": recorded_request(provider, model),
         "summary": summarize_calls(calls),
         "calls": calls,
     }
@@ -575,6 +588,16 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(
             f"{pass_path(out, args.pass_number)} already records {', '.join(already)}. "
             "A pass is never overwritten: use another --pass or --out."
+        )
+    changed = sorted({
+        m for path in out.glob("pass*.json")
+        for m, result in json.loads(path.read_text(encoding="utf-8"))["models"].items()
+        if m in models and result["request"] != recorded_request(provider, m)
+    })
+    if changed and not args.limit:
+        raise SystemExit(
+            f"{out} holds {', '.join(changed)} measured with other request settings: "
+            "use another --out."
         )
     unrecorded, recorded = [], []
     for model in models:

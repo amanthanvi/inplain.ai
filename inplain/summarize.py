@@ -409,7 +409,7 @@ def answer_status(response: requests.Response) -> int:
             code = body["error"]["code"]
         except (ValueError, RecursionError, LookupError, TypeError):
             return response.status_code
-        if type(code) is int and code >= 400 and not body.get("choices"):
+        if type(code) is int and 400 <= code < 600 and not body.get("choices"):
             return code
     return response.status_code
 
