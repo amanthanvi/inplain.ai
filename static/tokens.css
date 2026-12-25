@@ -37,6 +37,7 @@
   --font-theirs: Literata, Georgia, serif;
 
   /* Type scale, whole pixels. A size not on this scale is a bug. */
+  --text-xs: 11px;   /* a missing icon's initial                       */
   --text-sm: 14px;   /* dates, links beside a title, table heads, footer */
   --text-base: 16px; /* everything read                                  */
   --text-lg: 18px;   /* month headings                                   */
@@ -56,7 +57,6 @@
   --page: 720px;
 
   /* ------------------------------------------------------ spacing -- */
-  --space-0: 2px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -71,11 +71,9 @@
   --underline-offset: 3px;
   --radius-sm: 4px;
   --radius-md: 8px;
-  --logo-md: 32px;
+  --logo-sm: 20px;
   --logo-lg: 40px;
   --bar: 52px;       /* masthead height */
-  --gutter-mark: 1.4ch;
-  --clamp-lines: 2;
 
   --z-overlay: 100; /* skip link */
 
@@ -88,15 +86,16 @@
 
   /* ------------------------ LIGHT palette, designed on paper #ffffff -- */
   --paper: #ffffff;
-  --ink: #171717;       /* 17.93:1; 14.37:1 on --new */
+  --ink: #171717;       /* 17.93:1; 16.57:1 on --new-soft */
   --soft: #454545;      /*  9.59:1 */
-  --muted: #666666;     /*  5.74:1; 4.60:1 on --new, 5.31:1 on --new-soft */
+  --muted: #666666;     /*  5.74:1 */
   --rule: #e4e4e4;      /* decorative rules only */
   --line: #8f8f8f;      /* link underlines, 3.23:1 */
   --focus-ring: #1a5fd0; /* 5.85:1 */
 
   /* The highlighter: new words. Removed words are struck and muted. */
   --new: #ffe58a;
+  --new-ink: #171717;   /* 14.37:1 on --new */
   --new-soft: #fff6d6;  /* the ground of a wholly new passage */
 }
 
@@ -106,13 +105,14 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #111111;
-    --ink: #ededed;     /* 16.13:1; 7.37:1 on --new */
+    --ink: #ededed;     /* 16.13:1; 13.24:1 on --new-soft */
     --soft: #c2c2c2;    /* 10.60:1 */
-    --muted: #9b9b9b;   /*  6.79:1; 3.10:1 on --new (underline only), 5.58:1 on --new-soft */
+    --muted: #9b9b9b;   /*  6.79:1 */
     --rule: #2b2b2b;
     --line: #6e6e6e;    /*  3.70:1 */
     --focus-ring: #8ab8ff;
-    --new: #5c4a00;
+    --new: #46390f;
+    --new-ink: #ffe9a8; /* 9.43:1 on --new */
     --new-soft: #2a2408;
   }
 }

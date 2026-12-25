@@ -145,7 +145,7 @@ The current direction is "a tool, not a tour": `docs/decisions/G2-tool-not-tour.
 earlier prototypes are in `prototypes/`.
 Non-negotiable floor, from measured failures in v0.2.0:
 
-- Colour is never the only cue on a diff. Strike and underline on edited words,
+- Colour is never the only cue on a diff. Strike and bold on edited words,
   `+`/`−` on whole passages, and text labels always.
 - Visible `:focus-visible` on every interactive element, ≥3:1.
 - Citation controls meet AA. In v0.2.0 the primary summary→evidence control was
@@ -192,7 +192,7 @@ Non-negotiable floor, from measured failures in v0.2.0:
 - ~~Whether word-level intra-line highlighting ships in v1~~ — **re-decided
   2026-09-27: yes, at launch.** Spans are computed at build time in
   `inplain/site.py` from a Hunk's removed and added text and rendered as
-  `<del>`/`<ins>` inside the stacked lines (strike and underline, never colour
+  `<del>`/`<ins>` in one redline (strike and bold, never colour
   alone); records are untouched, `word_spans` stays `null` at
   `schema_version` 1, and Citations still validate against whole lines on
   their Side. Provisional under the owner's delegation; see issue #38 and

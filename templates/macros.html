@@ -1,34 +1,19 @@
-{#- Shared markup. The sans is ours; the serif is the policy's own words.
-
-    An edited passage reads like a marked-up contract: removed words are
-    struck, added words are highlighted and underlined. Colour is never the
-    only cue (SPEC §9): the strike and the underline stay without it, a whole
-    added or removed passage carries a `+`/`−` gutter mark, and hidden
-    "Added:"/"Removed:" labels say it to assistive tech. -#}
+{#- Shared markup. The sans is ours; the serif is the policy's own words,
+    marked up like a contract (docs/decisions/G2-tool-not-tour.md). -#}
 
 {#- Decorative: the Company's name is always beside it in text. -#}
-{% macro logo(company_name, src, size="md") -%}
+{% macro logo(company_name, src, size) -%}
 {% if src %}<img class="logo logo-{{ size }}" src="{{ src }}" alt="" width="48" height="48" decoding="async">{% else %}<span class="logo logo-{{ size }}" aria-hidden="true">{{ company_name[:1] }}</span>{% endif %}
 {%- endmacro %}
 
-{% macro block(b) -%}
-{% if b.side == "added" %}<div class="ln ad"><span class="mk" aria-hidden="true">+</span><span class="sr">Added:</span> <span class="tx">{{ b.text }}</span></div>
-{%- elif b.side == "removed" %}<div class="ln rm"><span class="mk" aria-hidden="true">−</span><span class="sr">Removed:</span> <span class="tx">{{ b.text }}</span></div>
-{%- else %}<p class="redline">{{ b.text }}</p>{% endif %}
-{%- endmacro %}
-
-{#- One Hunk: what changed, and the uncut passage when anything was cut. -#}
-{% macro passage(h) -%}
-<div class="passage" id="{{ h.id }}">
-{%- for b in h.blocks %}
-{{ block(b) }}
-{%- endfor %}
-{%- if h.full %}
+{#- One Hunk: what changed, and the uncut passage when anything was left out. -#}
+{% macro passage(p) -%}
+<div class="passage"{% if p.id %} id="{{ p.id }}"{% endif %}>
+<p class="redline">{{ p.text }}</p>
+{%- if p.full %}
 <details>
 <summary>Full passage</summary>
-{%- for b in h.full %}
-{{ block(b) }}
-{%- endfor %}
+<p class="redline">{{ p.full }}</p>
 </details>
 {%- endif %}
 </div>
@@ -36,18 +21,13 @@
 
 {% macro row(item, named=true) -%}
 <li class="row">
-{%- if named %}
-{{ logo(item.company_name, item.logo) }}
-{%- endif %}
-<div>
-<h3><a href="{{ item.url }}">{% if named %}{{ item.company_name }} <span>{{ item.doc_title }}</span>{% else %}{{ item.doc_title }}{% endif %}</a></h3>
+<h3>{% if named %}{{ logo(item.company_name, item.logo, "sm") }}{% endif %}<a href="{{ item.url }}">{% if named %}{{ item.company_name }} <span>{{ item.doc_title }}</span>{% else %}{{ item.doc_title }}{% endif %}</a></h3>
 <time datetime="{{ item.date }}">{{ item.day }}</time>
 {%- if item.lead %}
 <p>{{ item.lead }}</p>
 {%- elif item.words %}
 <p class="words">{{ item.words }}</p>
 {%- endif %}
-</div>
 </li>
 {%- endmacro %}
 

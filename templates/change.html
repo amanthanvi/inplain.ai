@@ -3,13 +3,13 @@
 {% block main %}
 <article>
 <header class="title">
-<a href="{{ change.company_url }}" aria-label="{{ change.company_name }}">{{ m.logo(change.company_name, change.logo, "lg") }}</a>
+{{ m.logo(change.company_name, change.logo, "lg") }}
 <div>
-<h1>{{ change.company_name }} {{ change.doc_title }}</h1>
+<h1><a href="{{ change.company_url }}">{{ change.company_name }}</a> {{ change.doc_title }}</h1>
 <ul class="meta" role="list">
 <li><time datetime="{{ change.date }}">{{ change.date_short }}</time></li>
 {%- if change.claims %}
-<li><a href="/about/">AI summary</a></li>
+<li>AI summary</li>
 {%- endif %}
 <li><a href="{{ change.source_url }}" rel="external">Full policy</a></li>
 </ul>
@@ -17,17 +17,14 @@
 </header>
 {%- if change.claims %}
 <ol class="claims" role="list">
-{%- for claim in change.claims %}
-<li id="{{ claim.id }}">
-<p>{{ claim.text }}</p>
-<div>
-{%- for h in claim.evidence %}
-{{ m.passage(h) }}
+{%- for group in change.claims %}
+<li>
+{%- for point in group.points %}
+<p id="{{ point.id }}">{{ point.text }}</p>
 {%- endfor %}
-{%- for ref in claim.elsewhere %}
-<p class="see"><a href="#{{ ref.hunk.id }}">Same passage as above</a></p>
+{%- for p in group.passages %}
+{{ m.passage(p) }}
 {%- endfor %}
-</div>
 </li>
 {%- endfor %}
 </ol>

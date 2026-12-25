@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block main %}
-<h1>Recent policy changes</h1>
+<h1>Recent changes to privacy policies and terms</h1>
 {%- if items %}
 <h2 class="sr">Latest</h2>
 {{ m.rows(items) }}
-<p class="more"><a href="/changes/">All {{ site.published }} changes</a></p>
+<p class="more"><a href="/changes/">All {{ site.listed }} changes</a></p>
 {%- else %}
 <p>Nothing has changed since <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
 {%- endif %}

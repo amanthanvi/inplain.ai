@@ -6,9 +6,9 @@
 <thead><tr><th scope="col">Company</th><th scope="col" class="docs">Documents</th><th scope="col" class="last">Last change</th><th scope="col" class="num">Changes</th></tr></thead>
 <tbody>
 {%- for company in companies %}
-<tr><th scope="row"><div class="who">{{ m.logo(company.name, company.logo) }}<a href="{{ company.url }}">{{ company.name }}</a></div></th>
+<tr><th scope="row"><div class="who">{{ m.logo(company.name, company.logo, "sm") }}<a href="{{ company.url }}">{{ company.name }}</a></div></th>
 <td class="docs">{{ company.doc_list }}</td>
-<td class="last">{% if company.latest %}<time datetime="{{ company.latest }}">{{ company.latest_short }}</time>{% endif %}</td>
+<td class="last">{% if company.latest %}<time datetime="{{ company.latest }}">{{ company.latest_short }}</time>{% else %}—{% endif %}</td>
 <td class="num">{{ company.change_count }}</td></tr>
 {%- endfor %}
 </tbody>
