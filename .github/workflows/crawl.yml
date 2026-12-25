@@ -277,8 +277,9 @@ jobs:
           - deployed the site
 
           A green run alone is not proof, because it stays green when summaries fail or are skipped. See docs/operations.md."
+          # Only the bot's own issue: anyone can open one with this title.
           number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
-            --search "in:title \"$TITLE\"" --json number,title \
+            --search "in:title \"$TITLE\" author:app/github-actions" --json number,title \
             --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
           if [ -n "$number" ]; then
             gh issue comment "$number" --repo "$GITHUB_REPOSITORY" \
@@ -295,11 +296,7 @@ jobs:
             number="${url##*/}"
             echo "created issue #$number"
           fi
-          # Pin it so it cannot scroll out of sight. Best-effort: pinning
-          # fails when the 3-pin limit is hit or it is already pinned.
-          node_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$number" --jq .node_id)
-          # shellcheck disable=SC2016  # $id is a GraphQL variable, not shell
-          gh api graphql \
-            -f query='mutation($id: ID!) { pinIssue(input: {issueId: $id}) { issue { number } } }' \
-            -f id="$node_id" \
-            || echo "could not pin issue #$number (already pinned or pin limit reached)"
+          # Pin it so it cannot scroll out of sight. Best-effort: a repository
+          # can have only three pinned issues.
+          gh issue pin "$number" --repo "$GITHUB_REPOSITORY" \
+            || echo "could not pin issue #$number"
