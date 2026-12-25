@@ -157,8 +157,8 @@
       "from": "2026-05-18",
       "to": "2026-11-17"
     },
-    "material": true,
-    "reason": "added_prose_exceeds_sentence_threshold",
+    "material": false,
+    "reason": "incomplete_capture",
     "removed_chars": 3707,
     "similarity_badge": 0.9418
   },
