@@ -411,44 +411,49 @@ def _choose(parts: list[Segment], quotes: Sequence[Quote], cut: Cut) -> list[lis
     return chosen
 
 
-def _show(
-    parts: list[Segment], chosen: list[list[tuple[int, int]]], side: str
-) -> Markup | None:
+def _show(parts: list[Segment], chosen: list[list[tuple[int, int]]], side: str) -> Markup | None:
     """One Side of a passage, as a reader would have found it: the chosen
     stretches, an ellipsis for each gap, and the words that differ from the
     other Side marked. ``None`` when nothing on this Side changed."""
     mine = "del" if side == "removed" else "ins"
-    if not any(kind == mine and spans for (kind, _), spans in zip(parts, chosen)):
+    here = [(kind, text, spans) for (kind, text), spans in zip(parts, chosen) if kind in ("", mine)]
+    if not any(kind and spans for kind, _, spans in here):
         return None
-    plain = any(not kind and spans for (kind, _), spans in zip(parts, chosen))
+    plain = any(not kind and spans for kind, _, spans in here)
+    whole = "".join(text for _, text, _ in here)
+    picked: list[tuple[int, int]] = []
+    at = 0
+    for _, text, spans in here:
+        picked += [(at + start, at + end) for start, end in _whole_words(text, spans)]
+        at += len(text)
+    shown: list[tuple[int, int]] = []
+    for start, end in picked:
+        gap = whole[shown[-1][1] : start] if shown else ""
+        # Never cut the middle out of a sentence: it may hold the condition.
+        if shown and (len(gap) < 24 or len(gap) < CLAUSE_MAX and not re.search(_SENTENCE_END, gap)):
+            shown[-1] = (shown[-1][0], end)
+        else:
+            shown.append((start, end))
     out: list[str] = []
-    gap = False
-    for (kind, text), spans in zip(parts, chosen):
-        if kind not in ("", mine):
-            continue
+    for number, (start, end) in enumerate(shown):
+        if number or whole[:start].strip():
+            out.append(" … ")
         at = 0
-        for start, end in _whole_words(text, spans):
-            skipped = text[at:start]
-            gap = gap or bool(skipped.strip())
-            piece = str(escape(text[start:end]))
-            if skipped and not gap and out and not out[-1][-1:].isspace():
-                out.append(" ")
-            if gap:
-                out.append("… " if not out else " … ")
-                piece = piece.lstrip()
-            if kind and plain and piece.strip():  # nothing to mark when all of it is new
-                core = piece.strip()
-                piece = piece.replace(core, f"<mark>{core}</mark>", 1)
-            out.append(piece)
-            gap, at = False, end
-        gap = gap or bool(text[at:].strip())
-    if gap:
+        for kind, text, _ in here:
+            piece = text[max(start - at, 0) : max(end - at, 0)]
+            at += len(text)
+            core = piece.strip()
+            marked = str(escape(piece))
+            if kind and plain and core:  # nothing to mark when all of it is new
+                marked = marked.replace(str(escape(core)), f"<mark>{escape(core)}</mark>", 1)
+            out.append(marked)
+    if whole[shown[-1][1] :].strip():
         out.append(" …")
-    return Markup(re.sub(r"\s*…", " …", "".join(out)).strip())
+    return Markup(re.sub(r"\s*…\s*", " … ", "".join(out)).strip())
 
 
 def _whole_words(text: str, spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
-    """Spans in order, widened or trimmed to whole words, near ones joined."""
+    """Spans in order, widened or trimmed to whole words."""
     out: list[tuple[int, int]] = []
     for start, end in sorted(spans):
         if 0 < start < len(text) and not text[start - 1].isspace() and (
@@ -458,9 +463,7 @@ def _whole_words(text: str, spans: list[tuple[int, int]]) -> list[tuple[int, int
             start = space + 1 if space >= 0 else start
         if end < len(text) and text[end - 1].isalnum():
             end += re.match(r"\w*", text[end:]).end()
-        gap = text[out[-1][1] : start] if out else ""
-        # Never cut the middle out of a sentence: it may hold the condition.
-        if out and (len(gap) < 24 or len(gap) < CLAUSE_MAX and not re.search(_SENTENCE_END, gap)):
+        if out and start <= out[-1][1]:
             out[-1] = (out[-1][0], max(end, out[-1][1]))
         else:
             out.append((start, end))

@@ -538,6 +538,14 @@ def test_a_sentence_added_after_a_full_stop_keeps_its_space() -> None:
     assert "data. <mark>We sell it too.</mark>" in now
 
 
+def test_the_middle_of_a_sentence_is_never_cut_out() -> None:
+    middle = "if we decide that it breaks these terms, our guidelines, any other policy or any law that applies, or that it"
+    old = [f"We may delete your content {middle} harms other people."]
+    new = [f"We may delete your content for any reason, {middle} harms other people or us."]
+    _, now = cut(old, new, ("added", "for any reason,"), ("added", "harms other people or us"))
+    assert "…" not in now and middle in now
+
+
 def test_the_note_a_page_adds_to_a_link_is_left_out() -> None:
     _, now = cut([], ["See our Notice(opens in a new tab or window)."], ("added", "See our Notice(opens in a new tab or window)"))
     assert now == "See our Notice."
