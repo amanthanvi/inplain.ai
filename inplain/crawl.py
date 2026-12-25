@@ -35,6 +35,7 @@ import argparse
 import hashlib
 import json
 import logging
+import re
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -298,6 +299,31 @@ class CrawlState:
 # extraction
 
 
+_MASKED_EMAIL = re.compile(
+    rb"""<(a|span)\b[^>]*\bdata-cfemail=["']([0-9a-fA-F]{4,512})["'][^>]*>.*?</\1>""",
+    re.DOTALL | re.IGNORECASE,
+)
+
+
+def unmask_emails(payload: bytes) -> bytes:
+    """Put back the addresses Cloudflare swaps for "[email protected]".
+
+    It masks a page on some requests and not on others, so the same policy
+    kept reading as changed. The attribute holds the address XORed with its
+    own first byte. Anything that doesn't decode to an address is left alone.
+    """
+
+    def restore(match: re.Match[bytes]) -> bytes:
+        try:
+            key, *rest = bytes.fromhex(match[2].decode("ascii"))
+        except ValueError:
+            return match[0]
+        address = bytes(byte ^ key for byte in rest)
+        return address if re.fullmatch(rb"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", address) else match[0]
+
+    return _MASKED_EMAIL.sub(restore, payload)
+
+
 def extract_text(payload: bytes, url: str) -> str | None:
     """trafilatura, and only trafilatura.
 
@@ -307,7 +333,7 @@ def extract_text(payload: bytes, url: str) -> str | None:
     the encoding detection.
     """
     return trafilatura.extract(
-        payload,
+        unmask_emails(payload),
         url=url,
         fast=True,
         include_comments=False,

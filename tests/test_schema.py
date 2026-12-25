@@ -363,3 +363,28 @@ def test_a_catalog_entry_that_could_escape_a_path_or_an_href_is_refused(tmp_path
     path.write_text(json.dumps([entry]), encoding="utf-8")
     with pytest.raises(ValueError, match=r"catalog\[0\]"):
         schema.load_catalog(path)
+
+
+# ------------------------------------------------- masked email addresses
+
+
+def _published_ids(*hunks: dict) -> int:
+    return len(schema.published([make_record(hunks=list(hunks))]))
+
+
+def test_an_address_only_being_masked_is_not_published():
+    row = "| Brazil | DPO contact e-mail: {} |"
+    masked, shown = row.format("[email protected]"), row.format("dpo@example.com")
+    assert _published_ids(make_hunk(removed=[masked], added=[shown])) == 0
+    assert _published_ids(make_hunk(removed=[shown], added=[masked])) == 0
+
+
+def test_a_real_change_beside_a_masked_address_is_published():
+    masking = make_hunk(removed=["Write to [email protected]"], added=["Write to a@example.com"])
+    assert _published_ids(
+        make_hunk(removed=["Write to old@example.com"], added=["Write to new@example.com"])
+    )
+    assert _published_ids(
+        make_hunk(removed=["Kept 12 months. [email protected]"], added=["Kept 24 months. a@b.com"])
+    )
+    assert _published_ids(masking, make_hunk(id="h2", removed=["We share."], added=["We sell."]))
