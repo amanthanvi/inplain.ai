@@ -45,15 +45,8 @@ and deploys the site in the same run** (via `actions/upload-pages-artifact` +
 the crawl uses (it pushes to the default branch and opens no PRs). Corollary for T6: **never** swap the crawl's push credential for a PAT
 or GitHub App token, or the loop protection disappears (same doc).
 
-**Belt and braces**, both documented in
-[Workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions)
-(accessed 2026-08-19):
-
-1. `ci.yml` uses `on.push.paths-ignore: ["documents/**", "changes/**"]` so
-   that even a credentialed push of crawler output could not trigger CI.
-2. Both workflows set `concurrency` (e.g.
-   `group: crawl, cancel-in-progress: false`) so a delayed scheduled run can
-   never overlap a manual `workflow_dispatch` run and race on the push.
+The crawl also sets `concurrency` (`group: crawl, cancel-in-progress: false`),
+so a delayed scheduled run can never overlap a manual one and race on the push.
 
 ## 2. Schedule reliability vs a daily crawl
 

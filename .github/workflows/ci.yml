@@ -4,12 +4,9 @@ name: ci
 
 on:
   push:
+    # A merge that only corrects records counts too: it has to deploy. The
+    # crawl's own pushes start no run (hosting.md §1).
     branches: [main]
-    # Belt-and-braces against the crawl-commit loop (hosting.md §1): crawler
-    # output could not retrigger CI even if its push credential ever changed.
-    paths-ignore:
-      - "documents/**"
-      - "changes/**"
   pull_request:
 
 concurrency:
