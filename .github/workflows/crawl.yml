@@ -145,6 +145,12 @@ jobs:
           set +e
           python -m inplain.summarize | tee "$RUNNER_TEMP/summarize-report.txt"
           status=$?
+          # The headline and overview, from the points that passed above. Capped,
+          # so a hanging model can't cost the commit and deploy below: each
+          # brief is saved as it is written, and the rest wait for the next run.
+          timeout 5m python -m inplain.brief | tee -a "$RUNNER_TEMP/summarize-report.txt"
+          brief=$?
+          if [ "$status" -eq 0 ]; then status=$brief; fi
           set -e
           {
             echo "## Summarize report"

@@ -215,6 +215,51 @@
   "schema_version": 1,
   "source_url": "https://policies.google.com/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:53:57Z",
+      "headline": "Google may get your age range from other companies",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "It uses this for age-appropriate experiences. Google also says it anonymizes data where possible before using it to improve services and no longer says its legal team reviews every government request.",
+      "points": [
+        {
+          "line": "Google may get your age range from other companies for age-appropriate services",
+          "new": true
+        },
+        {
+          "line": "Google anonymizes your data where possible before using it to improve services",
+          "new": true
+        },
+        {
+          "line": "Google may share data with partners on some YouTube content when you direct it",
+          "new": true
+        },
+        {
+          "line": "Google may share data to protect safety, including age-appropriate experiences",
+          "new": true
+        },
+        {
+          "line": "Google's list of activity data now explicitly includes other unique identifiers",
+          "new": true
+        },
+        {
+          "line": "Google may share data for ads on some YouTube content when you direct it",
+          "new": true
+        },
+        {
+          "line": "Google no longer says its legal team reviews every government data request",
+          "new": true
+        },
+        {
+          "line": "Google now lists the Louisiana and Oklahoma privacy laws among U.S. state laws",
+          "new": true
+        },
+        {
+          "line": "Still says Google acts on illegal content such as child sexual abuse material",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -224,7 +269,7 @@
             "side": "added"
           }
         ],
-        "text": "Adds that Google may receive general age-range information from third parties to help provide age-appropriate experiences."
+        "text": "Google may now receive certain information, such as a general age range, from third parties to help provide age-appropriate experiences."
       },
       {
         "citations": [
@@ -234,7 +279,7 @@
             "side": "added"
           }
         ],
-        "text": "Adds a statement that, where possible, Google anonymizes information before using it to maintain and improve services."
+        "text": "Google added a statement that, where possible, it anonymizes information before using it to maintain and improve its services."
       },
       {
         "citations": [
@@ -244,7 +289,7 @@
             "side": "added"
           }
         ],
-        "text": "Adds consent-based sharing with partners on certain YouTube content when the user directs Google, to support content providers and improve advertising relevance."
+        "text": "Google may share information with partners on certain YouTube content when you direct it to, to support content providers and improve advertising relevance."
       },
       {
         "citations": [
@@ -254,57 +299,57 @@
             "side": "added"
           }
         ],
-        "text": "Expands the safety-related sharing exception to include taking measures to ensure age-appropriate experiences."
+        "text": "Google expanded the safety exception for sharing information to include measures ensuring age-appropriate experiences."
       },
       {
         "citations": [
           {
             "hunk": "h5",
-            "quote": "information about the interaction of your apps, browsers, and devices with our services (like IP address, crash reports, and system activity or other unique identifiers);",
+            "quote": "information about the interaction of your apps, browsers, and devices with our services (like IP address, crash reports, and system activity or other unique identifiers)",
             "side": "added"
           }
         ],
-        "text": "Broadens the described activity information to include “other unique identifiers” alongside IP address, crash reports, and system activity."
+        "text": "The categories of internet and network activity data now explicitly include other unique identifiers."
       },
       {
         "citations": [
           {
             "hunk": "h6",
-            "quote": "or for advertising on certain YouTube content where you direct us.",
+            "quote": "Third parties with your consent, such as services that integrate with Google’s services, or for advertising on certain YouTube content where you direct us.",
             "side": "added"
           }
         ],
-        "text": "Expands third-party sharing with consent to include advertising on certain YouTube content where the user directs Google."
+        "text": "The list of parties to whom Google may disclose information now includes sharing for advertising on certain YouTube content when you direct it to."
       },
       {
         "citations": [
-          {
-            "hunk": "h7",
-            "quote": "Our legal team reviews each and every request, regardless of type, and we frequently push back when a request appears to be overly broad or doesn’t follow the correct process. Learn more in our Transparency Report.",
-            "side": "removed"
-          },
           {
             "hunk": "h7",
             "quote": "For more information about how Google responds to such requests, see our data disclosure policies.",
             "side": "added"
+          },
+          {
+            "hunk": "h7",
+            "quote": "Our legal team reviews each and every request, regardless of type, and we frequently push back when a request appears to be overly broad or doesn’t follow the correct process.",
+            "side": "removed"
           }
         ],
-        "text": "Replaces a statement that Google’s legal team reviews every government data request and often pushes back with a pointer to its data disclosure policies."
+        "text": "The explanation of government data requests now points readers to Google’s data disclosure policies, replacing prior language that its legal team reviews every request and frequently pushes back on overbroad or improperly filed requests."
       },
       {
         "citations": [
           {
             "hunk": "h8",
-            "quote": "- Louisiana Data Privacy Act",
+            "quote": "Louisiana Data Privacy Act",
             "side": "added"
           },
           {
             "hunk": "h8",
-            "quote": "- Oklahoma Senate Bill 546",
+            "quote": "Oklahoma Senate Bill 546",
             "side": "added"
           }
         ],
-        "text": "Adds Louisiana and Oklahoma statutes to the list of state privacy laws."
+        "text": "The list of state privacy laws referenced in the policy now includes the Louisiana Data Privacy Act and Oklahoma Senate Bill 546."
       },
       {
         "citations": [
@@ -314,14 +359,14 @@
             "side": "added"
           }
         ],
-        "text": "Adds clarification that enforcement includes identifying and addressing illegal activity such as child sexual abuse material."
+        "text": "Google added language stating that addressing violations includes identifying and addressing illegal activity such as activity involving child sexual abuse material."
       }
     ],
     "coverage": {
       "covered_hunks": 9,
       "total_hunks": 9
     },
-    "generated_at": "2026-12-25T05:03:12Z",
+    "generated_at": "2026-12-25T04:51:19Z",
     "model": "deepseek-v4.1-flash"
   }
 }

@@ -434,7 +434,79 @@
   "schema_version": 1,
   "source_url": "https://discord.com/terms",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:46Z",
+      "headline": "Discord now says it can remove your content for any reason",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "Terms start December 15, 2026. You have 30 days from December 22, 2026 to email Discord if you want to keep the right to take disputes to court instead of arbitration.",
+      "points": [
+        {
+          "line": "You can opt out of arbitration by email within 30 days of December 22, 2026",
+          "new": true
+        },
+        {
+          "line": "Discord's terms now take effect on December 15, 2026",
+          "new": true
+        },
+        {
+          "line": "Discord no longer limits parents' responsibility to use they allowed",
+          "new": true
+        },
+        {
+          "line": "Server admins can now let server content show up in search engine results",
+          "new": true
+        },
+        {
+          "line": "Discord may use automated systems to rank notifications or sponsored content",
+          "new": true
+        },
+        {
+          "line": "Discord now says you may recover a locked-out account with two-factor sign-in",
+          "new": true
+        },
+        {
+          "line": "Server owners may now show server content off Discord, where anyone can see it",
+          "new": true
+        },
+        {
+          "line": "Discord can now remove or delete your content for any reason",
+          "new": true
+        },
+        {
+          "line": "Repeats the existing rule against infringing others' intellectual property",
+          "new": false
+        },
+        {
+          "line": "Still provides the services 'as is' and does not promise they will be error-free",
+          "new": false
+        },
+        {
+          "line": "You must now use Discord's web form, not email, to start an informal dispute",
+          "new": true
+        },
+        {
+          "line": "Outside the US and Canada, starting arbitration now means a US arbitrator",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h18",
+            "quote": "within 30 days of December 22, 2026",
+            "side": "added"
+          },
+          {
+            "hunk": "h18",
+            "quote": "within 30 days of September 29, 2025",
+            "side": "removed"
+          }
+        ],
+        "text": "The window to opt out of arbitration has reopened. An opt-out email is accepted within 30 days of December 22, 2026, where the earlier terms said 30 days of September 29, 2025."
+      },
       {
         "citations": [
           {
@@ -448,27 +520,52 @@
             "side": "added"
           }
         ],
-        "text": "The policy’s effective and last-updated dates move to December 15, 2026 and November 23, 2026."
+        "text": "The terms were updated with a new effective date of December 15, 2026, and a last-updated date of November 23, 2026."
       },
       {
         "citations": [
           {
             "hunk": "h3",
+            "quote": "and you allow your child (who must meet the minimum age for your country) to use the services",
+            "side": "removed"
+          },
+          {
+            "hunk": "h3",
             "quote": "you and your minor child accept and agree to be bound by these terms and are responsible for all use of the Discord services",
             "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "We maintain a list of minimum ages around the world as a resource for you, but we aren’t able to guarantee that it is always accurate.",
+            "side": "removed"
           }
         ],
-        "text": "The parental responsibility clause now states that the parent/guardian and minor child accept the terms and are responsible for all use of Discord services."
+        "text": "Parental responsibility now applies to 'you and your minor child' for all use of 'the Discord services,' dropping the prior condition that the parent allowed a child who meets the local minimum age to use the services. Discord also removed its statement that it maintains a worldwide minimum-age list but cannot guarantee its accuracy."
       },
       {
         "citations": [
           {
             "hunk": "h4",
+            "quote": "the server owners and admins control the server permissions and additional rules",
+            "side": "removed"
+          },
+          {
+            "hunk": "h4",
+            "quote": "server admins control the server permissions and additional rules",
+            "side": "added"
+          },
+          {
+            "hunk": "h4",
             "quote": "Server admins decide what features their servers have and control the visibility of their servers, including the content within subject to certain user controls.",
+            "side": "added"
+          },
+          {
+            "hunk": "h4",
+            "quote": "have certain content from the server appear off of Discord (such as in search engine results)",
             "side": "added"
           }
         ],
-        "text": "Server control language now says server admins decide server features and control server visibility, including content within the server subject to certain user controls."
+        "text": "Server-control language now refers to 'server admins' rather than 'server owners and admins,' and says admins decide server features and visibility, including enabling server content to appear off Discord, such as in search engine results."
       },
       {
         "citations": [
@@ -476,29 +573,29 @@
             "hunk": "h5",
             "quote": "Sometimes we may use automated systems to rank or show you things like notifications or sponsored content; how we do that and your options to modify or turn it off are described in our Privacy Policy and Help Center.",
             "side": "added"
+          },
+          {
+            "hunk": "h5",
+            "quote": "sponsored content on behalf of third parties",
+            "side": "added"
           }
         ],
-        "text": "Discord discloses that automated systems may be used to rank or show notifications or sponsored content, with controls described in the Privacy Policy and Help Center."
+        "text": "Discord added that it may use automated systems to rank or show notifications or sponsored content, with information on modifying or turning that off in its Privacy Policy and Help Center; sponsored content is now described as 'on behalf of third parties.'"
       },
       {
         "citations": [
           {
             "hunk": "h6",
-            "quote": "you may be able to recover access through password recovery via the email or phone number associated with your account or multi-factor authentication methods.",
-            "side": "added"
-          }
-        ],
-        "text": "Account recovery now mentions password recovery through the associated email or phone number or multi-factor authentication methods."
-      },
-      {
-        "citations": [
+            "quote": "we’ll need to contact you at the email or phone number associated with your account",
+            "side": "removed"
+          },
           {
             "hunk": "h6",
-            "quote": "we may not be able to restore your access to your account or the servers you’ve created.",
+            "quote": "you may be able to recover access through password recovery via the email or phone number associated with your account or multi-factor authentication methods",
             "side": "added"
           }
         ],
-        "text": "Discord warns that it may not be able to restore account access or created servers if the account is compromised or the associated email/phone is inaccessible."
+        "text": "For locked-out users, Discord now says access may be recovered through password recovery via the associated email or phone number or multi-factor authentication, replacing language that Discord would need to contact the user at that email or phone number."
       },
       {
         "citations": [
@@ -506,49 +603,44 @@
             "hunk": "h7",
             "quote": "Server owners may also publish their server invite link on public websites or enable certain server content to appear off of Discord.",
             "side": "added"
+          },
+          {
+            "hunk": "h7",
+            "quote": "Anyone can access this content.",
+            "side": "added"
           }
         ],
-        "text": "Server owners may enable server content to appear off Discord, such as through public invite links or search-engine visibility."
+        "text": "The content-sharing section now warns that server owners may enable certain server content to appear off Discord, in addition to publishing invite links on public websites, and that anyone can access this content."
       },
       {
         "citations": [
           {
             "hunk": "h8",
-            "quote": "We reserve the right to block, remove, and/or permanently delete your content for any reason, including if we determine it is in breach of these terms, our Community Guidelines, our other policies, or any applicable law or regulation, or if it creates risk for Discord or negatively impacts the experience or interests of other Discord users.",
+            "quote": "We reserve the right to block, remove, and/or permanently delete your content for any reason",
+            "side": "added"
+          },
+          {
+            "hunk": "h8",
+            "quote": "We may do so in our discretion, and we make no promises or guarantees to you or others that we will or will not block, remove and/or permanently delete content from the services, or suspend or terminate any accounts.",
             "side": "added"
           }
         ],
-        "text": "Discord broadens its content-removal right to allow blocking, removing, or permanently deleting content for any reason, including policy violations or risk to Discord/users."
+        "text": "Discord now reserves the right to block, remove, or permanently delete content 'for any reason,' and says it may do so in its discretion, with no promise that it will or will not remove content or suspend or terminate accounts."
       },
       {
         "citations": [
+          {
+            "hunk": "h9",
+            "quote": "We respect the intellectual property of others and expect our users to do the same.",
+            "side": "removed"
+          },
           {
             "hunk": "h9",
             "quote": "We respect the intellectual property of others and require our users to do the same.",
             "side": "added"
           }
         ],
-        "text": "The copyright section changes from expecting users to respect others’ intellectual property to requiring them to do so."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h10",
-            "quote": "you may also be asked to agree to separate terms before purchasing or selling new offerings through Discord.",
-            "side": "added"
-          }
-        ],
-        "text": "The paid-services section no longer gives the Monetization Terms as the example of separate terms that may apply before purchasing or selling new offerings."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h11",
-            "quote": "including but not limited to the following reasons:",
-            "side": "added"
-          }
-        ],
-        "text": "Discord clarifies that its termination reasons are non-exhaustive by saying “including but not limited to” the listed reasons."
+        "text": "The copyright section now says Discord requires users to respect the intellectual property of others, rather than saying it expects them to."
       },
       {
         "citations": [
@@ -558,7 +650,7 @@
             "side": "added"
           }
         ],
-        "text": "The warranty disclaimer adds an explicit statement that Discord does not warrant that services will always be secure, error-free, or free from delays, disruptions, or imperfections."
+        "text": "Discord added an explicit warranty disclaimer saying it does not warrant that the services will always be secure, error-free, or free of delays, disruptions, or imperfections."
       },
       {
         "citations": [
@@ -566,26 +658,36 @@
             "hunk": "h13",
             "quote": "This requires submitting Discord's Dispute Resolution Form available at dis.gd/disputes completely and accurately.",
             "side": "added"
+          },
+          {
+            "hunk": "h13",
+            "quote": "This requires emailing disputes@discordapp.com a written notice",
+            "side": "removed"
           }
         ],
-        "text": "The informal dispute-resolution process now requires submitting Discord’s Dispute Resolution Form rather than emailing a written notice to disputes@discordapp.com."
+        "text": "Informal dispute resolution now requires submitting Discord's Dispute Resolution Form at dis.gd/disputes completely and accurately, replacing the previous requirement to email disputes@discordapp.com a written notice."
       },
       {
         "citations": [
+          {
+            "hunk": "h14",
+            "quote": "IF YOU’RE A U.S. OR CANADIAN RESIDENT YOU ALSO AGREE TO THE FOLLOWING “AGREEMENT TO ARBITRATE” WHICH CONTAINS MANDATORY ARBITRATION PROVISIONS.",
+            "side": "removed"
+          },
           {
             "hunk": "h14",
             "quote": "IF YOU’RE NOT A U.S. OR CANADIAN RESIDENT, BUT CHOOSE TO INITIATE ARBITRATION, YOU ALSO AGREE TO THE FOLLOWING “AGREEMENT TO ARBITRATE” AND AGREE TO THE APPOINTMENT OF A US ARBITRATOR AND THE FOLLOWING BINDING ARBITRATION PROVISIONS.",
             "side": "added"
           }
         ],
-        "text": "The arbitration section expands the arbitration agreement to non-U.S./Canadian residents who choose to initiate arbitration, including appointment of a U.S. arbitrator."
+        "text": "Arbitration terms now also cover non-U.S./Canadian residents who choose to initiate arbitration, who agree to the appointment of a U.S. arbitrator and the binding arbitration provisions; the prior clause was framed only for U.S. or Canadian residents."
       }
     ],
     "coverage": {
-      "covered_hunks": 14,
+      "covered_hunks": 19,
       "total_hunks": 19
     },
-    "generated_at": "2026-12-25T05:02:00Z",
+    "generated_at": "2026-12-25T04:51:29Z",
     "model": "deepseek-v4.1-flash"
   }
 }

@@ -82,36 +82,59 @@
   "schema_version": 1,
   "source_url": "https://explore.zoom.us/en/terms/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:53:27Z",
+      "headline": "Zoom may train AI on Virtual Agent and Contact Center data if opted in",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "A customer must enroll and switch it on. Zoom still does not train AI on Workplace data, including Meetings and Chat, or on Government or Defense data. Terms dated December 7, 2026.",
+      "points": [
+        {
+          "line": "Zoom's terms take effect December 7, 2026, not August 11, 2023",
+          "new": true
+        },
+        {
+          "line": "Zoom's promise not to train AI on your content now has a settings exception",
+          "new": true
+        },
+        {
+          "line": "Zoom plans an optional AI training setting for Virtual Agent and Contact Center",
+          "new": true
+        },
+        {
+          "line": "With consent, Zoom may use Virtual Agent and Contact Center data for its AI",
+          "new": true
+        },
+        {
+          "line": "Still, Zoom does not train AI on Zoom Workplace, Government or Defense data",
+          "new": false
+        },
+        {
+          "line": "Still no AI training on audio, video or chat for Workplace, including Meetings",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
-          {
-            "hunk": "h1",
-            "quote": "Effective Date: August 11, 2023",
-            "side": "removed"
-          },
           {
             "hunk": "h1",
             "quote": "Effective Date: December 7, 2026",
             "side": "added"
           }
         ],
-        "text": "The Terms of Service effective date is moved from August 11, 2023 to December 7, 2026."
+        "text": "The Terms of Service effective date was updated from August 11, 2023 to December 7, 2026."
       },
       {
         "citations": [
-          {
-            "hunk": "h2",
-            "quote": "Zoom does not use any of your audio, video, chat, screen sharing, attachments or other communications-like Customer Content (such as poll results, whiteboard and reactions) to train Zoom or third-party artificial intelligence models.",
-            "side": "removed"
-          },
           {
             "hunk": "h2",
             "quote": "Zoom does not use any of your audio, video, chat, screen sharing, attachments or other communications-like Customer Content (such as poll results, whiteboard and reactions) to train Zoom or third-party artificial intelligence models, unless authorized through your account settings.",
             "side": "added"
           }
         ],
-        "text": "Section 10 now qualifies Zoom's promise not to train AI models on communications-like Customer Content by adding an exception for authorization through account settings."
+        "text": "Section 10 now qualifies Zoom’s promise not to use communications-like Customer Content for AI training: such use is permitted if authorized through the customer’s account settings."
       },
       {
         "citations": [
@@ -119,25 +142,25 @@
             "hunk": "h3",
             "quote": "Introduces a forthcoming setting that governs optional model training related to Zoom Virtual Agent (ZVA) and Zoom Contact Center (ZCC).",
             "side": "added"
-          }
-        ],
-        "text": "The update notes say a forthcoming setting will govern optional model training for Zoom Virtual Agent and Zoom Contact Center."
-      },
-      {
-        "citations": [
+          },
+          {
+            "hunk": "h3",
+            "quote": "To enable training, customers need to first enroll during sign-up or renewal.",
+            "side": "added"
+          },
           {
             "hunk": "h3",
             "quote": "Customers will then receive a training setting in their administrative portal, which they can turn off or back on at any time.",
             "side": "added"
           }
         ],
-        "text": "Customers must first enroll during sign-up or renewal, after which they can turn the training setting off or back on at any time."
+        "text": "The December 2026 update notes introduce a forthcoming optional training setting for Zoom Virtual Agent and Zoom Contact Center; customers must first enroll during sign-up or renewal, and can then turn the setting off or back on at any time."
       },
       {
         "citations": [
           {
             "hunk": "h3",
-            "quote": "When turned off, data collection stops and no further data is collected.",
+            "quote": "If a customer consents, data from ZVA and ZCC (but not from Zoom Workplace products such as Meetings or Chat) can be used to improve Zoom AI models.",
             "side": "added"
           },
           {
@@ -151,7 +174,7 @@
             "side": "added"
           }
         ],
-        "text": "When the setting is turned off, data collection stops, and any training data is limited to improving Zoom AI models with personal data redacted first."
+        "text": "If a customer consents, ZVA and ZCC data can be used to improve Zoom AI models, but not third-party models, and personal data will be redacted before training."
       },
       {
         "citations": [
@@ -161,7 +184,7 @@
             "side": "added"
           }
         ],
-        "text": "The update notes state that Zoom Workplace, Zoom for Government and Zoom for Defense data remain excluded from model training."
+        "text": "Zoom states that it is not changing its practice of not training on Zoom Workplace, Zoom for Government, or Zoom for Defense platform data."
       },
       {
         "citations": [
@@ -169,16 +192,21 @@
             "hunk": "h3",
             "quote": "Updates to Section 10 to clarify Zoom’s data usage practices, narrow the scope of Zoom’s licenses and clarify that Zoom does not use audio, video or chat Customer Content to train its artificial intelligence models.",
             "side": "removed"
+          },
+          {
+            "hunk": "h3",
+            "quote": "Terms of Service Update Notes (December 2026):",
+            "side": "added"
           }
         ],
-        "text": "The prior update note described the Section 10 change as clarifying data practices and narrowing Zoom's licenses while confirming that audio, video or chat Customer Content is not used to train AI models."
+        "text": "The prior update note stating that Section 10 clarified Zoom does not use audio, video, or chat Customer Content for AI training was replaced by the December 2026 notes."
       }
     ],
     "coverage": {
       "covered_hunks": 3,
       "total_hunks": 3
     },
-    "generated_at": "2026-12-25T05:06:33Z",
+    "generated_at": "2026-12-25T04:52:09Z",
     "model": "deepseek-v4.1-flash"
   }
 }

@@ -801,6 +801,35 @@
   "schema_version": 1,
   "source_url": "https://www.cloudflare.com/privacypolicy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:52:48Z",
+      "headline": "Cloudflare's updated privacy policy takes effect January 15, 2027",
+      "important": true,
+      "model": "deepseek-v4.1-flash",
+      "overview": "It covers everyone under the current policy, including website visitors, customers and end users. The current policy stays in effect until then.",
+      "points": [
+        {
+          "line": "A new notice says an updated privacy policy takes effect January 15, 2027",
+          "new": true
+        },
+        {
+          "line": "Still makes the same trust and privacy commitments under a new heading",
+          "new": false
+        },
+        {
+          "line": "Repeats the same policy sections, now explicitly numbered",
+          "new": false
+        },
+        {
+          "line": "Still lists the same categories and purposes, now in nested bullet lists",
+          "new": false
+        },
+        {
+          "line": "Still gives the same contacts, now at the end, and keeps the same sections",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -810,22 +839,7 @@
             "side": "added"
           }
         ],
-        "text": "A new banner at the top of the policy alerts readers that an updated version will take effect on January 15, 2027 and links to that updated policy."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h1",
-            "quote": "Overview",
-            "side": "removed"
-          },
-          {
-            "hunk": "h1",
-            "quote": "If you have questions about these terms or anything else about Cloudflare, please don't hesitate to contact us:",
-            "side": "removed"
-          }
-        ],
-        "text": "The revision removes the prior introductory overview/navigation list and the general contact block from the top of the document."
+        "text": "A notice was added telling readers an updated Privacy Policy takes effect January 15, 2027, with a link to view it."
       },
       {
         "citations": [
@@ -833,7 +847,12 @@
             "hunk": "h3",
             "quote": "CLOUDFLARE’S PROMISE",
             "side": "added"
-          },
+          }
+        ],
+        "text": "A new \"CLOUDFLARE’S PROMISE\" heading introduces the policy's trust and privacy commitments."
+      },
+      {
+        "citations": [
           {
             "hunk": "h4",
             "quote": "1. POLICY APPLICATION",
@@ -848,66 +867,46 @@
             "hunk": "h7",
             "quote": "3. HOW WE USE INFORMATION WE COLLECT",
             "side": "added"
-          },
-          {
-            "hunk": "h10",
-            "quote": "4. DATA AGGREGATION",
-            "side": "added"
-          },
-          {
-            "hunk": "h11",
-            "quote": "5. INFORMATION SHARING",
-            "side": "added"
-          },
-          {
-            "hunk": "h13",
-            "quote": "6. NOTICE TO EU, UK, AND SWISS RESIDENTS",
-            "side": "added"
           }
         ],
-        "text": "The policy adds a “CLOUDFLARE’S PROMISE” heading and numbered section headings, including for policy application, information collected, use of information, data aggregation, information sharing, and the EU/UK/Swiss notice."
+        "text": "Sections are now explicitly numbered, beginning with \"1. POLICY APPLICATION\" and continuing through \"2. INFORMATION WE COLLECT (Categories of Data Subjects)\" and \"3. HOW WE USE INFORMATION WE COLLECT\" in this part of the document."
       },
       {
         "citations": [
-          {
-            "hunk": "h6",
-            "quote": "Website Visitors",
-            "side": "removed"
-          },
-          {
-            "hunk": "h6",
-            "quote": "- Website Visitors",
-            "side": "added"
-          },
           {
             "hunk": "h5",
-            "quote": "- Attendees: Those who visit our offices or provide their information to Cloudflare or Cloudflare representatives when they attend or register to attend Cloudflare-sponsored events or other events at which Cloudflare (and/or its representatives) participates, as well as those who participate in Cloudflare’s studies such as user experience research.",
+            "quote": "- Website Visitors: Those who visit our Websites",
+            "side": "added"
+          },
+          {
+            "hunk": "h6",
+            "quote": "  - Name, email address, and other contact information",
             "side": "added"
           }
         ],
-        "text": "The data-subject categories were reformatted into hyphenated bullet points with indented sub-items, while retaining the same category wording."
+        "text": "Existing categories and purposes were reformatted as nested bullet lists with indentation; the substantive wording of those entries appears unchanged apart from the markers."
       },
       {
         "citations": [
           {
-            "hunk": "h8",
-            "quote": "Provide, operate, maintain, improve, and promote the Websites and Services for all users of the Websites and Services;",
+            "hunk": "h1",
+            "quote": "Data subject rights and choices",
             "side": "removed"
           },
           {
-            "hunk": "h8",
-            "quote": "- Provide, operate, maintain, improve, and promote the Websites and Services for all users of the Websites and Services;",
-            "side": "added"
+            "hunk": "h1",
+            "quote": "+1 (650) 319-8930",
+            "side": "removed"
           }
         ],
-        "text": "Lists of how Cloudflare uses information were similarly converted to hyphenated bullets without changing the listed purposes."
+        "text": "The opening list of policy sections and Cloudflare's contact details were removed from the top of the document."
       }
     ],
     "coverage": {
       "covered_hunks": 13,
       "total_hunks": 35
     },
-    "generated_at": "2026-12-25T05:00:04Z",
+    "generated_at": "2026-12-25T04:52:08Z",
     "model": "deepseek-v4.1-flash"
   }
 }

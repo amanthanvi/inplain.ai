@@ -125,6 +125,35 @@
   "schema_version": 1,
   "source_url": "https://www.anthropic.com/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:56:55Z",
+      "headline": "Anthropic: a flagged account now overrides your training opt-out",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "It already used flagged chats despite an opt-out. Its systems, including AI, may now review your account and chats for harm. Dictation audio is deleted unless you choose to share it.",
+      "points": [
+        {
+          "line": "Some Anthropic services may show your profile and photo to others or the public",
+          "new": true
+        },
+        {
+          "line": "Anthropic deletes your dictation audio unless you choose to share it",
+          "new": true
+        },
+        {
+          "line": "Still you must have the rights to anything you give Claude or let it access",
+          "new": false
+        },
+        {
+          "line": "Anthropic may use AI to review your account; a flagged one overrides opt-out",
+          "new": true
+        },
+        {
+          "line": "Still Claude may retrieve data from services you connect or interact with",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -134,7 +163,7 @@
             "side": "added"
           }
         ],
-        "text": "Profile information is now explicitly covered: if a Service lets you set a username, profile picture, or other profile details, that information may be visible to other users or the public depending on the Service and settings."
+        "text": "Anthropic adds that some Services let users create a username, upload a profile picture, or share other profile information that may be visible to other users or the public depending on the Service and settings."
       },
       {
         "citations": [
@@ -145,11 +174,11 @@
           },
           {
             "hunk": "h2",
-            "quote": "Audio sharing is off unless you turn it on.",
+            "quote": "You can choose to share the audio recordings and voice chat data from your dictation sessions with Anthropic to improve Anthropic AI models. Audio sharing is off unless you turn it on.",
             "side": "added"
           }
         ],
-        "text": "Audio/dictation handling was added: speech is transcribed into a text Input, audio recordings are deleted after transcription by default, and sharing audio or voice-chat data to improve Anthropic models is off unless the user turns it on."
+        "text": "For audio features such as dictation, speech is converted to text and Anthropic says it does not keep the audio by default; users may opt in to share recordings and voice chat data to improve models, with sharing off unless enabled."
       },
       {
         "citations": [
@@ -157,9 +186,14 @@
             "hunk": "h3",
             "quote": "When you provide Inputs—including by uploading files, granting Claude access to third-party services, sharing audio, or enabling Claude to retrieve or act on information—you are responsible for ensuring you have the necessary rights, permissions, or authority to do so.",
             "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "When you provide Inputs—including by uploading files, granting Claude access to third-party services, or instructing Claude to retrieve or act on information—you are responsible for ensuring you have the necessary rights, permissions, or authority to do so.",
+            "side": "removed"
           }
         ],
-        "text": "Users are now expressly told that their Inputs responsibility includes sharing audio, alongside uploading files and granting Claude access to third-party services."
+        "text": "Users remain responsible for ensuring they have the rights and permissions for Inputs, with the list now explicitly including sharing audio and expanding from 'instructing' Claude to 'enabling' Claude to retrieve or act on information."
       },
       {
         "citations": [
@@ -170,28 +204,38 @@
           },
           {
             "hunk": "h4",
+            "quote": "your conversations are flagged for safety review",
+            "side": "removed"
+          },
+          {
+            "hunk": "h4",
             "quote": "We may use automated systems, including AI models, to review activity across your conversations and account for potential harm.",
             "side": "added"
           }
         ],
-        "text": "Safety-review model improvement can now be triggered when either conversations or the account are flagged, and Anthropic says it may use automated systems, including AI models, to review activity across conversations and account for potential harm."
+        "text": "Anthropic may still use Inputs and Outputs for model improvement when users opt out if their conversations—or now their accounts—are flagged for safety review, and it adds that automated systems, including AI models, may review activity across conversations and accounts for potential harm."
       },
       {
         "citations": [
           {
             "hunk": "h5",
-            "quote": "Claude may retrieve content and data from Third-Party Services you connect or interact with.",
+            "quote": "Claude may retrieve content and data from Third-Party Services you interact with. This data becomes part of your Inputs.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h5",
+            "quote": "Claude may retrieve content and data from Third-Party Services you connect or interact with. This data becomes part of your Inputs.",
             "side": "added"
           }
         ],
-        "text": "Third-party retrieval language was clarified to cover services you “connect or interact with,” rather than only those you interact with."
+        "text": "The third-party retrieval provision broadens from services you 'interact with' to services you 'connect or interact with.'"
       }
     ],
     "coverage": {
       "covered_hunks": 5,
       "total_hunks": 5
     },
-    "generated_at": "2026-12-25T04:57:45Z",
+    "generated_at": "2026-12-25T04:50:59Z",
     "model": "deepseek-v4.1-flash"
   }
 }

@@ -39,6 +39,23 @@
   "schema_version": 1,
   "source_url": "https://www.shopify.com/legal/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:32Z",
+      "headline": "Shopify's policy says the same as before",
+      "important": false,
+      "model": "deepseek-v4.1-flash",
+      "overview": "Nothing in what Shopify collects, uses or shares has changed. Only the date stamp and page heading were removed.",
+      "points": [
+        {
+          "line": "Still no privacy practice change; only the update date is gone",
+          "new": false
+        },
+        {
+          "line": "Still the same policy; the page heading just moved out of view",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -46,21 +63,26 @@
             "hunk": "h1",
             "quote": "Updated July 7, 2026",
             "side": "removed"
-          },
+          }
+        ],
+        "text": "The prior \"Updated July 7, 2026\" date stamp was removed, so this revision no longer displays that update date at this location."
+      },
+      {
+        "citations": [
           {
             "hunk": "h1",
             "quote": "Privacy Policy",
             "side": "removed"
           }
         ],
-        "text": "The policy no longer opens with the “Privacy Policy” title and the “Updated July 7, 2026” date line; both were removed from the top of the document, so readers lose the visible last-updated date in this diff."
+        "text": "The \"Privacy Policy\" heading was also removed from this hunk, with no added replacement text shown here."
       }
     ],
     "coverage": {
       "covered_hunks": 1,
       "total_hunks": 1
     },
-    "generated_at": "2026-12-25T05:05:10Z",
+    "generated_at": "2026-12-25T04:51:37Z",
     "model": "deepseek-v4.1-flash"
   }
 }

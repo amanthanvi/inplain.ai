@@ -149,6 +149,31 @@
   "schema_version": 1,
   "source_url": "https://www.paypal.com/us/legalhub/paypal/useragreement-full",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "PayPal's terms now spell out that you give up jury trials",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "They already required one-on-one arbitration and barred class actions. The opening now says so, and warns that arbitration allows less evidence gathering and fewer appeals than court.",
+      "points": [
+        {
+          "line": "The \"last updated\" date is now September 14, 2026, instead of June 29, 2026",
+          "new": false
+        },
+        {
+          "line": "The opening now names a class action waiver and a jury trial waiver",
+          "new": true
+        },
+        {
+          "line": "You must now \"acknowledge and agree\" to follow PayPal's other terms that apply",
+          "new": false
+        },
+        {
+          "line": "Businesses can pay by Send Money; recipients with PayPal accounts pay the fees",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

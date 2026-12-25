@@ -41,28 +41,41 @@
   "schema_version": 1,
   "source_url": "https://stripe.com/legal/ssa",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:57Z",
+      "headline": "Stripe's policy says the same as before",
+      "important": false,
+      "model": "deepseek-v4.1-flash",
+      "overview": "The wording of Stripe's arbitration warning is expanded, but the rules are the same. Disputes still go to individual arbitration, and regional exceptions still apply.",
+      "points": [
+        {
+          "line": "Repeats that disputes go to individual arbitration and limit your rights",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
           {
             "hunk": "h1",
-            "quote": "Please read the arbitration provision in Section 11.4 (Dispute Resolution; Agreement to Arbitrate) carefully, as it requires User to arbitrate certain disputes with Stripe, limits how User may seek relief from Stripe, and affects User's rights under this Agreement.",
-            "side": "added"
+            "quote": "Please read the arbitration provision in Section 11.4 (Dispute Resolution; Agreement to Arbitrate) as it affects User’s rights under this Agreement.",
+            "side": "removed"
           },
           {
             "hunk": "h1",
-            "quote": "Please read the arbitration provision in Section 11.4 (Dispute Resolution; Agreement to Arbitrate) as it affects User’s rights under this Agreement.",
-            "side": "removed"
+            "quote": "requires User to arbitrate certain disputes with Stripe, limits how User may seek relief from Stripe, and affects User's rights under this Agreement.",
+            "side": "added"
           }
         ],
-        "text": "Stripe expanded the arbitration notice at the start of the General Terms, telling readers to read Section 11.4 (Dispute Resolution; Agreement to Arbitrate) \"carefully\" and warning that it requires arbitration of certain disputes and limits how users may seek relief. This makes the class action waiver and individual arbitration terms more prominent and explicit—a reader-should-know change because it signals that users are giving up court-based and class relief options."
+        "text": "Stripe expanded its arbitration warning so it now explicitly tells readers that the clause requires arbitration of certain disputes, limits how they may seek relief, and affects their rights, rather than only pointing them to Section 11.4."
       }
     ],
     "coverage": {
       "covered_hunks": 1,
       "total_hunks": 1
     },
-    "generated_at": "2026-12-25T05:06:07Z",
+    "generated_at": "2026-12-25T04:51:56Z",
     "model": "deepseek-v4.1-flash"
   }
 }

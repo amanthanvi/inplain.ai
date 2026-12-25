@@ -41,6 +41,27 @@
   "schema_version": 1,
   "source_url": "https://proton.me/legal/terms",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Proton can change, suspend or end any service with or without notice",
+      "important": true,
+      "model": "claude-opus-5-6",
+      "overview": "It will try to warn you before a major closure of a service you use, but doesn't have to. A statement that it gives no guarantee your data is secure was removed.",
+      "points": [
+        {
+          "line": "A statement that Proton gives no guarantees on reliability or security is gone",
+          "new": true
+        },
+        {
+          "line": "Proton can change, suspend or end any service or feature, even without notice",
+          "new": true
+        },
+        {
+          "line": "Proton will try to warn you before ending a service you use, but doesn't have to",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

@@ -605,6 +605,55 @@
   "schema_version": 1,
   "source_url": "https://www.ebay.com/help/policies/member-behavior-policies/user-privacy-notice-privacy-policy?id=4260",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "eBay no longer promises to tell you when its privacy notice changes",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "It says AI training relies mainly on public data, though it already used yours. Livestreams may be recorded, and automatic scanning covers more.",
+      "points": [
+        {
+          "line": "Still covers eBay's site, apps, tools and payments, even via partner links",
+          "new": false
+        },
+        {
+          "line": "eBay no longer promises to tell you when the notice changes",
+          "new": true
+        },
+        {
+          "line": "eBay still may collect sellers' IDs, selfies, bank details and past convictions",
+          "new": false
+        },
+        {
+          "line": "eBay may record livestreams and show others some of your comments or reactions",
+          "new": true
+        },
+        {
+          "line": "Location data, precise with permission, may now be used for fraud checks and ads",
+          "new": true
+        },
+        {
+          "line": "Personalized ads still rely on consent only in the EEA, Switzerland and the UK",
+          "new": false
+        },
+        {
+          "line": "Biometric checks, with consent, now cover age and are no longer only for sellers",
+          "new": true
+        },
+        {
+          "line": "Automatic scanning now covers listings, images, videos and livestreams too",
+          "new": true
+        },
+        {
+          "line": "AI training is now described as mainly public data; your data was already used",
+          "new": true
+        },
+        {
+          "line": "Europe data is still usually kept 6 to 10 years; blockchain data can't be erased",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

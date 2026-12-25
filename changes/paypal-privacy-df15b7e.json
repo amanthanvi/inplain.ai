@@ -85,6 +85,27 @@
   "schema_version": 1,
   "source_url": "https://www.paypal.com/us/legalhub/privacy-full",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "PayPal names its data protection officer and deputy for Brazil",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "Daniel Douglas Diniz and Fabiana Moreira Chaves are both listed at latamdpo@paypal.com.",
+      "points": [
+        {
+          "line": "Brazil now has a named data protection officer and deputy you can email",
+          "new": true
+        },
+        {
+          "line": "The South Korea privacy email was masked in our earlier copy; it is not new",
+          "new": false
+        },
+        {
+          "line": "The Nevada consumer protection email was masked in our earlier copy; not new",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

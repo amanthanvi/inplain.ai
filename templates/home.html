@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block main %}
-<h1>Recent changes to privacy policies and terms</h1>
+<h1>Changes to privacy policies and terms</h1>
 {%- if items %}
-<h2 class="sr">Latest</h2>
+<h2 class="sr">Recent</h2>
 {{ m.rows(items) }}
 <p class="more"><a href="/changes/">All {{ site.listed }} changes</a></p>
 {%- else %}

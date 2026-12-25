@@ -64,6 +64,27 @@
   "schema_version": 1,
   "source_url": "https://www.salesforce.com/company/privacy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Salesforce cuts one mention of a free privacy dispute service",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "The service is still offered further down the policy. In the European Economic Area or the UK, you can still complain to your data regulator.",
+      "points": [
+        {
+          "line": "The notice on sending data abroad lost a repeated phrase but says the same thing",
+          "new": false
+        },
+        {
+          "line": "One of two mentions of a free outside dispute service was removed",
+          "new": true
+        },
+        {
+          "line": "Repeats that Salesforce will work with you to resolve privacy complaints fairly",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

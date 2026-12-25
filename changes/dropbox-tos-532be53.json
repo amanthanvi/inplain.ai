@@ -35,6 +35,19 @@
   "schema_version": 1,
   "source_url": "https://www.dropbox.com/terms",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Dropbox's new terms of service start on January 1, 2027",
+      "important": true,
+      "model": "claude-opus-5-6",
+      "overview": "Dropbox asks you to review the new terms.",
+      "points": [
+        {
+          "line": "New terms of service take effect on January 1, 2027",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

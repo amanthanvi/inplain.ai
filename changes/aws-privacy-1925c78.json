@@ -166,21 +166,57 @@
   "schema_version": 1,
   "source_url": "https://aws.amazon.com/privacy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:56:40Z",
+      "headline": "Amazon Web Services adds why it sends Korean customers' data abroad",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "The notice is dated Nov 17, 2026. The section on sharing your data is missing from the captured page, but the notice still refers to it, so no change to sharing is confirmed.",
+      "points": [
+        {
+          "line": "The last-updated date moved from May 18, 2026 to Nov 17, 2026",
+          "new": false
+        },
+        {
+          "line": "Still, the policy includes examples of the data it collects",
+          "new": false
+        },
+        {
+          "line": "Still, cookie preferences are covered under Access and Choice",
+          "new": false
+        },
+        {
+          "line": "Still refers to its sharing rules, though the captured page leaves them out",
+          "new": false
+        },
+        {
+          "line": "AWS no longer says security is its highest priority",
+          "new": true
+        },
+        {
+          "line": "Still, sellers and Amazon partners can add, update or delete their data",
+          "new": false
+        },
+        {
+          "line": "Shows its rule that under-18s may use AWS only with a parent or guardian",
+          "new": false
+        },
+        {
+          "line": "In Korea, AWS now says overseas transfers are needed for your contract",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
-          {
-            "hunk": "h1",
-            "quote": "Last Updated: May 18, 2026",
-            "side": "removed"
-          },
           {
             "hunk": "h1",
             "quote": "Last Updated: Nov 17, 2026",
             "side": "added"
           }
         ],
-        "text": "The notice’s last-updated date changed from May 18, 2026 to Nov 17, 2026."
+        "text": "The notice's last-updated date moved forward from May 18, 2026 to Nov 17, 2026."
       },
       {
         "citations": [
@@ -190,7 +226,7 @@
             "side": "removed"
           }
         ],
-        "text": "A sentence pointing readers to examples of the information AWS collects or receives was removed from the collection-sources section."
+        "text": "A standalone pointer inviting readers to “See examples of information we collect or receive.” was removed."
       },
       {
         "citations": [
@@ -198,7 +234,12 @@
             "hunk": "h3",
             "quote": "Cookies",
             "side": "removed"
-          },
+          }
+        ],
+        "text": "A standalone “Cookies” heading was removed."
+      },
+      {
+        "citations": [
           {
             "hunk": "h3",
             "quote": "How We Share Personal Information",
@@ -206,16 +247,31 @@
           },
           {
             "hunk": "h3",
-            "quote": "- Third-Party Service Providers: We employ other companies and individuals to perform functions on our behalf. Examples include: delivering AWS hardware, sending communications, processing payments, assessing credit and compliance risks, analyzing data, providing marketing and sales assistance (including advertising and event management), conducting customer relationship management, and providing training. These third-party service providers have access to personal information needed to perform their functions, but may not use it for other purposes. Further, they must process that information in accordance with this Privacy Notice and as permitted by applicable data protection law.",
+            "quote": "Transactions Involving Third Parties: We make available to you services, software, and content provided by third parties for use on or through AWS Offerings.",
             "side": "removed"
           },
           {
             "hunk": "h3",
-            "quote": "- At Your Option: Other than as set out above, you will receive notice when personal information about you might be shared with third parties, and you will have an opportunity to choose not to share the information.",
+            "quote": "Third-Party Service Providers: We employ other companies and individuals to perform functions on our behalf.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h3",
+            "quote": "Business Transfers: As we continue to develop our business, we might sell or buy businesses or services.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h3",
+            "quote": "Protection of Us and Others: We release account and other personal information when we believe release is appropriate to comply with the law, enforce or apply our terms and other agreements, or protect the rights, property, or security of AWS, our customers, or others.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h3",
+            "quote": "At Your Option: Other than as set out above, you will receive notice when personal information about you might be shared with third parties, and you will have an opportunity to choose not to share the information.",
             "side": "removed"
           }
         ],
-        "text": "The revision removes the “Cookies” heading and the “How We Share Personal Information” section, including disclosures about third-party service providers and the notice/choice for sharing with third parties."
+        "text": "The entire “How We Share Personal Information” section was deleted, removing descriptions of sharing for third-party transactions, third-party service providers, business transfers, protection of AWS and others, and sharing with notice and an option to decline."
       },
       {
         "citations": [
@@ -225,7 +281,17 @@
             "side": "removed"
           }
         ],
-        "text": "The security section no longer opens with the statement that AWS treats security as its highest priority and designs systems with security and privacy in mind."
+        "text": "The statement that security is AWS's highest priority and that its systems are designed with security and privacy in mind was removed."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h5",
+            "quote": "Sellers and Amazon Partner Network members can add, update, or delete information in the AWS Marketplace and APN Partner Central, respectively.",
+            "side": "added"
+          }
+        ],
+        "text": "The bullet on sellers and Amazon Partner Network members' ability to add, update, or delete information in AWS Marketplace and APN Partner Central was reissued with the same visible wording."
       },
       {
         "citations": [
@@ -235,24 +301,24 @@
             "side": "added"
           }
         ],
-        "text": "A children’s-use paragraph was added under “Children’s Personal Information,” saying AWS Offerings are not for purchase by children and that users under 18 need a parent or guardian’s involvement."
+        "text": "A new children's privacy rule was added: AWS says it does not provide AWS Offerings for purchase by children and that anyone under 18 may use them only with a parent or guardian's involvement."
       },
       {
         "citations": [
           {
             "hunk": "h7",
-            "quote": "as necessary to enter into or perform our contract with you under Article 28-8(1)3 of the Personal Information Protection Act:",
+            "quote": "outside of Korea as described below, as necessary to enter into or perform our contract with you under Article 28-8(1)3 of the Personal Information Protection Act:",
             "side": "added"
           }
         ],
-        "text": "In the South Korea section, the overseas-transfer disclosure now adds a PIPA Article 28-8(1)3 basis, framing the transfers as necessary to enter into or perform the contract with the user."
+        "text": "In the South Korea section, AWS added that transfers of personal information to third-party service providers outside Korea are made as necessary to enter into or perform the user's contract under Article 28-8(1)3 of the Personal Information Protection Act."
       }
     ],
     "coverage": {
       "covered_hunks": 7,
       "total_hunks": 7
     },
-    "generated_at": "2026-12-25T04:58:32Z",
+    "generated_at": "2026-12-25T04:51:20Z",
     "model": "deepseek-v4.1-flash"
   }
 }

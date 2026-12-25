@@ -15,6 +15,7 @@ inplain/                     # ONE Python package, stdlib-leaning
   git.py                     # the git datastore + the Snapshot commit message
   detect.py                  # T2: git diff → change records
   summarize.py               # T3: cited summaries + side-aware validation
+  brief.py                   # the headline, overview and lines readers see first
   site.py                    # T4: static site generator → _site/
   feeds.py                   # T5: Atom feeds → _site/
   schema.py                  # change-record dataclasses + validation

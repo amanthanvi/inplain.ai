@@ -333,6 +333,47 @@
   "schema_version": 1,
   "source_url": "https://www.spotify.com/us/legal/end-user-agreement/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Spotify's arbitration terms now cover claims from before you agreed",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "The ban on class actions is repeated, not new. To start arbitration you must now say who is funding your case.",
+      "points": [
+        {
+          "line": "The \"last updated\" date is now September 4, 2026, instead of August 26, 2025",
+          "new": false
+        },
+        {
+          "line": "Repeats that you can only bring claims on your own, in court or arbitration",
+          "new": false
+        },
+        {
+          "line": "A reference to the renamed class action heading was corrected to match",
+          "new": false
+        },
+        {
+          "line": "Individual arbitration now also covers claims from before the agreement",
+          "new": true
+        },
+        {
+          "line": "Federal, not state, arbitration law applies; you must say who funds your case",
+          "new": true
+        },
+        {
+          "line": "Still says a ruling in someone else's arbitration case doesn't bind yours",
+          "new": false
+        },
+        {
+          "line": "In mass arbitration, stage two now has 25 cases a side, like stage one, not 50",
+          "new": true
+        },
+        {
+          "line": "The export rules were tidied up, with a repeated law removed and a name fixed",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

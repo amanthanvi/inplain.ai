@@ -2,45 +2,30 @@
 {% import "macros.html" as m %}
 {% block main %}
 <article>
-<header class="title">
-{{ m.logo(change.company_name, change.logo, "lg") }}
-<div>
-<h1><a href="{{ change.company_url }}">{{ change.company_name }}</a> {{ change.doc_title }}</h1>
-<ul class="meta" role="list">
-<li><time datetime="{{ change.date }}">{{ change.date_short }}</time></li>
-{%- if change.claims %}
-<li>AI summary</li>
+<p class="by">{{ m.logo(change.company_name, change.logo, "sm") }}<a href="{{ change.company_url }}">{{ change.company_name }}</a> <span>{{ change.doc_title }}</span> <time datetime="{{ change.date }}">{{ change.date_short }}</time></p>
+<h1>{{ change.headline }}</h1>
+{%- if change.overview %}
+<p class="overview">{{ change.overview }}</p>
 {%- endif %}
-<li><a href="{{ change.source_url }}" rel="external">Full policy</a></li>
-</ul>
-</div>
-</header>
-{%- if change.claims %}
-<ol class="claims" role="list">
-{%- for group in change.claims %}
-<li>
-{%- for point in group.points %}
-<p id="{{ point.id }}">{{ point.text }}</p>
+<div class="points">
+{%- for p in change.points %}
+{{ m.point(p, open=change.points | length == 1) }}
 {%- endfor %}
-{%- for p in group.passages %}
-{{ m.passage(p) }}
-{%- endfor %}
-</li>
-{%- endfor %}
-</ol>
-{%- else %}
-{%- for h in change.first %}
-{{ m.passage(h) }}
-{%- endfor %}
-{%- endif %}
 {%- if change.rest %}
 <details class="rest">
-<summary>{{ change.rest | length }} {% if change.claims or change.first %}more edit{% else %}edit{% endif %}{{ "s" if change.rest | length != 1 else "" }}</summary>
-{%- for h in change.rest %}
-{{ m.passage(h) }}
+<summary>{{ change.rest | length }} smaller edit{{ "s" if change.rest | length != 1 else "" }}</summary>
+{%- for p in change.rest %}
+{{ m.point(p) }}
 {%- endfor %}
 </details>
 {%- endif %}
-<p class="more"><a href="{{ change.compare_url }}" rel="external">Compare both versions on GitHub</a></p>
+</div>
+<ul class="meta" role="list">
+{%- if change.summarized %}
+<li>Summarized by AI</li>
+{%- endif %}
+<li><a href="{{ change.source_url }}" rel="external">Full policy</a></li>
+<li><a href="{{ change.compare_url }}" rel="external">Compare versions</a></li>
+</ul>
 </article>
 {% endblock %}

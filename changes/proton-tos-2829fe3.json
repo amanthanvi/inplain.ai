@@ -81,58 +81,89 @@
   "schema_version": 1,
   "source_url": "https://proton.me/legal/terms",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:48Z",
+      "headline": "Proton now gives free accounts 24 months of inactivity before deletion",
+      "important": true,
+      "model": "deepseek-v4.1-flash",
+      "overview": "Applies to free accounts, including emails, files, calendar entries and passwords. Paid accounts stay exempt, and Proton still aims to email 30, 15 and 7 days before deletion.",
+      "points": [
+        {
+          "line": "Proton may suspend or delete accounts after 24 months of inactivity, up from 12",
+          "new": true
+        },
+        {
+          "line": "Free accounts and their data may be deleted after 24 months inactive, up from 12",
+          "new": true
+        },
+        {
+          "line": "Free accounts stay active with one login or product use every 24 months, not 12",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
           {
             "hunk": "h1",
-            "quote": "The Company reserves the right to suspend or delete Accounts that have been inactive for a consecutive period of twenty-four months.",
-            "side": "added"
+            "quote": "inactive for a consecutive period of twelve months",
+            "side": "removed"
           },
           {
             "hunk": "h1",
-            "quote": "The Company reserves the right to suspend or delete Accounts that have been inactive for a consecutive period of twelve months.",
-            "side": "removed"
+            "quote": "inactive for a consecutive period of twenty-four months",
+            "side": "added"
           }
         ],
-        "text": "The right to suspend or delete inactive Accounts now applies after 24 consecutive inactive months instead of 12."
+        "text": "Proton doubles the inactivity window before it may suspend or delete dormant Accounts, from 12 consecutive months to 24 consecutive months."
       },
       {
         "citations": [
           {
             "hunk": "h2",
-            "quote": "The Company reserves the right to suspend or delete free Accounts that have been inactive for a consecutive period of 24 months and/or part or all of their associated data and content according to this section.",
+            "quote": "suspend or delete free Accounts that have been inactive for a consecutive period of 12 months",
+            "side": "removed"
+          },
+          {
+            "hunk": "h2",
+            "quote": "suspend or delete free Accounts that have been inactive for a consecutive period of 24 months",
             "side": "added"
           },
           {
             "hunk": "h2",
-            "quote": "The Company reserves the right to suspend or delete free Accounts that have been inactive for a consecutive period of 12 months and/or part or all of their associated data and content according to this section.",
+            "quote": "If you have been inactive on your free Account for a consecutive period of 12 months or more",
             "side": "removed"
+          },
+          {
+            "hunk": "h2",
+            "quote": "If you have been inactive on your free Account for a consecutive period of 24 months or more",
+            "side": "added"
           }
         ],
-        "text": "For free Accounts, the period of inactivity before access and associated data may be deleted is extended from 12 months to 24 months."
+        "text": "For free Accounts, the period after which the Account and associated data (emails, files, calendar entries, passwords) may be deleted also increases from 12 months to 24 months of inactivity; the courtesy email notice 30, 15 and 7 days in advance is unchanged."
       },
       {
         "citations": [
           {
             "hunk": "h3",
-            "quote": "If your account is free, you are considered active by performing one of the following actions at least once in a period of 24 months:",
-            "side": "added"
+            "quote": "at least once in a period of 12 months",
+            "side": "removed"
           },
           {
             "hunk": "h3",
-            "quote": "If your account is free, you are considered active by performing one of the following actions at least once in a period of 12 months:",
-            "side": "removed"
+            "quote": "at least once in a period of 24 months",
+            "side": "added"
           }
         ],
-        "text": "A free Account is now considered active if the user performs one of the listed actions at least once in a 24-month period instead of a 12-month period."
+        "text": "A free Account now stays \"active\" if the user performs a qualifying action (such as logging in or using a product) at least once every 24 months instead of every 12 months."
       }
     ],
     "coverage": {
       "covered_hunks": 3,
       "total_hunks": 3
     },
-    "generated_at": "2026-12-25T05:03:41Z",
+    "generated_at": "2026-12-25T04:51:19Z",
     "model": "deepseek-v4.1-flash"
   }
 }

@@ -299,6 +299,37 @@ def validate_record(record: Any) -> None:
         )
 
 
+# A brief is read in a list on a phone: these are what fits, with room to spare.
+BRIEF_MAX = {"headline": 90, "overview": 260, "point": 110}
+
+
+def validate_brief(brief: Any, bullets: int) -> None:
+    """The short version of a Summary (``inplain.brief``): one line for each
+    of its ``bullets``, and nothing longer than a list row can hold."""
+    _expect(isinstance(brief, dict), "brief: must be an object")
+    points = brief.get("points")
+    _expect(
+        isinstance(points, list) and len(points) == bullets,
+        "brief: points must have one line for each bullet",
+    )
+    for point in points:
+        _expect(
+            isinstance(point, dict) and isinstance(point.get("new"), bool),
+            "brief: a point must have a line and say whether it is new",
+        )
+    lines = [("headline", brief.get("headline")), ("overview", brief.get("overview"))]
+    for name, line in [*lines, *(("point", point.get("line")) for point in points)]:
+        _expect(
+            isinstance(line, str) and 0 < len(line.strip()) <= BRIEF_MAX[name],
+            f"brief: {name} must be 1 to {BRIEF_MAX[name]} characters",
+        )
+    _expect(isinstance(brief.get("important"), bool), "brief: important must be true or false")
+    _expect(
+        not brief["important"] or any(point["new"] for point in points),
+        "brief: a change with nothing new in it can't be important",
+    )
+
+
 def _validate_summary(summary: Any, hunk_ids: set[str]) -> None:
     """Structural checks only; AC-3/AC-4 enforcement lives in T3."""
     _expect(isinstance(summary, dict), "summary: must be an object")
@@ -331,6 +362,8 @@ def _validate_summary(summary: Any, hunk_ids: set[str]) -> None:
                 isinstance(citation.get("quote"), str) and citation["quote"] != "",
                 f"{c_where}: quote must be a non-empty string",
             )
+    if "brief" in summary:
+        validate_brief(summary["brief"], len(bullets))
 
 
 # --------------------------------------------------------------------------

@@ -145,8 +145,8 @@ The current direction is "a tool, not a tour": `docs/decisions/G2-tool-not-tour.
 earlier prototypes are in `prototypes/`.
 Non-negotiable floor, from measured failures in v0.2.0:
 
-- Colour is never the only cue on a diff. Strike and bold on edited words,
-  `+`/`−` on whole passages, and text labels always.
+- Colour is never the only cue on a diff. Old and new text sit under "Before"
+  and "Now", and removed words are struck.
 - Visible `:focus-visible` on every interactive element, ≥3:1.
 - Citation controls meet AA. In v0.2.0 the primary summary→evidence control was
   the smallest, lowest-contrast element on the page at 3.08:1.
@@ -192,8 +192,7 @@ Non-negotiable floor, from measured failures in v0.2.0:
 - ~~Whether word-level intra-line highlighting ships in v1~~ — **re-decided
   2026-09-27: yes, at launch.** Spans are computed at build time in
   `inplain/site.py` from a Hunk's removed and added text and rendered as
-  `<del>`/`<ins>` in one redline (strike and bold, never colour
-  alone); records are untouched, `word_spans` stays `null` at
+  marks inside the separate Before and Now texts (G2); records are untouched, `word_spans` stays `null` at
   `schema_version` 1, and Citations still validate against whole lines on
   their Side. Provisional under the owner's delegation; see issue #38 and
   `docs/decisions/G1-word-level-highlighting.md`.

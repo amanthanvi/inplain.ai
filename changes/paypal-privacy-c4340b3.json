@@ -107,6 +107,31 @@
   "schema_version": 1,
   "source_url": "https://www.paypal.com/us/legalhub/privacy-full",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "PayPal lists a new Manchester address for the UK data regulator",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "The address for complaints to the Information Commissioner's Office moved from Wilmslow. Some emails show as \"[email protected]\" in our copy; that is masking, not a policy change.",
+      "points": [
+        {
+          "line": "Brazil's data protection officer emails are masked in our copy, not removed",
+          "new": false
+        },
+        {
+          "line": "The South Korea privacy email is masked in our copy, not removed",
+          "new": false
+        },
+        {
+          "line": "The Nevada consumer protection email is masked in our copy, not removed",
+          "new": false
+        },
+        {
+          "line": "UK complaints to the data regulator now go to a new address in Manchester",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

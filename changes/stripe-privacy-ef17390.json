@@ -1279,6 +1279,95 @@
   "schema_version": 1,
   "source_url": "https://stripe.com/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:58:33Z",
+      "headline": "Stripe may share your name and email with buy now, pay later companies",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "This happens when pay-later options are shown at checkout. Where allowed, Stripe may also give merchants insights from your Link purchases unless you opt out in Link settings.",
+      "points": [
+        {
+          "line": "Repeats the earlier notice: the policy is now dated November 20, 2026",
+          "new": false
+        },
+        {
+          "line": "Still says Stripe acts as a service provider for merchants in later sections",
+          "new": false
+        },
+        {
+          "line": "Link.com is no longer named as one of the sites this policy covers",
+          "new": true
+        },
+        {
+          "line": "Repeats the same provider list already set out in its sharing section",
+          "new": false
+        },
+        {
+          "line": "Examples of personal use now point to Financial Connections, not Link",
+          "new": false
+        },
+        {
+          "line": "In the U.S., Stripe now shares creditworthiness data with its related companies",
+          "new": true
+        },
+        {
+          "line": "Stripe limits your linked bank data to the service you asked for",
+          "new": true
+        },
+        {
+          "line": "If an AI agent pays for you, Stripe may share your card and purchase data",
+          "new": true
+        },
+        {
+          "line": "Stripe no longer says Link opens partner buy now, pay later or crypto wallets",
+          "new": true
+        },
+        {
+          "line": "Repeats the same Link rule; it just adds a pointer to Link's own policy",
+          "new": false
+        },
+        {
+          "line": "Public stablecoin payments are permanent and cannot be deleted by you or Stripe",
+          "new": true
+        },
+        {
+          "line": "Stripe may share your name, email and amount with buy now, pay later firms",
+          "new": true
+        },
+        {
+          "line": "Stripe's card services now cover debit cards as well as credit cards",
+          "new": true
+        },
+        {
+          "line": "Repeats that transaction and location data are used to calculate sales tax",
+          "new": false
+        },
+        {
+          "line": "For SEPA debits in the EEA, Stripe uses AI to predict failed payments",
+          "new": true
+        },
+        {
+          "line": "Repeats that Stripe collects device and behavior signals to detect fraud",
+          "new": false
+        },
+        {
+          "line": "Repeats that Stripe may share fraud data with banks to assess payment risk",
+          "new": false
+        },
+        {
+          "line": "Repeats that merchants may market to you after an unfinished checkout",
+          "new": false
+        },
+        {
+          "line": "Repeats that data is shared with apps a business chooses to use",
+          "new": false
+        },
+        {
+          "line": "Where allowed, Stripe may give merchants insights from your Link purchases",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -1289,66 +1378,56 @@
           },
           {
             "hunk": "h1",
-            "quote": "This Privacy Policy will be updated on November 20, 2026. Please review the upcoming changes here.",
+            "quote": "Last updated: April 28, 2026",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "This Privacy Policy will be updated on November 20, 2026.",
             "side": "removed"
           }
         ],
-        "text": "The policy is now dated November 20, 2026, replacing the prior April 28, 2026 date and the notice that an update was forthcoming."
+        "text": "The policy is now dated November 20, 2026, replacing the April 28, 2026 date and the earlier notice that an update would take effect on that day."
       },
       {
         "citations": [
-          {
-            "hunk": "h2",
-            "quote": "We build programmable financial infrastructure.",
-            "side": "added"
-          },
-          {
-            "hunk": "h2",
-            "quote": "We provide financial infrastructure for the internet.",
-            "side": "removed"
-          }
-        ],
-        "text": "Stripe changes its company description from providing financial infrastructure for the internet to building programmable financial infrastructure."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "(or “service provider”)",
-            "side": "removed"
-          },
           {
             "hunk": "h3",
             "quote": "Stripe assumes the role of a “data controller” and/or “data processor”.",
             "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "“data processor” (or “service provider”)",
+            "side": "removed"
           }
         ],
-        "text": "The controller/processor description no longer refers to Stripe also acting as a service provider in that sentence."
+        "text": "Stripe now calls itself only a data controller and/or data processor, dropping the parenthetical that it could also be a “service provider.”"
       },
       {
         "citations": [
           {
             "hunk": "h5",
-            "quote": "like Stripe.com and Link.com",
-            "side": "removed"
+            "quote": "websites (“Sites”) such as Stripe.com",
+            "side": "added"
           },
           {
             "hunk": "h5",
-            "quote": "such as Stripe.com",
-            "side": "added"
+            "quote": "websites (“Sites”) like Stripe.com and Link.com",
+            "side": "removed"
           }
         ],
-        "text": "The definition of Services drops Link.com from the website examples and cites Stripe.com instead."
+        "text": "The definition of “Sites” no longer includes Link.com as an example; it now refers to websites such as Stripe.com."
       },
       {
         "citations": [
           {
             "hunk": "h6",
-            "quote": "means any third party who processes Personal Data on behalf of Stripe to assist us in providing the Services, including cloud infrastructure providers, analytics providers to evaluate the performance, accuracy, and security of our Services, identity verification, fraud and sanctions screening, and customer support and audit functions.",
+            "quote": "\"Service Provider\" means any third party who processes Personal Data on behalf of Stripe to assist us in providing the Services, including cloud infrastructure providers, analytics providers to evaluate the performance, accuracy, and security of our Services, identity verification, fraud and sanctions screening, and customer support and audit functions.",
             "side": "added"
           }
         ],
-        "text": "A new Service Provider definition describes third parties that process Personal Data for Stripe, including cloud infrastructure, analytics, identity verification, fraud and sanctions screening, and customer support and audit functions."
+        "text": "A new “Service Provider” definition covers third parties that process Personal Data on Stripe’s behalf, including cloud infrastructure, analytics, identity verification, fraud and sanctions screening, customer support and audit providers."
       },
       {
         "citations": [
@@ -1358,12 +1437,17 @@
             "side": "added"
           },
           {
-            "hunk": "h7",
-            "quote": "When you use an End User Service, such as saving a payment method with Link, for personal use we refer to you as an “End User.”",
+            "hunk": "h9",
+            "quote": "You could also be an End User if you used our End User Services, such as Financial Connections, for those transactions.",
+            "side": "added"
+          },
+          {
+            "hunk": "h10",
+            "quote": "We provide End User Services when we provide the Services directly to you for your personal use (e.g., Link).",
             "side": "removed"
           }
         ],
-        "text": "The End User definition is broadened from an End User Service such as saving a payment method with Link to Stripe consumer products and services such as saving bank account information with Financial Connections."
+        "text": "End User definitions and examples are revised to refer to Stripe’s consumer products and Financial Connections rather than using Link as the example End User Service."
       },
       {
         "citations": [
@@ -1373,62 +1457,112 @@
             "side": "added"
           }
         ],
-        "text": "A U.S. Consumer Privacy Notice is added to the policy’s section list."
+        "text": "The policy adds a section heading, “8. U.S. Consumer Privacy Notice,” to its list of sections."
       },
       {
         "citations": [
           {
             "hunk": "h11",
-            "quote": "With your consent, Stripe's Financial Connections service allows you to link your bank account to a merchant's product or service.",
+            "quote": "Depending on the permissions you grant, Stripe may access: account information (account number, routing number, account type, and ownership details), account balance (current and available), transaction history (amounts, dates, merchant names, and categories), and in some cases, login credentials.",
+            "side": "added"
+          },
+          {
+            "hunk": "h11",
+            "quote": "Stripe uses this data solely to fulfill the service you requested (for example, to set up an ACH payment, verify account ownership, or support a lending decision).",
             "side": "added"
           },
           {
             "hunk": "h11",
             "quote": "Bank account data is not used for Stripe's own marketing without your separate consent.",
             "side": "added"
+          },
+          {
+            "hunk": "h11",
+            "quote": "You may revoke your bank connection at any time through your account settings or by contacting the merchant.",
+            "side": "added"
           }
         ],
-        "text": "The Financial Connections description now explains the bank-account data Stripe may access and states that bank account data is not used for Stripe’s own marketing without separate consent."
+        "text": "A new Financial Connections description says Stripe may, depending on the permissions granted, access bank account details, balances, transaction history and sometimes login credentials; use the data only to fulfill the requested service; not use it for Stripe marketing without separate consent; and lets users revoke their bank connection."
       },
       {
         "citations": [
           {
             "hunk": "h11",
-            "quote": "Stripe offers services that allow you to authorize an AI agent, AI platform, or other automated software program",
+            "quote": "Stripe offers services that allow you to authorize an AI agent, AI platform, or other automated software program (“agent operator”) to initiate purchases and payments on your behalf within the scope of the authorization you provide (\"agentic payments\").",
+            "side": "added"
+          },
+          {
+            "hunk": "h11",
+            "quote": "Stripe may share your payment credential and/or the associated token, and relevant transaction data, with the agent operator, merchant, payment networks, financial institutions, their service providers, and other partners involved in authenticating, processing, settling, supporting, or protecting the transaction.",
+            "side": "added"
+          },
+          {
+            "hunk": "h11",
+            "quote": "We use this information to provide the services, prevent fraud, comply with legal and financial partner requirements, and handle refunds, disputes, and other transaction-related requests.",
+            "side": "added"
+          },
+          {
+            "hunk": "h11",
+            "quote": "For Link connected agents, you can view, modify, and revoke the scope of agent authorizations at any time through your Link account settings.",
             "side": "added"
           }
         ],
-        "text": "A new Agentic Payments section lets users authorize an AI agent, AI platform, or other automated software program to initiate purchases and payments on their behalf within the authorization scope."
+        "text": "A new Agentic Payments section covers authorizing an AI agent, AI platform or automated software program to make purchases, and says Stripe may share payment credentials, associated tokens and transaction data with agent operators, merchants, networks, financial institutions and other partners for processing, fraud prevention, legal compliance and refunds or disputes; Link users can view, modify or revoke agent authorizations."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h11",
+            "quote": "You can also use your Link account to access services provided by Stripe’s partner businesses, such as Buy Now, Pay Later (BNPL) services or crypto wallet services.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h11",
+            "quote": "Finally, you can use Link to store your identity documents (such as your driver’s license) and other identification information (such as tax ID) so that you can share them in future interactions with Stripe or its Business Users.",
+            "side": "removed"
+          }
+        ],
+        "text": "The revision deletes Link passages saying users could access partner services such as Buy Now, Pay Later or crypto wallets and store identity documents for future sharing."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h13",
+            "quote": "For any subscription purchase, a Link account is required to manage your subscription.",
+            "side": "added"
+          },
+          {
+            "hunk": "h13",
+            "quote": "For more information on how Link collects, uses, and shares your data, please see the Link Privacy Policy.",
+            "side": "added"
+          }
+        ],
+        "text": "For subscription purchases requiring a Link account, the policy now points readers to the Link Privacy Policy for how Link collects, uses and shares their data."
       },
       {
         "citations": [
           {
             "hunk": "h14",
-            "quote": "Where Stripe supports payment or payout in stablecoins or other digital assets, your transaction will be recorded on a public blockchain.",
+            "quote": "Where Stripe supports payment or payout in stablecoins or other digital assets, your transaction will be recorded on a public blockchain. Blockchain records are permanent and cannot be altered or deleted by Stripe or by you; this is an inherent feature of blockchain technology.",
             "side": "added"
           },
           {
             "hunk": "h14",
-            "quote": "Blockchain records are permanent and cannot be altered or deleted by Stripe or by you; this is an inherent feature of blockchain technology.",
+            "quote": "Many Blockchain transactions are processed by Stripe’s Bridge affiliates. For more information about how Bridge collects, uses, and shares your personal data, see the Bridge privacy policy.",
             "side": "added"
           }
         ],
-        "text": "A new Stablecoin and Blockchain Payments section warns that stablecoin or digital-asset transactions are recorded on public blockchains and blockchain records are permanent and cannot be altered or deleted."
+        "text": "A new stablecoin and blockchain payments section says such transactions are recorded on a public blockchain, that records are permanent and cannot be altered or deleted by Stripe or the user, that many are processed by Stripe’s Bridge affiliates, and directs readers to Bridge’s privacy policy."
       },
       {
         "citations": [
           {
             "hunk": "h14",
-            "quote": "When BNPL options are displayed in Payment Element, Stripe may share limited Personal Data (such as your name, email address, and transaction amount) with BNPL providers to enable those providers to assess whether to display a pre-qualified offer.",
-            "side": "added"
-          },
-          {
-            "hunk": "h14",
-            "quote": "BNPL providers are independent data controllers for data they receive, and they process it under their own privacy policies.",
+            "quote": "When BNPL options are displayed in Payment Element, Stripe may share limited Personal Data (such as your name, email address, and transaction amount) with BNPL providers to enable those providers to assess whether to display a pre-qualified offer. BNPL providers are independent data controllers for data they receive, and they process it under their own privacy policies.",
             "side": "added"
           }
         ],
-        "text": "A new BNPL pre-qualification section says Stripe may share limited Personal Data with BNPL providers and that those providers are independent data controllers for the data they receive."
+        "text": "When BNPL options appear in Payment Element, Stripe may share limited data such as name, email and transaction amount with BNPL providers to enable pre-qualified offers; those providers are independent data controllers under their own privacy policies."
       },
       {
         "citations": [
@@ -1439,11 +1573,11 @@
           },
           {
             "hunk": "h15",
-            "quote": "which may include your name, address, email address, and identity documents, social security number, tax ID, and self-reported income.",
+            "quote": "Stripe will collect your Personal Data, which may include your name, address, email address, and identity documents, social security number, tax ID, and self-reported income.",
             "side": "added"
           }
         ],
-        "text": "The End Customer card-services description expands from credit cards to credit or debit cards and adds Social Security number among the data that may be collected."
+        "text": "End Customer card services now cover credit or debit cards rather than only credit cards, and the data Stripe may collect expressly includes a Social Security number."
       },
       {
         "citations": [
@@ -1453,79 +1587,74 @@
             "side": "added"
           }
         ],
-        "text": "For tax calculation, Stripe Tax may use location signals such as IP address or card issuer country that were originally collected for security and fraud prevention."
+        "text": "Stripe Tax may reuse location signals such as IP address or card issuer country, originally collected for security and fraud prevention, to ensure accurate tax calculation."
       },
       {
         "citations": [
           {
             "hunk": "h17",
-            "quote": "For SEPA Direct Debit payments in the European Economic Area, Stripe uses machine learning models to predict the likelihood of payment failure or chargebacks to protect against financial losses.",
+            "quote": "For SEPA Direct Debit payments in the European Economic Area, Stripe uses machine learning models to predict the likelihood of payment failure or chargebacks to protect against financial losses. These models analyze transaction signals without producing standalone creditworthiness assessments or serving as the sole basis for lending decisions.",
             "side": "added"
-          },
+          }
+        ],
+        "text": "For SEPA Direct Debit payments in the European Economic Area, Stripe says it uses machine learning models to predict payment failure or chargebacks and that the models do not produce standalone creditworthiness assessments or serve as the sole basis for lending decisions."
+      },
+      {
+        "citations": [
           {
             "hunk": "h17",
-            "quote": "Stripe's fraud detection services may collect device and behavioral signals at the time of account registration and login on platforms that have enabled Stripe's risk API services.",
+            "quote": "In addition to screening transactions at the point of payment, Stripe's fraud detection services may collect device and behavioral signals at the time of account registration and login on platforms that have enabled Stripe's risk API services. These signals are used to detect multi-account abuse and fraudulent registrations before a payment is initiated. Merchants using these services are required by their Stripe agreement to disclose this collection to their customers.",
             "side": "added"
-          },
+          }
+        ],
+        "text": "Stripe’s risk API services may collect device and behavioral signals when users register or log in on participating platforms to detect multi-account abuse and fraudulent registrations before payment; merchants must disclose the collection to customers."
+      },
+      {
+        "citations": [
           {
             "hunk": "h17",
-            "quote": "During payment authorization, Stripe may also share fraud risk signals—including Stripe's risk assessment, and your IP address, email address, phone number, and shipping address—with your card-issuing bank to help approve genuine transactions and reduce unnecessary payment failures.",
+            "quote": "During payment authorization, Stripe may also share fraud risk signals—including Stripe's risk assessment, and your IP address, email address, phone number, and shipping address—with your card-issuing bank to help approve genuine transactions and reduce unnecessary payment failures. Card issuers are independent data controllers for signals they receive.",
             "side": "added"
           }
         ],
-        "text": "The fraud-prevention section adds SEPA Direct Debit machine-learning risk models, collection of device and behavioral signals at registration and login for risk API platforms, and sharing of risk signals with card-issuing banks."
+        "text": "During payment authorization, Stripe may share fraud risk signals, including its risk assessment and the user’s IP address, email, phone and shipping address, with the card-issuing bank; card issuers are independent controllers for signals they receive."
       },
       {
         "citations": [
           {
             "hunk": "h18",
-            "quote": "If you begin a checkout session on a Stripe-powered payment page and enter your email address but do not complete the purchase, the merchant may instruct Stripe to send you a recovery email as a reminder.",
-            "side": "added"
-          },
-          {
-            "hunk": "h18",
-            "quote": "You may opt out through the unsubscribe link in the email or by contacting the relevant merchant.",
+            "quote": "If you begin a checkout session on a Stripe-powered payment page and enter your email address but do not complete the purchase, the merchant may instruct Stripe to send you a recovery email as a reminder. You may opt out through the unsubscribe link in the email or by contacting the relevant merchant.",
             "side": "added"
           }
         ],
-        "text": "Business Users may instruct Stripe to send a recovery email when a checkout is started with an email address but not completed, with opt-out available through the email or the merchant."
+        "text": "If a shopper starts a Stripe-powered checkout, enters an email address and does not complete the purchase, the merchant may instruct Stripe to send a recovery email; the recipient can opt out through the unsubscribe link or by contacting the merchant."
       },
       {
         "citations": [
           {
             "hunk": "h18",
-            "quote": "If you enable data synchronization between your Stripe account and third-party business software—such as accounting platforms or CRM platforms—Stripe will sync relevant data, which may include customer names, email addresses, billing details, and invoice records, to those platforms at your instruction.",
-            "side": "added"
-          },
-          {
-            "hunk": "h18",
-            "quote": "Following the sync, you control that data in their third-party platform environment.",
+            "quote": "If you enable data synchronization between your Stripe account and third-party business software—such as accounting platforms or CRM platforms—Stripe will sync relevant data, which may include customer names, email addresses, billing details, and invoice records, to those platforms at your instruction. Following the sync, you control that data in their third-party platform environment.",
             "side": "added"
           }
         ],
-        "text": "A new Stripe Billing paragraph describes syncing customer, email, billing, and invoice data to third-party business software at the user’s instruction."
+        "text": "Under Stripe Billing, enabling synchronization with third-party accounting or CRM platforms lets Stripe sync customer names, email addresses, billing details and invoice records to those platforms at the user’s instruction, after which the user controls the data in that third-party environment."
       },
       {
         "citations": [
           {
             "hunk": "h18",
-            "quote": "Where permitted by applicable law, and where required with your consent or other notice requirements, we may use your Transaction Data with your Link account (where one is available) to derive insights, personalize offers and communications, and make them available to Business Users.",
-            "side": "added"
-          },
-          {
-            "hunk": "h18",
-            "quote": "You may opt-out by managing applicable data-sharing and advertising preferences through your Link Settings.",
+            "quote": "Where permitted by applicable law, and where required with your consent or other notice requirements, we may use your Transaction Data with your Link account (where one is available) to derive insights, personalize offers and communications, and make them available to Business Users. You may opt-out by managing applicable data-sharing and advertising preferences through your Link Settings.",
             "side": "added"
           }
         ],
-        "text": "A new Insights for Business Users paragraph says Stripe may use Transaction Data linked to a Link account to derive insights and make them available to Business Users, with opt-out through Link Settings."
+        "text": "Where permitted, and with required consent or notice, Stripe may use Transaction Data linked to a Link account to derive insights, personalize offers and communications, and make them available to Business Users, with opt-out through Link settings."
       }
     ],
     "coverage": {
       "covered_hunks": 18,
       "total_hunks": 55
     },
-    "generated_at": "2026-12-25T05:06:04Z",
+    "generated_at": "2026-12-25T04:53:17Z",
     "model": "deepseek-v4.1-flash"
   }
 }

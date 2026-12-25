@@ -66,21 +66,33 @@
   "schema_version": 1,
   "source_url": "https://aws.amazon.com/agreement/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:58:58Z",
+      "headline": "AWS now requires you to pay invoices by the due date on each invoice",
+      "important": false,
+      "model": "deepseek-v4.1-flash",
+      "overview": "The terms are dated October 29, 2026 and apply to anyone with an AWS account. AWS could already charge your default payment method and can still try another if that fails.",
+      "points": [
+        {
+          "line": "The agreement's last updated date is now October 29, 2026",
+          "new": false
+        },
+        {
+          "line": "AWS now requires you to pay invoices by the due date shown on each invoice",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
-          {
-            "hunk": "h1",
-            "quote": "Last Updated: August 14, 2026",
-            "side": "removed"
-          },
           {
             "hunk": "h1",
             "quote": "Last Updated: October 29, 2026",
             "side": "added"
           }
         ],
-        "text": "The agreement's last-updated date changed from August 14, 2026 to October 29, 2026."
+        "text": "The agreement's \"Last Updated\" date moved from August 14, 2026 to October 29, 2026."
       },
       {
         "citations": [
@@ -90,14 +102,14 @@
             "side": "added"
           }
         ],
-        "text": "Section 3.1 now adds an explicit invoice due-date payment obligation and authorizes AWS to charge the default payment method for the invoiced amount."
+        "text": "Section 3.1 now requires customers to pay invoices by the due date stated on the invoice and authorizes AWS to charge the default payment method for the invoiced amount."
       }
     ],
     "coverage": {
       "covered_hunks": 2,
       "total_hunks": 2
     },
-    "generated_at": "2026-12-25T04:58:38Z",
+    "generated_at": "2026-12-25T04:50:37Z",
     "model": "deepseek-v4.1-flash"
   }
 }

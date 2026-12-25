@@ -480,6 +480,63 @@
   "schema_version": 1,
   "source_url": "https://discord.com/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:21Z",
+      "headline": "Discord server owners can now make posts visible outside Discord",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "That can include search results. Discord may also collect your device's ad ID if you use sponsored content and may have to let parents see recent activity. In effect December 15, 2026.",
+      "points": [
+        {
+          "line": "Discord's updated policy took effect December 15, 2026",
+          "new": true
+        },
+        {
+          "line": "Server owners may make server content visible off Discord to anyone",
+          "new": true
+        },
+        {
+          "line": "Discord now gets only age signals, not your selfie or ID",
+          "new": true
+        },
+        {
+          "line": "Still says it may offer features to create and share short recordings",
+          "new": false
+        },
+        {
+          "line": "Discord may collect device and ad IDs if you interact with sponsored content",
+          "new": true
+        },
+        {
+          "line": "Some regions and ages now need consent for personalized sponsored content",
+          "new": true
+        },
+        {
+          "line": "Discord may use your data to build models that estimate your age group",
+          "new": true
+        },
+        {
+          "line": "Discord now uses automated systems for notifications and sponsored content",
+          "new": true
+        },
+        {
+          "line": "Discord now says laws require it to keep records of privacy requests",
+          "new": true
+        },
+        {
+          "line": "Discord may have to let parents see your info and recent activity",
+          "new": true
+        },
+        {
+          "line": "Still says it may share your data to enforce its policies and protect safety",
+          "new": false
+        },
+        {
+          "line": "Discord now restricts recipients from trying to re-identify anonymized data",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -494,67 +551,47 @@
             "side": "added"
           }
         ],
-        "text": "The policy’s effective and last-updated dates were advanced to December 15, 2026 and November 23, 2026."
+        "text": "Discord updated the policy's effective and last-updated dates to December 15, 2026 and November 23, 2026."
       },
       {
         "citations": [
           {
             "hunk": "h2",
-            "quote": "Server owners may publish their server invite link on public websites or enable certain server content to appear off Discord. Anyone can access this content.",
+            "quote": "Server owners may publish their server invite link on public websites or enable certain server content to appear off Discord.",
+            "side": "added"
+          },
+          {
+            "hunk": "h2",
+            "quote": "You also should be aware of your own privacy settings, described below, and understand that server owners and admins set their own server permissions",
+            "side": "added"
+          }
+        ],
+        "text": "Discord now says server owners may make server content available off Discord and tells users to be aware of their own privacy settings and server permissions."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Instead, Discord only collects, processes, or stores age signals (such as your age or age category).",
             "side": "added"
           },
           {
             "hunk": "h11",
-            "quote": "including whether the content is available off of Discord such as in search engine results",
+            "quote": "It may also include age verification providers who process verification information solely to determine age or age category, and then must delete that information.",
             "side": "added"
           }
         ],
-        "text": "The policy now says server owners can make certain server content available off Discord, including in search engine results, and that anyone can access that content."
+        "text": "Age verification is described as a separate information category, with Discord saying it receives only age signals from trusted providers rather than handling the underlying verification materials."
       },
       {
         "citations": [
           {
             "hunk": "h3",
-            "quote": "- Age information. When you create a Discord account, you’ll also need to provide your birthday.",
-            "side": "added"
-          },
-          {
-            "hunk": "h3",
-            "quote": "We also collect your IP address and limited device information to help us determine the region you’re in when you’re using Discord.",
+            "quote": "Discord generally does not access or store the contents of video or voice calls or channels, but users may have the option to create Clips and capture live streaming moments they can save or share.",
             "side": "added"
           }
         ],
-        "text": "Age information is now described as its own collection category: Discord collects birthday, IP address, and limited device information for region determination, and may require age verification."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "We work with trusted providers so that Discord doesn’t handle the information you submit to confirm your age, such as a selfie, identify documents, or credit card details.",
-            "side": "added"
-          },
-          {
-            "hunk": "h3",
-            "quote": "Discord only collects, processes, or stores age signals (such as your age or age category).",
-            "side": "added"
-          }
-        ],
-        "text": "For age assurance, Discord says trusted providers handle verification materials such as selfies or identity documents, while Discord collects only age signals."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "users may have the option to create Clips and capture live streaming moments they can save or share",
-            "side": "added"
-          },
-          {
-            "hunk": "h3",
-            "quote": "including your full name, billing address, and in some cases tax information",
-            "side": "added"
-          }
-        ],
-        "text": "The content section now notes that users may create Clips and save or share live streaming moments, and payment information may include tax information in some cases."
+        "text": "The policy now acknowledges that users may create Clips that capture and save or share live streaming moments, while still saying Discord generally does not access or store video or voice call contents."
       },
       {
         "citations": [
@@ -564,32 +601,17 @@
             "side": "added"
           }
         ],
-        "text": "Device information collected after interacting with sponsored content may now include device IDs, advertising IDs, or similar unique interaction IDs."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h5",
-            "quote": "We may also receive information about you from advertisers, partners and third-party data providers, such as demographic information and how you engage with other products and services outside of Discord.",
-            "side": "added"
-          },
-          {
-            "hunk": "h5",
-            "quote": "If you engage with third party sponsored content, we may receive interaction and measurement data (such as impressions, clicks, and conversions) from these sources.",
-            "side": "added"
-          }
-        ],
-        "text": "Discord also says it may receive information from advertisers and partners, including interaction and measurement data for third-party sponsored content."
+        "text": "When users interact with sponsored content, Discord may collect device and advertising identifiers as part of its device information."
       },
       {
         "citations": [
           {
             "hunk": "h6",
-            "quote": "For example, depending on where you live and how old you are, we may deliver personalized sponsored content after you provide consent. But in other regions, sponsored content may be personalized by default (and you can disable it).",
+            "quote": "But in other regions, sponsored content may be personalized by default (and you can disable it).",
             "side": "added"
           }
         ],
-        "text": "The legal-basis discussion now says sponsored content may be personalized by default in some regions, while other users receive it after consent; users can disable personalization."
+        "text": "Discord added that sponsored content may be personalized by default in some regions, subject to the user's ability to disable it, while other jurisdictions require consent."
       },
       {
         "citations": [
@@ -599,7 +621,7 @@
             "side": "added"
           }
         ],
-        "text": "Discord says it may use information to build or improve models that estimate a user’s age group and deliver age-appropriate experiences."
+        "text": "Discord may use user information to build or improve models that estimate age groups and help deliver age-appropriate experiences."
       },
       {
         "citations": [
@@ -612,49 +634,29 @@
             "hunk": "h9",
             "quote": "We may also use automated systems to process information about your activity or interactions with sponsored content and personalize, measure campaign performance, and prevent fraud.",
             "side": "added"
-          },
-          {
-            "hunk": "h9",
-            "quote": "You may control to what extent you receive such marketing communications in your “Notifications” settings in Discord or by clicking an unsubscribe link.",
-            "side": "added"
           }
         ],
-        "text": "The personalization and sponsored-content sections now mention automated systems for ranking or showing notifications and for personalizing, measuring, and fraud-preventing sponsored content; marketing controls are described through Discord’s Notifications settings or unsubscribe link."
+        "text": "Discord expanded its description of automated systems, saying they are used to rank or show notifications and to process sponsored-content interactions for personalization, campaign measurement, and fraud prevention."
       },
       {
         "citations": [
           {
             "hunk": "h10",
-            "quote": "privacy laws (such as the E.U. General Data Protection Regulation and U.S. State Laws) require us to maintain records about privacy rights requests",
-            "side": "added"
-          },
-          {
-            "hunk": "h10",
-            "quote": "Similarly, minors’ privacy and online safety laws (such as the E.U. Digital Services Act, U.K Online Safety Act, or U.K. Age Appropriate Design Code), require us to maintain logs about age signals we receive, the method used to confirm age, and aggregate information about users’ age groups.",
+            "quote": "privacy laws (such as the E.U. General Data Protection Regulation and U.S. State Laws) require us to maintain records about privacy rights requests.",
             "side": "added"
           }
         ],
-        "text": "The retention section adds examples of legal recordkeeping, including privacy-rights request records and logs about age signals and age groups under minors’ privacy and online safety laws."
+        "text": "Discord now cites specific legal retention duties, including maintaining records about privacy rights requests under laws such as the GDPR and U.S. state laws."
       },
       {
         "citations": [
           {
             "hunk": "h11",
-            "quote": "Vendors who support our technical infrastructure may sometimes process or host your information. Similarly vendors who help secure the service may have access to some of your information.",
-            "side": "added"
-          },
-          {
-            "hunk": "h11",
-            "quote": "It may also include age verification providers who process verification information solely to determine age or age category, and then must delete that information.",
-            "side": "added"
-          },
-          {
-            "hunk": "h11",
-            "quote": "In some cases, we may be required to let parents or guardians see or request access to your information, including recent activity (learn more about the Family Center).",
+            "quote": "In some cases, we may be required to let parents or guardians see or request access to your information, including recent activity",
             "side": "added"
           }
         ],
-        "text": "The disclosure section adds that infrastructure and security vendors may process or access information, age verification providers must delete verification information after determining age, and parents or guardians may in some cases access a user’s information and recent activity."
+        "text": "Discord may be required to let parents or guardians see or request access to a user's information, including recent activity."
       },
       {
         "citations": [
@@ -664,7 +666,7 @@
             "side": "added"
           }
         ],
-        "text": "Enforcement disclosures may now include sharing information with third-party gaming platforms, law enforcement, or children’s safety task forces depending on context severity."
+        "text": "Discord added that it may share information with gaming platforms, law enforcement, or children's safety task forces to enforce its policies and protect rights and safety."
       },
       {
         "citations": [
@@ -674,14 +676,14 @@
             "side": "added"
           }
         ],
-        "text": "For aggregated or de-identified information, Discord now says it takes measures, including in contracts, to restrict recipients from trying to identify individuals."
+        "text": "For aggregated or anonymized information, Discord now says it uses contractual and other measures to restrict recipients from trying to re-identify individuals."
       }
     ],
     "coverage": {
       "covered_hunks": 13,
       "total_hunks": 21
     },
-    "generated_at": "2026-12-25T05:01:34Z",
+    "generated_at": "2026-12-25T04:51:06Z",
     "model": "deepseek-v4.1-flash"
   }
 }

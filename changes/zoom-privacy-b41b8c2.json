@@ -87,6 +87,35 @@
   "schema_version": 1,
   "source_url": "https://explore.zoom.us/en/privacy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:33Z",
+      "headline": "Zoom may train AI on Virtual Agent and Contact Center data with opt-in",
+      "important": true,
+      "model": "deepseek-v4.1-flash",
+      "overview": "Companies must enroll and can turn off this training at any time for their users. Zoom Workplace, government and defense data stays excluded.",
+      "points": [
+        {
+          "line": "Still: the page date now reads December 7, 2026, but that is not a term change",
+          "new": false
+        },
+        {
+          "line": "Still: Zoom won't train AI on Workplace, government or defense content",
+          "new": false
+        },
+        {
+          "line": "Zoom may train AI on Virtual Agent and Contact Center data if a customer opts in",
+          "new": true
+        },
+        {
+          "line": "Zoom says data for this training is redacted first and used only for its own AI",
+          "new": true
+        },
+        {
+          "line": "Repeats: wording and examples changed, but Zoom's data handling stays the same",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -96,7 +125,7 @@
             "side": "added"
           }
         ],
-        "text": "The privacy policy’s “Last updated” date was changed from September 17, 2026 to December 7, 2026."
+        "text": "The privacy statement’s “Last updated” date moved from September 17, 2026 to December 7, 2026."
       },
       {
         "citations": [
@@ -106,20 +135,25 @@
             "side": "removed"
           }
         ],
-        "text": "The main body no longer includes the broad sentence stating that Zoom does not use customers’ audio, video, chat, screen-sharing, attachments, or similar communications content to train its or third parties’ AI models."
+        "text": "The general section no longer states that Zoom will not use customers’ audio, video, chat, screen-sharing, attachments, or similar communications content to train AI models."
       },
       {
         "citations": [
           {
             "hunk": "h3",
-            "quote": "Introduces a forthcoming setting that governs optional model training related to Zoom Virtual Agent (ZVA) and Zoom Contact Center (ZCC).",
+            "quote": "Introduces a forthcoming setting that governs optional model training related to Zoom Virtual Agent (ZVA) and Zoom Contact Center (ZCC). If a customer consents, data from ZVA and ZCC (but not from Zoom Workplace products such as Meetings or Chat) can be used to improve Zoom AI models.",
             "side": "added"
           },
           {
             "hunk": "h3",
             "quote": "Customers will then receive a training setting in their administrative portal, which they can turn off or back on at any time.",
             "side": "added"
-          },
+          }
+        ],
+        "text": "The new update note introduces an optional training setting for Zoom Virtual Agent and Zoom Contact Center data, requiring customer enrollment and allowing customers to turn training off or back on in their administrative portal."
+      },
+      {
+        "citations": [
           {
             "hunk": "h3",
             "quote": "Data will only be used to improve Zoom AI models, not third-party models.",
@@ -129,41 +163,46 @@
             "hunk": "h3",
             "quote": "Personal data will be redacted before training.",
             "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "What's not changing: Zoom is not training on Zoom Workplace (including Meetings) data or data from Zoom for Government (ZfG), or Zoom for Defense (ZfD) platforms.",
+            "side": "added"
           }
         ],
-        "text": "A new update note describes a forthcoming optional training setting for Zoom Virtual Agent and Zoom Contact Center, which customers can turn off at any time; it says data would be used only for Zoom AI models, not third-party models, and redacted before training."
+        "text": "The note states that such data is used only for Zoom AI models, is redacted before training, and that Zoom Workplace, Zoom for Government, and Zoom for Defense data remain excluded from AI model training."
       },
       {
         "citations": [
           {
             "hunk": "h3",
-            "quote": "Zoom is not training on Zoom Workplace (including Meetings) data or data from Zoom for Government (ZfG), or Zoom for Defense (ZfD) platforms.",
+            "quote": "Simplifies description of Zoom Mail without changing data handling.",
             "side": "added"
           },
           {
             "hunk": "h3",
-            "quote": "it remains the case that Zoom does not use any customer audio, video, chat, screen sharing, attachments or other communications-like Customer Content (such as poll results, whiteboard and reactions) to train Zoom’s or its third-party artificial intelligence models.",
+            "quote": "Removes specific examples of third-party data integrations while maintaining existing scope of language",
             "side": "added"
-          }
-        ],
-        "text": "The update note also states that Zoom is not training on Zoom Workplace, Zoom for Government, or Zoom for Defense data, and that the existing no-training commitment remains for those products."
-      },
-      {
-        "citations": [
+          },
+          {
+            "hunk": "h3",
+            "quote": "Clarifies that information obtained from third parties may include business contact data",
+            "side": "added"
+          },
           {
             "hunk": "h3",
             "quote": "Updates product usage data examples to include activity logs and AI credits",
             "side": "added"
           }
         ],
-        "text": "Other listed changes include updating product usage data examples to include activity logs and AI credits."
+        "text": "Other update notes describe wording and example changes: simplifying the Zoom Mail description without changing data handling, removing specific third-party integration examples, noting that third-party information may include business contact data, and adding activity logs and AI credits as product usage data examples."
       }
     ],
     "coverage": {
       "covered_hunks": 3,
       "total_hunks": 3
     },
-    "generated_at": "2026-12-25T05:06:19Z",
+    "generated_at": "2026-12-25T04:52:17Z",
     "model": "deepseek-v4.1-flash"
   }
 }

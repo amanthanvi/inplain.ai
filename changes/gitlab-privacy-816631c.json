@@ -446,29 +446,92 @@
   "schema_version": 1,
   "source_url": "https://about.gitlab.com/privacy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:57:58Z",
+      "headline": "GitLab's policy says the same as before",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "The page now shows headings and lists that the earlier copy left out. The policy's own date, April 23, 2026, did not change.",
+      "points": [
+        {
+          "line": "Still covers privacy topics from data use to retention; only headings added",
+          "new": false
+        },
+        {
+          "line": "Still covers same sources, AI features, data not collected; only headings added",
+          "new": false
+        },
+        {
+          "line": "Still gives the same four reasons it may use your data; only headings added",
+          "new": false
+        },
+        {
+          "line": "Shows its rules for data sent from Europe to the US; the list is not new",
+          "new": false
+        },
+        {
+          "line": "Shows a free outside complaints service for that data; also not a change",
+          "new": false
+        },
+        {
+          "line": "Repeats: GitLab already listed its US, EEA and UK postal addresses",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
           {
-            "hunk": "h1",
-            "quote": "GitLab Privacy Statement",
-            "side": "added"
-          },
-          {
             "hunk": "h2",
             "quote": "Introduction",
             "side": "added"
-          }
-        ],
-        "text": "The document now carries an added top-level title, 'GitLab Privacy Statement', followed by an added 'Introduction' heading."
-      },
-      {
-        "citations": [
+          },
           {
             "hunk": "h3",
             "quote": "What Personal Data does GitLab Collect about Me?",
             "side": "added"
           },
+          {
+            "hunk": "h9",
+            "quote": "How does GitLab Use My Personal Data and Our Legal Basis for Processing?",
+            "side": "added"
+          },
+          {
+            "hunk": "h14",
+            "quote": "With Whom does GitLab Share My Personal Data?",
+            "side": "added"
+          },
+          {
+            "hunk": "h18",
+            "quote": "Data Retention",
+            "side": "added"
+          },
+          {
+            "hunk": "h19",
+            "quote": "What are My Rights and Choices Regarding Personal Data?",
+            "side": "added"
+          },
+          {
+            "hunk": "h20",
+            "quote": "U.S. State Privacy Rights",
+            "side": "added"
+          },
+          {
+            "hunk": "h21",
+            "quote": "Statement Changes",
+            "side": "added"
+          },
+          {
+            "hunk": "h22",
+            "quote": "Contact Us",
+            "side": "added"
+          }
+        ],
+        "text": "The statement adds section headings that structure its scope, including the introduction, the categories of personal data, how data is used and shared, retention, user rights, U.S. state privacy rights, statement changes, and contact details."
+      },
+      {
+        "citations": [
           {
             "hunk": "h4",
             "quote": "Information You Provide Directly",
@@ -495,15 +558,10 @@
             "side": "added"
           }
         ],
-        "text": "New headings split the data-collection disclosures into categories—information provided directly, information collected automatically about service use, information from third parties and partners, AI-powered features, and data not collected—making the scope of collection easier to locate."
+        "text": "It adds headings identifying distinct sources and categories of personal data: information provided directly, information collected automatically, information from third parties and partners, information processed by AI-powered features, and data not collected."
       },
       {
         "citations": [
-          {
-            "hunk": "h9",
-            "quote": "How does GitLab Use My Personal Data and Our Legal Basis for Processing?",
-            "side": "added"
-          },
           {
             "hunk": "h10",
             "quote": "Performance of a Contract:",
@@ -525,117 +583,57 @@
             "side": "added"
           }
         ],
-        "text": "The processing section now has added subsection headings labeling the GDPR legal bases GitLab assigns to its processing purposes."
+        "text": "It adds headings naming four legal bases for processing: performance of a contract, consent, compliance with a legal obligation, and legitimate interests."
       },
       {
         "citations": [
-          {
-            "hunk": "h14",
-            "quote": "With Whom does GitLab Share My Personal Data?",
-            "side": "added"
-          },
-          {
-            "hunk": "h15",
-            "quote": "Sharing Personal Data Across National Borders",
-            "side": "added"
-          },
           {
             "hunk": "h16",
             "quote": "Data Privacy Framework",
             "side": "added"
+          },
+          {
+            "hunk": "h17",
+            "quote": "the DPF Principles shall govern",
+            "side": "added"
+          },
+          {
+            "hunk": "h17",
+            "quote": "without the individual's affirmative express consent (opt-in), unless an exemption applies under the DPF Principles.",
+            "side": "added"
+          },
+          {
+            "hunk": "h17",
+            "quote": "The Federal Trade Commission has jurisdiction over GitLab’s compliance with the EU-U.S. DPF",
+            "side": "added"
+          },
+          {
+            "hunk": "h17",
+            "quote": "GitLab remains liable under the DPF Principles if its agent processes such Personal Data in a manner inconsistent with the DPF Principles",
+            "side": "added"
           }
         ],
-        "text": "Added headings organize sharing and international-transfer disclosures, including sections on who receives personal data, cross-border sharing and the Data Privacy Framework."
+        "text": "It adds a Data Privacy Framework section stating that DPF Principles govern conflicts with the statement, restricting use and disclosure of incidentally received sensitive data without opt-in unless an exemption applies, confirming FTC enforcement jurisdiction, and preserving GitLab liability for onward transfers."
       },
       {
         "citations": [
           {
             "hunk": "h17",
-            "quote": "- Commitment to Principles: If there is any conflict between the terms in this Privacy Statement and the DPF Principles, the DPF Principles shall govern.",
+            "quote": "Individuals with inquiries or complaints should first contact GitLab at dpo@gitlab.com.",
             "side": "added"
           },
           {
             "hunk": "h17",
-            "quote": "- Enforcement Authority: The Federal Trade Commission has jurisdiction over GitLab’s compliance with the EU-U.S. DPF, the UK Extension to the EU-U.S. DPF, and the Swiss-U.S. DPF.",
+            "quote": "The services of JAMS are provided at no cost to you.",
             "side": "added"
           },
           {
             "hunk": "h17",
-            "quote": "- Onward Transfer Liability: GitLab Inc. is responsible for the processing of Personal Data it receives under the DPF and subsequently transfers to a third party acting as an agent on its behalf.",
-            "side": "added"
-          },
-          {
-            "hunk": "h17",
-            "quote": "- Independent Recourse Mechanism: If you do not receive timely acknowledgment of your DPF Principles-related complaint from us, or if we have not addressed your DPF Principles-related complaint to your satisfaction, please visit https://www.jamsadr.com/DPF-Dispute-Resolution for more information or to file a complaint.",
+            "quote": "you may have the possibility to invoke binding arbitration for complaints regarding DPF compliance not resolved by any of the other DPF mechanisms.",
             "side": "added"
           }
         ],
-        "text": "Added Data Privacy Framework bullets state that DPF Principles govern conflicts with the statement, that the FTC has enforcement jurisdiction, that GitLab remains liable for onward transfers, and that independent recourse is available through JAMS at no cost."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h17",
-            "quote": "- Sensitive Personal Data: GitLab does not intentionally collect sensitive Personal Data as defined under the DPF Principles.",
-            "side": "added"
-          },
-          {
-            "hunk": "h17",
-            "quote": "- Public Authority Requests: GitLab may be required to disclose Personal Data in response to lawful requests by public authorities, including to meet national security or law enforcement requirements.",
-            "side": "added"
-          },
-          {
-            "hunk": "h17",
-            "quote": "- Dispute Resolution: In compliance with the DPF Principles, GitLab commits to resolve complaints about your privacy and our collection or use of your Personal Data.",
-            "side": "added"
-          },
-          {
-            "hunk": "h17",
-            "quote": "- Binding Arbitration: Under certain conditions, you may have the possibility to invoke binding arbitration for complaints regarding DPF compliance not resolved by any of the other DPF mechanisms.",
-            "side": "added"
-          }
-        ],
-        "text": "Additional added DPF bullets address sensitive personal data (no intentional collection; no third-party disclosure without opt-in), public-authority requests, dispute resolution via dpo@gitlab.com, and binding arbitration."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h17",
-            "quote": "How does GitLab Secure My Personal Data?",
-            "side": "added"
-          },
-          {
-            "hunk": "h18",
-            "quote": "Data Retention",
-            "side": "added"
-          },
-          {
-            "hunk": "h19",
-            "quote": "What are My Rights and Choices Regarding Personal Data?",
-            "side": "added"
-          },
-          {
-            "hunk": "h20",
-            "quote": "U.S. State Privacy Rights",
-            "side": "added"
-          },
-          {
-            "hunk": "h21",
-            "quote": "Other Important Privacy Information",
-            "side": "added"
-          },
-          {
-            "hunk": "h21",
-            "quote": "Statement Changes",
-            "side": "added"
-          },
-          {
-            "hunk": "h22",
-            "quote": "Contact Us",
-            "side": "added"
-          }
-        ],
-        "text": "Additional headings signpost data retention, security, user rights, U.S. state privacy rights, statement changes and contact information."
+        "text": "The DPF section also directs complaints first to dpo@gitlab.com, offers JAMS independent recourse at no cost, and notes that binding arbitration may be available for unresolved DPF compliance complaints."
       },
       {
         "citations": [
@@ -655,14 +653,14 @@
             "side": "added"
           }
         ],
-        "text": "The Contact Us section now lists specific postal addresses for the United States, the European Economic Area and the United Kingdom."
+        "text": "It adds postal contact addresses for GitLab in the United States, the European Economic Area, and the United Kingdom."
       }
     ],
     "coverage": {
       "covered_hunks": 23,
       "total_hunks": 23
     },
-    "generated_at": "2026-12-25T05:02:55Z",
+    "generated_at": "2026-12-25T04:51:58Z",
     "model": "deepseek-v4.1-flash"
   }
 }

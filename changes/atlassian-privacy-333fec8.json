@@ -235,6 +235,31 @@
   "schema_version": 1,
   "source_url": "https://www.atlassian.com/legal/privacy-policy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Atlassian's privacy policy did not change; two tables loaded in full",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "Two tables that were blank in our earlier copy now show their contents. The policy text already described these uses of your data, including AI training and advertising.",
+      "points": [
+        {
+          "line": "Europe and UK table on why it's allowed to use data was blank in our copy before",
+          "new": false
+        },
+        {
+          "line": "US table on why data is used and who gets it was blank in our copy before",
+          "new": false
+        },
+        {
+          "line": "Contact details for its EU and UK representatives are the same, on fewer lines",
+          "new": false
+        },
+        {
+          "line": "A \"Recommended for you\" list now names three other privacy notices",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

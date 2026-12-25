@@ -65,6 +65,23 @@
   "schema_version": 1,
   "source_url": "https://www.canva.com/policies/privacy-policy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:59Z",
+      "headline": "Canva's representative in Europe has a new address",
+      "important": false,
+      "model": "deepseek-v4.1-flash",
+      "overview": "The EEA representative's registered address also changed to 60 Merrion Square South, Dublin 2. Nothing else in the policy changed.",
+      "points": [
+        {
+          "line": "Canva's policy date is now November 2, 2026",
+          "new": false
+        },
+        {
+          "line": "Canva's EEA representative is now at 60 Merrion Square South, Dublin 2",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -79,7 +96,7 @@
             "side": "added"
           }
         ],
-        "text": "The policy's last-updated date was moved forward from August 25, 2026 to November 02, 2026."
+        "text": "The policy's last-updated date moved from August 25, 2026 to November 02, 2026."
       },
       {
         "citations": [
@@ -94,14 +111,14 @@
             "side": "added"
           }
         ],
-        "text": "The listed address for Canva's EEA local representative, the European Data Protection Office (EDPO), changed to 60 Merrion Square South, Dublin 2, D02 HE24, Ireland."
+        "text": "The EEA representative's registered address changed to 60 Merrion Square South, Dublin 2, D02 HE24, Ireland."
       }
     ],
     "coverage": {
       "covered_hunks": 2,
       "total_hunks": 2
     },
-    "generated_at": "2026-12-25T04:58:42Z",
+    "generated_at": "2026-12-25T04:50:37Z",
     "model": "deepseek-v4.1-flash"
   }
 }

@@ -85,6 +85,35 @@
   "schema_version": 1,
   "source_url": "https://www.anthropic.com/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Anthropic lists the ID data it collects from people in Korea",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "It includes your name, birthdate and sex. Persona, a US company, gets it too and keeps it for 3 years. You may have the right to refuse that transfer by email, but could lose website services.",
+      "points": [
+        {
+          "line": "Extra terms for Korea override the main privacy policy where the two conflict",
+          "new": true
+        },
+        {
+          "line": "In Korea, your name, birthdate, sex and ID codes are kept until account deletion",
+          "new": true
+        },
+        {
+          "line": "Korea Credit Bureau checks IDs and fraud; Kim & Chang helps its representative",
+          "new": true
+        },
+        {
+          "line": "Korean ID data goes to Persona in the US for 3 years; refusing may limit service",
+          "new": true
+        },
+        {
+          "line": "Its Korean representative has new contact details, and an old data table is gone",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

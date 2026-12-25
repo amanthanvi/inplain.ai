@@ -40,6 +40,19 @@
   "schema_version": 1,
   "source_url": "https://www.paypal.com/us/legalhub/paypal/useragreement-full",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:58:41Z",
+      "headline": "PayPal's policy says the same as before",
+      "important": false,
+      "model": "deepseek-v4.1-flash",
+      "overview": "The user agreement for U.S. PayPal accounts is unchanged apart from its date, now November 4, 2026.",
+      "points": [
+        {
+          "line": "Still the same terms; only the 'Last updated' date changed to November 4, 2026",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -47,21 +60,16 @@
             "hunk": "h1",
             "quote": "Last updated on November 4, 2026",
             "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "Last updated on September 14, 2026",
-            "side": "removed"
           }
         ],
-        "text": "The user agreement's \"Last updated\" date moved from September 14, 2026 to November 4, 2026, signaling a refreshed version of the terms; the surrounding contract language (U.S. account eligibility, arbitration/class-action and jury-trial waivers, and incorporated policies) is unchanged in this diff."
+        "text": "PayPal updated the \"Last updated\" date on its User Agreement from September 14, 2026 to November 4, 2026."
       }
     ],
     "coverage": {
       "covered_hunks": 1,
       "total_hunks": 1
     },
-    "generated_at": "2026-12-25T05:03:32Z",
+    "generated_at": "2026-12-25T04:51:24Z",
     "model": "deepseek-v4.1-flash"
   }
 }

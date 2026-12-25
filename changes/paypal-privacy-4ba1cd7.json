@@ -84,6 +84,27 @@
   "schema_version": 1,
   "source_url": "https://www.paypal.com/us/legalhub/privacy-full",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "PayPal UK has a new office address in London",
+      "important": false,
+      "model": "claude-opus-5-6",
+      "overview": "It is now 76 Upper Ground, London, SE1 9PZ. UK privacy questions still go through online contact.",
+      "points": [
+        {
+          "line": "The \"last updated\" date is now October 12, 2026, instead of September 28, 2026",
+          "new": false
+        },
+        {
+          "line": "PayPal UK's contact address is now 76 Upper Ground, London, SE1 9PZ",
+          "new": true
+        },
+        {
+          "line": "PayPal UK's registered office is now 76 Upper Ground, with the same regulator",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

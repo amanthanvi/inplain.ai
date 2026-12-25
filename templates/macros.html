@@ -1,34 +1,18 @@
-{#- Shared markup. The sans is ours; the serif is the policy's own words,
-    marked up like a contract (docs/decisions/G2-tool-not-tour.md). -#}
+{#- Shared markup. The sans is ours; the serif is the policy's own words. -#}
 
 {#- Decorative: the Company's name is always beside it in text. -#}
 {% macro logo(company_name, src, size) -%}
 {% if src %}<img class="logo logo-{{ size }}" src="{{ src }}" alt="" width="48" height="48" decoding="async">{% else %}<span class="logo logo-{{ size }}" aria-hidden="true">{{ company_name[:1] }}</span>{% endif %}
 {%- endmacro %}
 
-{#- One Hunk: what changed, and the uncut passage when anything was left out. -#}
-{% macro passage(p) -%}
-<div class="passage"{% if p.id %} id="{{ p.id }}"{% endif %}>
-<p class="redline">{{ p.text }}</p>
-{%- if p.full %}
-<details{% if p.again %} class="again"{% endif %}>
-<summary>Full passage</summary>
-<p class="redline">{{ p.full }}</p>
-</details>
-{%- elif p.see %}
-<p class="see"><a href="#{{ p.see }}">Full passage</a></p>
-{%- endif %}
-</div>
-{%- endmacro %}
-
+{#- A line in a list: who, then what changed. The policy's words wait on the
+    change page. -#}
 {% macro row(item, named=true) -%}
 <li class="row">
-<h3>{% if named %}{{ logo(item.company_name, item.logo, "sm") }}{% endif %}<a href="{{ item.url }}">{% if named %}{{ item.company_name }} <span>{{ item.doc_title }}</span>{% else %}{{ item.doc_title }}{% endif %}</a></h3>
-<time datetime="{{ item.date }}">{{ item.day }}</time>
-{%- if item.lead %}
-<p>{{ item.lead }}</p>
-{%- elif item.words %}
-<p class="words">{{ item.words }}</p>
+<p class="by">{% if named %}{{ logo(item.company_name, item.logo, "sm") }}{{ item.company_name }} {% endif %}<span>{{ item.doc_title }}</span> <time datetime="{{ item.date }}">{{ item.day }}</time></p>
+<h3><a href="{{ item.url }}">{{ item.headline }}</a></h3>
+{%- if item.overview %}
+<p>{{ item.overview }}</p>
 {%- endif %}
 </li>
 {%- endmacro %}
@@ -49,4 +33,38 @@
 {{ rows(month.changes, named) }}
 </details>
 {%- endfor %}
+{%- endmacro %}
+
+{% macro sides(before, now) -%}
+<dl class="sides">
+{%- if before %}
+<div class="before"><dt>{{ "Before" if now else "Removed" }}</dt><dd>{{ before }}</dd></div>
+{%- endif %}
+{%- if now %}
+<div class="now"><dt>{{ "Now" if before else "Added" }}</dt><dd>{{ now }}</dd></div>
+{%- endif %}
+</dl>
+{%- endmacro %}
+
+{#- One point, closed: a line. Open: the detail, then the policy's words. -#}
+{% macro point(p, open=false) -%}
+<details class="point"{% if p.id %} id="{{ p.id }}"{% endif %}{% if open %} open{% endif %}>
+<summary>{{ p.title }}</summary>
+{%- if p.text and p.text.rstrip(".") != p.title %}
+<p>{{ p.text }}</p>
+{%- endif %}
+{%- for passage in p.passages %}
+<div class="passage"{% if passage.id %} id="{{ passage.id }}"{% endif %}>
+{{ sides(passage.before, passage.now) }}
+{%- if passage.full %}
+<details{% if not passage.id %} class="again"{% endif %}>
+<summary>Full passage</summary>
+{{ sides(passage.full.before, passage.full.now) }}
+</details>
+{%- elif passage.see %}
+<p class="see"><a href="#{{ passage.see }}">Full passage</a></p>
+{%- endif %}
+</div>
+{%- endfor %}
+</details>
 {%- endmacro %}

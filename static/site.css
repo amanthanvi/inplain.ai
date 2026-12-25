@@ -211,6 +211,32 @@ main .wrap {
   color: var(--muted);
 }
 
+/* Who and when, above what changed. */
+.by {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.by a {
+  text-decoration: none;
+}
+
+.by a:hover {
+  text-decoration: underline;
+}
+
+.by span,
+.by time {
+  color: var(--muted);
+}
+
+.by time {
+  margin-left: auto;
+}
+
 /* ------------------------------------------------------------- lists -- */
 h1 + .rows,
 h1 + .month,
@@ -221,10 +247,6 @@ h1 + .sr + .rows,
 
 .row {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-1) var(--space-4);
-  align-items: center;
   padding: var(--space-4) 0;
   border-top: var(--hairline) solid var(--rule);
 }
@@ -234,16 +256,12 @@ h1 + .sr + .rows,
 }
 
 .row h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-base);
+  margin-top: var(--space-2);
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
-}
-
-.row h3 span {
-  font-weight: var(--weight-regular);
-  color: var(--muted);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: pretty;
 }
 
 .row h3 a {
@@ -269,19 +287,9 @@ tbody th a:focus-visible::after {
   outline: var(--stroke-2) solid var(--focus-ring);
 }
 
-.row time {
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-
-.row p {
-  grid-column: 1 / -1;
+.row h3 + p {
+  margin-top: var(--space-1);
   color: var(--soft);
-}
-
-.words,
-.redline {
-  font-family: var(--font-theirs);
 }
 
 .more {
@@ -370,88 +378,135 @@ tbody th a {
 }
 
 /* ------------------------------------------------------ a change page -- */
-.claims > li,
-.title ~ .passage {
-  padding: var(--space-5) 0;
-  border-bottom: var(--hairline) solid var(--rule);
-  scroll-margin-top: var(--space-3);
-}
-
-.claims > li > p {
-  font-weight: var(--weight-medium);
-}
-
-.claims > li > p + p,
-.passage {
+.by + h1 {
   margin-top: var(--space-3);
 }
 
-.title ~ .passage {
-  margin-top: 0;
-}
-
-.passage {
-  scroll-margin-top: var(--space-3);
+.overview {
+  margin-top: var(--space-3);
   color: var(--soft);
 }
 
-.redline {
+.points {
+  margin-top: var(--space-5);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+/* A point is a line until it is opened. */
+.point,
+.rest {
+  border-top: var(--hairline) solid var(--rule);
+  scroll-margin-top: var(--space-3);
+}
+
+.point > summary,
+.rest > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: auto;
+  padding: var(--space-4) 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+  list-style: none;
+}
+
+.rest > summary {
+  font-weight: var(--weight-regular);
+  color: var(--muted);
+}
+
+.point > summary::-webkit-details-marker,
+.rest > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The chevron: two borders of a square, turned. */
+.point > summary::after,
+.rest > summary::after {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: var(--chevron);
+  height: var(--chevron);
+  margin-right: var(--space-1);
+  border: solid var(--line);
+  border-width: 0 var(--stroke-2) var(--stroke-2) 0;
+  transform: rotate(45deg);
+}
+
+.point[open] > summary::after,
+.rest[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+.point > p {
+  margin-bottom: var(--space-4);
+  color: var(--soft);
+}
+
+.rest > .point {
+  padding-left: var(--space-4);
+}
+
+.passage {
+  padding-bottom: var(--space-4);
+  scroll-margin-top: var(--space-3);
+}
+
+/* The policy's own words, old over new. */
+.sides {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.sides > div {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+}
+
+.sides dt {
+  padding-top: var(--space-0);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.sides dd {
+  margin: 0;
+  font-family: var(--font-theirs);
   line-height: var(--leading-theirs);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-/* Removed words are struck; new words are bold and highlighted. A long run is
-   too much bold, so a new or removed passage has a + or − and a pale ground. */
-del {
+.before dd {
   color: var(--soft);
+}
+
+/* The words that differ from the other side. */
+mark {
+  background: none;
+  color: inherit;
   text-decoration: line-through var(--hairline);
 }
 
-ins {
+.now mark {
   background: var(--new);
   color: var(--new-ink);
-  font-weight: var(--weight-semibold);
   text-decoration: none;
-}
-
-ins.long {
-  background: var(--new-soft);
-  color: var(--ink);
-  font-weight: var(--weight-regular);
-}
-
-/* No highlighter in a list. */
-.words ins,
-.words ins.long {
-  background: none;
-  color: var(--ink);
 }
 
 .see {
   padding: var(--space-2) 0;
-  font-family: var(--font-ours);
   font-size: var(--text-sm);
   color: var(--muted);
 }
 
-.mk {
-  display: inline-block;
-  margin-right: var(--space-1);
-  font-family: var(--font-ours);
-  text-decoration: none;
-}
-
-.rest {
-  border-bottom: var(--hairline) solid var(--rule);
-}
-
-.rest > summary {
-  padding: var(--space-4) 0;
-}
-
-.rest > .passage:last-child {
-  padding-bottom: var(--space-5);
+article > .meta {
+  margin-top: var(--space-5);
 }
 
 .prose {
@@ -492,6 +547,14 @@ h1 + p {
   }
 }
 
+/* On a phone the label sits above the words, so they get the full width. */
+@media (max-width: 30em) {
+  .sides > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
 @media (max-width: 23em) {
   .last {
     display: none;
@@ -524,7 +587,6 @@ h1 + p {
     --rule: var(--print-ink);
     --new: var(--print-paper);
     --new-ink: var(--print-ink);
-    --new-soft: var(--print-paper);
   }
 
   .skip,
@@ -555,7 +617,15 @@ h1 + p {
     break-inside: avoid;
   }
 
-  ins {
+  .now mark {
     text-decoration: underline;
+  }
+
+  .point > summary {
+    display: block;
+  }
+
+  .point > summary::after {
+    display: none;
   }
 }

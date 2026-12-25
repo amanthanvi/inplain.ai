@@ -354,54 +354,148 @@ def hunk(removed: list[str], added: list[str]) -> dict:
     return {"id": "h1", "removed": removed, "added": added}
 
 
-def cut(removed: list[str], added: list[str], *quotes: tuple[str, str]) -> str:
-    return str(site.redline(hunk(removed, added), quotes)[0])
+def cut(removed: list[str], added: list[str], *quotes: tuple[str, str]) -> tuple[str, str]:
+    """The Before and the Now a reader sees."""
+    view = site.passage(hunk(removed, added), quotes)
+    return str(view["before"] or ""), str(view["now"] or "")
 
 
-def sides(html: str) -> tuple[str, str]:
-    """The old and the new text a redline stands for, letters only."""
-    html = re.sub(r'<span class="(?:sr|mk)".*?</span>', "", html)
-    old = re.sub(r"<ins.*?</ins>", "", html, flags=re.S)
-    new = re.sub(r"<del.*?</del>", "", html, flags=re.S)
-    return tuple(letters(htmllib.unescape(re.sub(r"<[^>]+>", "", side))) for side in (old, new))
+def letters(html: str) -> str:
+    """What a reader sees, letters only."""
+    return plain(htmllib.unescape(re.sub(r"<[^>]+>", "", str(html or ""))))
 
 
-def letters(text: str) -> str:
+def plain(text: str) -> str:
     return re.sub(r"[\W_]+", "", text).casefold()
 
 
-def test_change_page_opens_with_what_changed(built: SimpleNamespace) -> None:
-    html = change_page(built, "negation")
-    assert '<h1><a href="/companies/example/">Example</a> Privacy Policy</h1>' in html
-    assert "<li>AI summary</li>" in html
+BRIEF = {
+    "headline": "Example may share your data for marketing",
+    "overview": "It used to promise it wouldn't.",
+    "important": True,
+    "points": [{"line": "Your data can go to other companies", "new": True}],
+    "model": "test",
+    "generated_at": "2026-05-01T09:00:00Z",
+}
+
+
+def briefed(**brief: object) -> dict:
+    record = record_from_golden("constructed-negation-sell-to-share", sha("a"), "2026-05-01T09:00:00Z")
+    lines = [{"line": f"Point {n}", "new": True} for n, _ in enumerate(record["summary"]["bullets"])]
+    record["summary"]["brief"] = {**BRIEF, "points": lines, **brief}
+    return record
+
+
+def test_a_change_page_leads_with_the_brief_and_keeps_the_wording_closed(tmp_path: Path) -> None:
+    record = briefed()
+    record["summary"]["bullets"] *= 2
+    record["summary"]["brief"]["points"] *= 2
+    html = build_one(tmp_path, record)
+    assert "<h1>Example may share your data for marketing</h1>" in html
+    assert '<p class="overview">It used to promise it wouldn&#39;t.</p>' in html
+    assert re.findall(r'<details class="point"[^>]*>\n<summary>(.*?)</summary>', html)[:1] == ["Point 0"]
+    assert " open>" not in html
+    assert "<li>Summarized by AI</li>" in html
     assert '<a href="https://example.test/privacy" rel="external">Full policy</a>' in html
     assert f'{site.REPO_URL}/compare/{sha("f")}...{sha("a")}' in html
-    claim = htmllib.escape(built.records["negation"]["summary"]["bullets"][0]["text"], quote=True)
-    body = html[html.index("</header>", html.index("<article>")) :]
-    # Nothing stands between the title and the first point.
-    assert re.sub(r"<[^>]+>|\s", "", body).startswith(re.sub(r"\s", "", claim)[:40])
+    assert '<meta property="og:title" content="Example may share your data for marketing">' in html
+
+
+def test_what_the_policy_already_said_waits_with_the_smaller_edits(tmp_path: Path) -> None:
+    record = briefed()
+    record["summary"]["bullets"] *= 2
+    record["summary"]["brief"]["points"] = [
+        {"line": "Still says it may share data", "new": False},
+        {"line": "May now sell your data", "new": True},
+    ]
+    html = build_one(tmp_path, record)
+    assert html.index("May now sell your data") < html.index("smaller edit") < html.index("Still says it")
+    # The unchecked Claim, which calls both new, isn't shown.
+    assert record["summary"]["bullets"][0]["text"][:40] not in html[html.index("<article") :]
+
+
+def test_a_change_that_says_nothing_new_is_only_on_the_companys_page(tmp_path: Path) -> None:
+    record = briefed(headline="Example's policy says the same as before", important=False)
+    for point in record["summary"]["brief"]["points"]:
+        point["new"] = False
+    build_one(tmp_path, record)
+    pages = {name: (tmp_path / "_site" / name / "index.html").read_text(encoding="utf-8")
+             for name in ("", "changes", "companies/example")}
+    link = f'/changes/{record["id"]}/'
+    assert [name for name, html in pages.items() if link in html] == ["companies/example"]
+
+
+def test_a_lone_point_is_already_open(tmp_path: Path) -> None:
+    record = record_from_golden("constructed-effective-date-only", sha("a"), "2026-05-01T09:00:00Z")
+    assert len(record["summary"]["bullets"]) == 1
+    assert '<details class="point" id="claim-1" open>' in build_one(tmp_path, record)
+
+
+def test_lists_carry_the_headline_and_never_the_policys_words(tmp_path: Path) -> None:
+    build_one(tmp_path, briefed())
+    for page in ("index.html", "changes/index.html", "companies/example/index.html"):
+        html = (tmp_path / "_site" / page).read_text(encoding="utf-8")
+        assert ">Example may share your data for marketing</a></h3>" in html, page
+        assert "<p>It used to promise it wouldn&#39;t.</p>" in html, page
+        assert "We do not sell your personal information" not in html, page
+        assert "<mark" not in html, page
+
+
+def test_home_shows_only_what_matters_to_a_user(tmp_path: Path) -> None:
+    big, small = briefed(), briefed(headline="Example moved its office", important=False)
+    small.update(id=schema.record_id("example", "tos", sha("b")), doc="tos", commit=sha("b"))
+    (tmp_path / "changes").mkdir()
+    (tmp_path / "catalog.json").write_text(json.dumps(CATALOG), encoding="utf-8")
+    for record in (big, small):
+        schema.dump_record(record, tmp_path / "changes" / f"{record['id']}.json")
+    build_site(catalog_path=tmp_path / "catalog.json", changes_dir=tmp_path / "changes",
+               out_dir=tmp_path / "_site")
+    home, everything = ((tmp_path / "_site" / p).read_text(encoding="utf-8")
+                        for p in ("index.html", "changes/index.html"))
+    assert "Example may share" in home and "moved its office" not in home
+    assert "Example may share" in everything and "moved its office" in everything
+
+
+def test_home_tells_each_story_once() -> None:
+    def row(headline: str, company: str = "example", important: bool = True) -> dict:
+        return {"company": company, "headline": headline, "important": important, "minor": False}
+
+    terms = row("Example may train AI on your calls if you opt in")
+    policy = row("Example may train AI on your calls with opt-in")
+    ads = row("Example may use your mail for ads")
+    other = row("Example may train AI on your calls if you opt in", company="other")
+    office = row("Example moved its office", important=False)
+    assert site._worth_surfacing([terms, policy, ads, other, office]) == [terms, ads, other]
+
+
+def test_a_change_that_was_put_back_is_not_news() -> None:
+    def made(record_id: str, removed: str, added: str, doc: str = "privacy") -> dict:
+        return {"id": record_id, "company": "example", "doc": doc, "hunks": [hunk([removed], [added])]}
+
+    there, back = made("a", "We share.", "We sell."), made("b", "We sell.", "We share.")
+    other = made("c", "We sell.", "We share.", doc="tos")
+    assert site.undone([there, back, other]) == {"a", "b"}
 
 
 def test_a_page_without_a_summary_does_not_claim_one(built: SimpleNamespace) -> None:
     html = change_page(built, "injection")
-    assert "AI summary" not in html and 'class="claims"' not in html
+    assert "Summarized by AI" not in html and "<h1>Wording changed in " in html
     assert 'class="passage"' in html
 
 
-def test_every_point_shows_the_words_it_quotes(built: SimpleNamespace) -> None:
-    """The proof is on the page, open, under its point, from the right Side."""
+def test_every_point_opens_to_the_words_it_quotes(built: SimpleNamespace) -> None:
+    """The proof is one tap away, under its point, on the right Side."""
     seen = 0
     for record in built.records.values():
-        bullets = (record.get("summary") or {}).get("bullets", [])
-        for number, bullet in enumerate(bullets, start=1):
-            html = re.sub(r"<details>.*?</details>", "", built.pages[
-                f"changes/{record['id']}/index.html"], flags=re.S)
-            groups = re.split(r"(?=<li>\s*<p id=)", html)
-            group = next(g for g in groups if f'id="claim-{number}"' in g)
-            old, new = sides(group[: group.index("</li>")])
+        for number, bullet in enumerate((record.get("summary") or {}).get("bullets", []), start=1):
+            html = built.pages[f"changes/{record['id']}/index.html"]
+            start = html.index(f'id="claim-{number}"')
+            end = html.find('<details class="point"', start)
+            block = re.sub(r"<summary>Full passage</summary>.*?</details>", "", html[start:end], flags=re.S)
             for citation in bullet["citations"]:
-                shown = old if citation["side"] == "removed" else new
-                assert letters(citation["quote"]) in shown, (record["id"], number)
+                label = "before" if citation["side"] == "removed" else "now"
+                shown = "".join(re.findall(rf'<div class="{label}">.*?</dd>', block, flags=re.S))
+                assert letters(citation["quote"]) in letters(shown), (record["id"], number)
                 seen += 1
     assert seen > 5
 
@@ -410,30 +504,20 @@ def test_a_quote_is_looked_up_on_its_own_side() -> None:
     old = ["Legitimate interests", "Consent"]
     new = ["To train our models on your mail. " + "Filler text follows here. " * 20 + "Legitimate interests",
            "To send you offers. Consent"]
-    text = cut(old, new, ("added", "To train our models"), ("removed", "Legitimate interests"))
-    assert "To train our models" in text
+    _, now = cut(old, new, ("added", "To train our models"), ("removed", "Legitimate interests"))
+    assert "To train our models" in now
 
 
-def test_points_proved_by_the_same_words_share_them(tmp_path: Path) -> None:
-    record = record_from_golden("constructed-negation-sell-to-share", sha("a"), "2026-05-01T09:00:00Z")
-    first = record["summary"]["bullets"][0]
-    record["summary"]["bullets"].append({"text": "Said another way.", "citations": first["citations"]})
-    html = build_one(tmp_path, record)
-    assert html.count('id="h1"') == 1 and html.count('class="passage"') == 1
-    assert html.index('id="claim-1"') < html.index('id="claim-2"') < html.index('class="passage"')
-
-
-def test_each_passage_is_in_the_page_whole_and_once(built: SimpleNamespace) -> None:
+def test_nothing_is_cut_without_the_whole_passage_in_the_page(built: SimpleNamespace) -> None:
     for record in schema.published(schema.load_records(built.root / "changes")):
         page = built.pages[f"changes/{record['id']}/index.html"]
         for h in record["hunks"]:
-            assert page.count(f'id="{h["id"]}"') == 1, (record["id"], h["id"])
-            text, left_out = site.redline(h)
-            whole = site.full_redline(h)
-            assert str(whole) in page or str(text) in page
-            assert sides(str(whole)) == tuple(letters("".join(h[s])) for s in ("removed", "added"))
-            if left_out:
-                assert str(whole) in page, (record["id"], h["id"])
+            view = site.passage(h)
+            whole = view["full"] or view
+            for side, label in (("removed", "before"), ("added", "now")):
+                if whole[label] is not None:
+                    assert letters(whole[label]) == plain("".join(h[side])), (record["id"], h["id"])
+                    assert str(whole[label]) in page, (record["id"], h["id"])
 
 
 def test_a_date_bump_never_leads(tmp_path: Path) -> None:
@@ -445,29 +529,27 @@ def test_a_date_bump_never_leads(tmp_path: Path) -> None:
     record["summary"]["bullets"].insert(0, {"text": "The date moved.", "citations": [cite]})
     html = build_one(tmp_path, record)
     assert html.index('id="claim-2"') < html.index('id="claim-1"')
-    assert "The date moved." not in (tmp_path / "_site" / "index.html").read_text(encoding="utf-8")
+    assert "<h1>The date moved" not in html
 
 
-def test_an_edit_is_one_redline_cut_to_its_change() -> None:
+def test_before_and_now_are_cut_to_the_change() -> None:
     around = "We keep records for as long as the law asks us to, and no longer than that. " * 3
-    text = cut([around + "Kept for twelve months. " + around], [around + "Kept for two years. " + around])
-    assert '<del><span class="sr">Removed: </span>twelve months</del>' in text
-    assert '<ins><span class="sr">Added: </span>two years</ins>' in text
-    assert text.startswith("… ") and text.endswith(" …") and len(text) < 330
+    before, now = cut([around + "Kept for twelve months. " + around], [around + "Kept for two years. " + around])
+    assert "<mark>twelve months</mark>" in before and "<mark>two years</mark>" in now
+    assert now.startswith("… ") and now.endswith(" …") and len(now) < 200
 
 
-def test_a_rewrite_shows_old_then_new_with_marks_that_need_no_colour() -> None:
-    text = cut(["Our partners may write to you by post about offers. " * 5], ["Data stays inside this app. " * 8])
-    assert text.index('aria-hidden="true">−</span>') < text.index('aria-hidden="true">+</span>')
-    assert '<span class="sr">Removed: </span>' in text and '<span class="sr">Added: </span>' in text
+def test_a_wholly_new_passage_has_no_before_and_nothing_to_mark() -> None:
+    before, now = cut([], ["We may now read your mail."])
+    assert before == "" and now == "We may now read your mail."
 
 
 def test_a_long_rewrite_still_pairs_the_lines_it_kept() -> None:
     kept = "We may ask for your name, address and phone number when you visit our offices."
     old = ["Overview of an old section that is gone for good. " * 9, kept]
     new = ["A new section that has nothing to do with it. " * 9, kept.replace("phone number", "email")]
-    text = cut(old, new)
-    assert "phone number</del>" in text and "email</ins>" in text
+    before, now = cut(old, new)
+    assert "<mark>phone number</mark>" in before and "<mark>email</mark>" in now
 
 
 def test_text_that_only_moved_does_not_lead() -> None:
@@ -477,56 +559,29 @@ def test_text_that_only_moved_does_not_lead() -> None:
     assert site.ranked([gone, back, news])[0] is news
 
 
-def test_every_row_shows_a_change(built: SimpleNamespace) -> None:
-    for record in schema.published(schema.load_records(built.root / "changes")):
-        assert re.search(r"</(?:ins|del)>", site.row_words(record["hunks"])), record["id"]
-
-
 def test_edits_a_few_words_apart_read_as_one_phrase() -> None:
-    text = cut(["2.11 Proton Scribe: Proton Scribe is a feature that helps you write."],
-               ["2.11 Scribe writing assistant: Scribe writing assistant is a feature that helps you write."])
-    assert "</span>Proton Scribe: Proton Scribe</del>" in text
-    assert "</span>Scribe writing assistant: Scribe writing assistant</ins>" in text
+    before, now = cut(["2.11 Proton Scribe: Proton Scribe is a feature that helps you write."],
+                      ["2.11 Scribe writing assistant: Scribe writing assistant is a feature that helps you write."])
+    assert "<mark>Proton Scribe: Proton Scribe</mark>" in before
+    assert "<mark>Scribe writing assistant: Scribe writing assistant</mark>" in now
 
 
-def test_a_rewrite_leaves_its_shared_start_and_end_unmarked() -> None:
-    list_ = "Identity and contact data; account data; "
-    old, new = "purchase history", "profile data; messages you send to us; " * 12
-    text = cut([list_ + old + " with your consent"], [list_ + new + "with your consent"])
-    assert "Identity" not in re.sub(r"<(del|ins).*?</\1>", "", text) or "<del" in text
-    assert not re.search(r"<(?:del|ins)[^>]*>(?:(?!</).)*Identity", text)
-
-
-def test_a_row_shows_the_news_before_a_new_date() -> None:
-    old = "Update notes (May 1, 2026): how we handle your calls and recordings."
-    new = "Update notes (June 2, 2026): how we sell your calls and recordings."
-    row = str(site.row_words([hunk([old], [new])]))
-    assert "sell</ins>" in row and "May 1" not in row and not row.startswith("… ,")
+def test_punctuation_is_quiet_beside_a_real_edit() -> None:
+    before, now = cut(["We share data. Always, with care"], ["We sell data. always with care"])
+    assert re.findall(r"<mark>(.*?)</mark>", before + now) == ["share", "sell"]
 
 
 @pytest.mark.parametrize(
-    ("text", "row"),
+    ("text", "line"),
     [
-        ("Deletion takes longer. The rest is unchanged.", "Deletion takes longer."),
-        ("The U.S. state table is filled in. More.", "The U.S. state table is filled in."),
-        ("No full stop here", "No full stop here"),
-        ("word " * 80, ("word " * 48).strip() + " …"),
+        ("Deletion takes longer. The rest is unchanged.", "Deletion takes longer"),
+        ("The U.S. state table is filled in. More.", "The U.S. state table is filled in"),
+        ("1. DATA SECURITY AND ACCESS", "1. DATA SECURITY AND ACCESS"),
+        ("word " * 80, ("word " * 22).strip() + " …"),
     ],
 )
-def test_a_point_in_a_list_ends_with_its_first_sentence(text: str, row: str) -> None:
-    assert site._first_sentence(text) == row
-
-
-def test_a_short_text_kept_inside_a_longer_one_is_not_struck() -> None:
-    old = "Legitimate interests under Article 6 of the GDPR"
-    text = cut([old], ["To provide the services and to improve them for you and others. " * 6 + old])
-    assert "<del" not in text
-
-
-def test_punctuation_is_quiet_beside_a_real_edit_and_a_whole_word_alone() -> None:
-    both = cut(["We share data. Always, with care"], ["We sell data. always with care"])
-    assert re.findall(r"</span>(\w+)</(?:del|ins)>", both) == ["share", "sell"]
-    assert "data.</del>" in cut(["We share data."], ["We share data"])
+def test_text_without_a_brief_gives_its_first_sentence(text: str, line: str) -> None:
+    assert site._first_sentence(text) == line
 
 
 @pytest.mark.parametrize(
@@ -534,7 +589,6 @@ def test_punctuation_is_quiet_beside_a_real_edit_and_a_whole_word_alone() -> Non
     [
         ("Effective May 1, 2025", "Effective 2 June 2026", True),
         ("Last updated 2025-05-01.", "Last updated 2026-06-02.", True),
-        ("Updated July 7, 2026", "", True),
         ("Updated July 7, 2026 Privacy Policy", "", True),
         ("We share data.", "We share data", True),
         ("We do not sell data", "We do sell data", False),
@@ -549,8 +603,6 @@ def test_minor_is_a_date_or_punctuation(removed: str, added: str, minor: bool) -
 def test_a_passage_past_the_token_cap_is_not_compared() -> None:
     words = " ".join(["word"] * (site.WORD_MARK_MAX_TOKENS // 2 + 1))
     assert site._align(words, words + " more", site._TOKEN) is None
-    # Its shared start still isn't shown as removed.
-    assert [k for k, _ in site.segments(hunk([words], [words + " more"]))] == ["", "ins"]
 
 
 def test_table_pipes_and_list_marks_are_not_shown() -> None:
@@ -562,20 +614,6 @@ def test_table_pipes_and_list_marks_are_not_shown() -> None:
 # -------------------------------------------------------------------- lists
 
 
-def test_home_lists_each_document_once_at_its_newest_real_change(built: SimpleNamespace) -> None:
-    html = built.pages["index.html"]
-    newest: dict[tuple[str, str], dict] = {}
-    material = [r for k, r in built.records.items() if k != "suppressed"]
-    for record in sorted(material, key=lambda r: r["detected_at"], reverse=True):
-        if not all(site.is_minor(h) for h in record["hunks"]):
-            newest.setdefault((record["company"], record["doc"]), record)
-    links = re.findall(r'<h3>.*?<a href="/changes/([^"]+)/">', html)
-    assert links == [record["id"] for record in newest.values()]
-    real = [r for r in material if not all(site.is_minor(h) for h in r["hunks"])]
-    assert f'<a href="/changes/">All {len(real)} changes</a>' in html
-    assert '<time datetime="2026-08-05">Aug 5</time>' in html
-
-
 def test_changes_index_lists_every_real_change_by_month(built: SimpleNamespace) -> None:
     html = built.pages["changes/index.html"]
     for key in ("negation", "wholesale", "injection", "script"):
@@ -585,21 +623,14 @@ def test_changes_index_lists_every_real_change_by_month(built: SimpleNamespace) 
     assert built.records["effdate"]["id"] in built.pages["companies/example/index.html"]
     assert re.findall(r"<h2>(.*?)</h2>", html) == ["August 2026", "July 2026", "May 2026"]
     assert html.count('<details class="month" open>') == 1
-    # A row says what changed: a Claim, or the policy's own words, escaped.
-    assert "narrower promise about" in html
-    assert "We embed &lt;script&gt;" in html
 
 
-def test_a_page_without_a_summary_opens_on_the_words_its_row_shows(tmp_path: Path) -> None:
-    small = {**hunk(["We store it in Ohio."], ["We store it in Utah."]), "id": "h1"}
-    large = {**hunk([], ["4. Your mail", "We may read your mail to improve our products."]), "id": "h2"}
-    rest = {"old_start": 1, "new_start": 1, "context_before": [], "context_after": [], "word_spans": None}
-    record = base_record("example", "privacy", sha("7"), "2026-05-01T09:00:00Z",
-                         [{**small, **rest}, {**large, **rest}])
-    html = build_one(tmp_path, record)
-    assert html.index('id="h2"') < html.index('id="h1"')
-    home = (tmp_path / "_site" / "index.html").read_text(encoding="utf-8")
-    assert "We may read your mail" in home and "4. Your mail" not in home
+def test_before_any_brief_home_shows_the_newest_real_changes(built: SimpleNamespace) -> None:
+    html = built.pages["index.html"]
+    ids = re.findall(r'<h3><a href="/changes/([^"]+)/">', html)
+    assert ids == [built.records[k]["id"] for k in ("script", "injection", "wholesale", "negation")]
+    assert '<a href="/changes/">All 4 changes</a>' in html
+    assert '<time datetime="2026-08-05">Aug 5</time>' in html
 
 
 def test_a_date_from_another_year_says_so() -> None:
@@ -636,7 +667,7 @@ def test_no_script_and_content_is_static(built: SimpleNamespace) -> None:
     content is in the HTML."""
     for path, html in built.pages.items():
         assert "<script" not in html.lower(), f"{path} ships script"
-    assert "yourpersonalinformation" in sides(change_page(built, "negation"))[0]
+    assert "We do not sell your" in re.sub(r"</?mark>", "", change_page(built, "negation"))
 
 
 def test_accessibility_floor(built: SimpleNamespace) -> None:

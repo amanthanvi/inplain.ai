@@ -875,6 +875,55 @@
   "schema_version": 1,
   "source_url": "https://www.redditinc.com/policies/user-agreement",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:09Z",
+      "headline": "Reddit now says it can use your posts for AI uses beyond training",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "From December 15, 2026. You may also use Reddit only through the features and tools it provides, and may not get around CAPTCHAs or rate limits.",
+      "points": [
+        {
+          "line": "The agreement now takes effect December 15, 2026",
+          "new": true
+        },
+        {
+          "line": "Repeats: the summary only restates the 13 and 18 age rules",
+          "new": false
+        },
+        {
+          "line": "Still covers anyone who accesses Reddit, with or without an account",
+          "new": false
+        },
+        {
+          "line": "You may now use Reddit only through the features and tools it provides",
+          "new": true
+        },
+        {
+          "line": "Repeats: building a similar or competing service was already banned",
+          "new": false
+        },
+        {
+          "line": "Reddit's rights to your posts now name other AI uses, not only AI training",
+          "new": true
+        },
+        {
+          "line": "New: a separate data deal now needs a written agreement signed by Reddit",
+          "new": true
+        },
+        {
+          "line": "Reddit now bans getting around CAPTCHAs, rate limits and other access controls",
+          "new": true
+        },
+        {
+          "line": "New: other companies' terms that Reddit accepts cannot override these Terms",
+          "new": true
+        },
+        {
+          "line": "Repeats: the same address was already listed for UK users",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -882,39 +931,19 @@
             "hunk": "h1",
             "quote": "Effective December 15, 2026. Last Revised December 15, 2026",
             "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "Effective July 1, 2026. Last Revised May 26, 2026",
-            "side": "removed"
           }
         ],
-        "text": "The agreement's effective and last-revised dates were moved to December 15, 2026, from July 1, 2026 and May 26, 2026."
+        "text": "Reddit updated the agreement's effective and last-revised date to December 15, 2026."
       },
       {
         "citations": [
           {
             "hunk": "h2",
-            "quote": "We’d love for you to read the whole agreement, but here is a quick summary:",
-            "side": "added"
-          },
-          {
-            "hunk": "h2",
             "quote": "You must be at least 13 years old, or the minimum age required in your country (whichever is higher), to use Reddit, and at least 18 years old to view mature content on Reddit.",
-            "side": "added"
-          },
-          {
-            "hunk": "h2",
-            "quote": "You retain rights to Your Content and grant Reddit a license to use and share it, including for AI training and other uses as described in our Public Content Policy, though we reserve the right to remove it from our platform.",
-            "side": "added"
-          },
-          {
-            "hunk": "h2",
-            "quote": "You can volunteer to moderate a subreddit in accordance with the Moderator Code of Conduct, but Reddit can revoke your moderator status or overturn any of your decisions at any time.",
             "side": "added"
           }
         ],
-        "text": "A new plain-language summary was added at the top covering age limits, content ownership and licensing (including AI training), moderation, and dispute handling."
+        "text": "A plain-language summary was added, including age requirements and a reminder that users must be at least 13, or the higher minimum age in their country, and 18 to view mature content."
       },
       {
         "citations": [
@@ -924,27 +953,27 @@
             "side": "added"
           }
         ],
-        "text": "The terms now define “you” and “your” to cover any person or entity using the Services, whether or not through an Account, including automated or agentic access and acting on another’s behalf."
+        "text": "The definition of “you” was broadened to cover any person or entity using the Services, with or without an account, including through automated or agentic means and on behalf of others."
       },
       {
         "citations": [
           {
             "hunk": "h4",
-            "quote": "and (b) access and use the Services through the features and interfaces we make available for that purpose.",
+            "quote": "access and use the Services through the features and interfaces we make available for that purpose.",
             "side": "added"
           }
         ],
-        "text": "The license to access and use the Services is now limited to access through the features and interfaces Reddit makes available."
+        "text": "The license to use the Services was narrowed to access through the features and interfaces Reddit makes available for that purpose."
       },
       {
         "citations": [
           {
             "hunk": "h5",
-            "quote": "- access the Services or Content in order to build a similar or competitive website, product, or service, including by providing copies, summaries, or outputs that substitute for the Services, except as permitted under any Additional Terms (as defined below).",
+            "quote": "including by providing copies, summaries, or outputs that substitute for the Services",
             "side": "added"
           }
         ],
-        "text": "The ban on using the Services or Content to build a similar or competitive product now expressly includes providing copies, summaries, or outputs that substitute for the Services."
+        "text": "The ban on building a similar or competitive service now expressly includes providing copies, summaries, or outputs that substitute for the Services."
       },
       {
         "citations": [
@@ -952,69 +981,29 @@
             "hunk": "h7",
             "quote": "For example, this license includes the right to use Your Content for AI training, other AI uses, and machine learning models, as further described in our Public Content Policy.",
             "side": "added"
-          },
-          {
-            "hunk": "h7",
-            "quote": "For example, this license includes the right to use Your Content to train AI and machine learning models, as further described in our Public Content Policy.",
-            "side": "removed"
           }
         ],
-        "text": "The content license now expressly includes use of Your Content for “AI training, other AI uses, and machine learning models,” replacing the prior wording about training AI and machine learning models."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h10",
-            "quote": "In addition to what is prohibited in the Reddit Rules, you may not, or cause another to, do any of the following:",
-            "side": "added"
-          },
-          {
-            "hunk": "h10",
-            "quote": "- Access or use the Services in any manner (automated, including via bots, or otherwise) that could interfere with, disable, disrupt, overburden, or otherwise impair the Services (including the servers and networks that provide the Services), or that could bypass, override, or otherwise impair any security, technological, or access control measure (e.g. CAPTCHA, rate limit, or other technical measures);",
-            "side": "added"
-          }
-        ],
-        "text": "The prohibited-conduct rules now also cover causing another person to act and expressly bar bypassing security, technological, or access controls such as CAPTCHA or rate limits, and interfering with Reddit’s servers and networks."
+        "text": "The content license now expressly covers “other AI uses” in addition to AI training and machine learning models."
       },
       {
         "citations": [
           {
             "hunk": "h11",
-            "quote": "- Access, search, or collect data from the Services or cause the access, search or collection of data from the Services by any means (automated or otherwise), including to research, train, develop, maintain, or improve any products or services, except as permitted in these Terms or in a separate written agreement signed by Reddit (we conditionally grant permission to crawl the Services in accordance with the parameters set forth in our robots.txt file, but scraping the Services without Reddit’s prior written consent is prohibited); or",
-            "side": "added"
-          },
-          {
-            "hunk": "h11",
-            "quote": "- Use the Services in any manner that we reasonably believe to violate the rights of, or be an abuse of or fraud on Reddit, our users, or any payment system.",
+            "quote": "including to research, train, develop, maintain, or improve any products or services, except as permitted in these Terms or in a separate written agreement signed by Reddit",
             "side": "added"
           }
         ],
-        "text": "Data access, search, and collection restrictions now expressly cover using data to research, train, develop, maintain, or improve products or services; permission requires a separate written agreement signed by Reddit; and the abuse/fraud prohibition extends to Reddit’s users."
+        "text": "Restrictions on accessing, searching, or collecting data now explicitly cover research, training, development, maintenance, or improvement of products or services, and exceptions require a separate written agreement signed by Reddit."
       },
       {
         "citations": [
           {
-            "hunk": "h14",
-            "quote": "The Services are owned and operated by Reddit (subject to ownership rights in Your Content and Third-Party Content).",
-            "side": "added"
-          },
-          {
-            "hunk": "h14",
-            "quote": "The visual interfaces, graphics, design, compilation, information, data, computer code, technologies, features, arrangements, products, services, trademarks, and all other elements of the Services (“Materials”) provided by Reddit are protected by intellectual property and other laws.",
+            "hunk": "h10",
+            "quote": "that could bypass, override, or otherwise impair any security, technological, or access control measure (e.g. CAPTCHA, rate limit, or other technical measures);",
             "side": "added"
           }
         ],
-        "text": "The intellectual-property section now states Reddit’s ownership is subject to ownership rights in Your Content and Third-Party Content, and expands “Materials” to include technologies, features, and arrangements."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h16",
-            "quote": "including, but not limited to, disputes pertaining to the interpretation, performance, and enforcement of these Terms",
-            "side": "added"
-          }
-        ],
-        "text": "California governing law and San Francisco venue now expressly extend to disputes about the interpretation, performance, and enforcement of the Terms."
+        "text": "Prohibited conduct now expressly includes bypassing or impairing security, technological, or access controls such as CAPTCHAs and rate limits, and acting through another person."
       },
       {
         "citations": [
@@ -1024,7 +1013,7 @@
             "side": "added"
           }
         ],
-        "text": "The entire-agreement clause now says online terms for Reddit’s purchase or use of third-party products/services, including advertising, do not authorize activity restricted by these Terms, and these Terms control conflicts regardless of acceptance timing."
+        "text": "The entire-agreement clause now states that Reddit’s online terms for purchasing or using third-party products or services, including advertising services, do not authorize activity restricted by these Terms, and these Terms control conflicts."
       },
       {
         "citations": [
@@ -1037,46 +1026,16 @@
             "hunk": "h13",
             "quote": "San Francisco, CA 94104",
             "side": "added"
-          },
-          {
-            "hunk": "h13",
-            "quote": "303 2nd Street, Suite 500S",
-            "side": "removed"
-          },
-          {
-            "hunk": "h13",
-            "quote": "San Francisco, CA 94107",
-            "side": "removed"
           }
         ],
-        "text": "The copyright contact address changed from 303 2nd Street, Suite 500S, San Francisco, CA 94107 to 548 Market Street, #16093, San Francisco, CA 94104."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h6",
-            "quote": "The Services (as defined above) include information, text, links, graphics, photos, videos, audio, streams, software, tools, or other content (collectively, “Content”), including Content created with or submitted to the Services by you or through your Account (“Your Content”).",
-            "side": "added"
-          },
-          {
-            "hunk": "h6",
-            "quote": "We take no responsibility for and we do not expressly or implicitly endorse, support, or guarantee the completeness, truthfulness, accuracy, or reliability of any Content.",
-            "side": "added"
-          },
-          {
-            "hunk": "h6",
-            "quote": "We take no responsibility for and we do not expressly or implicitly endorse, support, or guarantee the completeness, truthfulness, accuracy, or reliability of any of Your Content.",
-            "side": "removed"
-          }
-        ],
-        "text": "The Content section now says the Services “include” content and extends Reddit’s no-endorsement/no-responsibility disclaimer from “Your Content” to “any Content.”"
+        "text": "Reddit’s contact address was updated to 548 Market Street, #16093, San Francisco, CA 94104."
       }
     ],
     "coverage": {
       "covered_hunks": 20,
       "total_hunks": 40
     },
-    "generated_at": "2026-12-25T05:05:01Z",
+    "generated_at": "2026-12-25T04:51:33Z",
     "model": "deepseek-v4.1-flash"
   }
 }

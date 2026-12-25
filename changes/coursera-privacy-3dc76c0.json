@@ -466,41 +466,117 @@
   "schema_version": 1,
   "source_url": "https://www.coursera.org/about/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:54:08Z",
+      "headline": "Coursera drops its 2-year limit on keeping your ID check data",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "Face data is still deleted once a check succeeds. Coursera also no longer says all marketing needs your consent. From 2027 Coursera Learning Group Inc. runs most Coursera and Udemy services.",
+      "points": [
+        {
+          "line": "No more 2-year limit on keeping the data from your ID check",
+          "new": true
+        },
+        {
+          "line": "Udemy, Inc. becomes Coursera Learning Group Inc. on January 1, 2027",
+          "new": true
+        },
+        {
+          "line": "Some EU, UK and Canada users with Coursera, Inc. contracts get a new company",
+          "new": true
+        },
+        {
+          "line": "Coursera says your rights and choices stay the same",
+          "new": true
+        },
+        {
+          "line": "Still, you need to do nothing and prices, plans and refund terms stay the same",
+          "new": false
+        },
+        {
+          "line": "The privacy notice's last updated date is now January 1, 2027",
+          "new": false
+        },
+        {
+          "line": "Coursera Learning Group Inc. is now the company responsible for your data",
+          "new": true
+        },
+        {
+          "line": "For Udemy Business, your organization's privacy notice applies",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
           {
+            "hunk": "h4",
+            "quote": "no later than 2 years after collection",
+            "side": "removed"
+          },
+          {
+            "hunk": "h4",
+            "quote": "or in any event in accordance with applicable law",
+            "side": "added"
+          }
+        ],
+        "text": "Coursera no longer sets a two-year limit on keeping identity-check data. Biometric facial data is still deleted once verification succeeds, but the outer limit is now applicable law instead of two years after collection."
+      },
+      {
+        "citations": [
+          {
             "hunk": "h1",
-            "quote": "As a result of the Coursera and Udemy merger we are simplifying our legal entity structure.",
+            "quote": "Effective January 1, 2027, Udemy, Inc. will change its name to Coursera Learning Group Inc.",
             "side": "added"
           },
           {
             "hunk": "h1",
-            "quote": "Effective January 1, 2027, Udemy, Inc. will change its name to Coursera Learning Group Inc. The renamed company will provide both the Coursera and Udemy platforms and services, with the exceptions listed below. Coursera, Inc. will remain the parent company.",
+            "quote": "Coursera, Inc. will remain the parent company.",
             "side": "added"
           }
         ],
-        "text": "Coursera attributes the change to its merger with Udemy and a simplification of its legal entity structure; Udemy, Inc. is renamed Coursera Learning Group Inc., which will provide both platforms, while Coursera, Inc. remains the parent."
+        "text": "Effective January 1, 2027, Udemy, Inc. will be renamed Coursera Learning Group Inc., which will provide both the Coursera and Udemy platforms, while Coursera, Inc. remains the parent company."
       },
       {
         "citations": [
           {
             "hunk": "h1",
-            "quote": "We’ve combined the Coursera and Udemy privacy notices into a single Privacy Notice and updated it to reflect our new company structure. The restructuring does not significantly change how we handle your personal information. Your privacy rights and choices stay the same.",
+            "quote": "If your agreement is with Coursera, Inc., Coursera Learning Group Inc. will replace it as your contracting entity on January 1, 2027. If your agreement is with Coursera Europe B.V., your contracting entity will remain unchanged.",
             "side": "added"
           }
         ],
-        "text": "The Coursera and Udemy privacy notices are combined into one, and Coursera says the restructuring does not significantly change data handling and that privacy rights and choices remain the same."
+        "text": "For Coursera users in the EU, UK, or Canada whose agreement is with Coursera, Inc., Coursera Learning Group Inc. replaces it as the contracting entity on January 1, 2027; agreements with Coursera Europe B.V. remain unchanged."
       },
       {
         "citations": [
+          {
+            "hunk": "h1",
+            "quote": "We’ve combined the Coursera and Udemy privacy notices into a single Privacy Notice and updated it to reflect our new company structure.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "The restructuring does not significantly change how we handle your personal information. Your privacy rights and choices stay the same.",
+            "side": "added"
+          }
+        ],
+        "text": "The separate Coursera and Udemy privacy notices are combined into one Privacy Notice reflecting the new company structure, and Coursera says the restructuring does not significantly change how it handles personal information or users' privacy rights and choices."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "You don’t need to take any action.",
+            "side": "added"
+          },
           {
             "hunk": "h1",
             "quote": "You’ll keep access to your accounts, courses, progress, and certificates, and your saved payment details will carry over. Your price, plan, renewal date, refund rights, and dispute resolution terms stay the same.",
             "side": "added"
           }
         ],
-        "text": "Users are told no action is needed; account access, course progress, certificates and saved payment details carry over, and pricing, plan, renewal, refund and dispute terms stay the same."
+        "text": "Coursera says users do not need to take action: accounts, courses, progress, certificates, and saved payment details carry over, and pricing, plans, renewal dates, refund rights, and dispute resolution terms stay the same."
       },
       {
         "citations": [
@@ -515,32 +591,22 @@
             "side": "added"
           }
         ],
-        "text": "The privacy notice’s effective date changes from October 14, 2026 to January 1, 2027."
+        "text": "The notice's last-updated date moves from October 14, 2026 to January 1, 2027."
       },
       {
         "citations": [
           {
             "hunk": "h3",
-            "quote": "Coursera Learning Group Inc. (“CLG”) operates the Coursera and Udemy websites, mobile applications, APIs and related services, and any other services that link to this Privacy Notice (each a “Service” and together, the “Services”).",
-            "side": "added"
+            "quote": "Coursera, Inc. is the data controller of the Personal Data (as defined below) we process about you",
+            "side": "removed"
           },
           {
             "hunk": "h3",
-            "quote": "We are the controller of the personal information we process about you through the Services, meaning that we determine the means and purposes of collecting, using, storing, disclosing and otherwise processing your personal information.",
+            "quote": "Coursera Learning Group Inc. (“CLG”) operates the Coursera and Udemy websites, mobile applications, APIs and related services",
             "side": "added"
           }
         ],
-        "text": "Coursera Learning Group Inc. is identified as operating both the Coursera and Udemy services and as the controller of personal information processed through those services."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "If your agreement is with Coursera, Inc., Coursera Learning Group Inc. will replace it as your contracting entity on January 1, 2027. If your agreement is with Coursera Europe B.V., your contracting entity will remain unchanged.",
-            "side": "added"
-          }
-        ],
-        "text": "For some Coursera agreements, Coursera Learning Group Inc. will replace Coursera, Inc. as the contracting entity on January 1, 2027, while agreements with Coursera Europe B.V. remain unchanged."
+        "text": "The old notice said Coursera, Inc. was the data controller, while the new notice says Coursera Learning Group Inc. operates the Coursera and Udemy services."
       },
       {
         "citations": [
@@ -550,34 +616,14 @@
             "side": "added"
           }
         ],
-        "text": "The revised notice says Coursera Learning Group Inc. acts as a processor for Coursera degree programs and Udemy Business, where another organization’s privacy notice applies."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "Each Service has its own Terms of Use, which continue to apply to your use of that Service: the Coursera Terms of Use and the Udemy Terms of Use.",
-            "side": "added"
-          }
-        ],
-        "text": "Each service continues to have its own Terms of Use, specifically the Coursera Terms of Use and the Udemy Terms of Use."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "Coursera Learning Group Inc. is a Delaware corporation with its principal place of business at 600 Harrison Street, 3rd Floor, San Francisco, California, USA 94107.",
-            "side": "added"
-          }
-        ],
-        "text": "The notice lists Coursera Learning Group Inc.’s principal place of business as 600 Harrison Street, 3rd Floor, San Francisco, California, USA 94107."
+        "text": "The new notice explains that for situations such as Coursera degree programs and Udemy Business, it acts as a processor and the other organization's privacy notice applies."
       }
     ],
     "coverage": {
-      "covered_hunks": 3,
+      "covered_hunks": 4,
       "total_hunks": 4
     },
-    "generated_at": "2026-12-25T05:00:24Z",
+    "generated_at": "2026-12-25T04:51:40Z",
     "model": "deepseek-v4.1-flash"
   }
 }

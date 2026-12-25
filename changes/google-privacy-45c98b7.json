@@ -108,6 +108,31 @@
   "schema_version": 1,
   "source_url": "https://policies.google.com/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Google may use Gmail, Drive and Photos for ads if you allow it",
+      "important": true,
+      "model": "claude-opus-5-6",
+      "overview": "It depends on whether you let services like Search use data from your other Google services. Before, the policy ruled out ads based on Gmail, Drive or Photos.",
+      "points": [
+        {
+          "line": "You can let Search or Gemini Apps use data from Gmail, Drive and Photos",
+          "new": true
+        },
+        {
+          "line": "Ads may be based on personalized content from Google services, not just activity",
+          "new": true
+        },
+        {
+          "line": "Ads won't use Gmail, Drive or Photos unless you open them to other services",
+          "new": true
+        },
+        {
+          "line": "If you allow it, Search could use a hotel email to suggest things to do nearby",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

@@ -46,43 +46,56 @@
   "schema_version": 1,
   "source_url": "https://www.shopify.com/legal/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:52:32Z",
+      "headline": "Shopify's Dublin contact address for EEA and UK users has moved",
+      "important": false,
+      "model": "deepseek-v4.1-flash",
+      "overview": "People in the EEA, UK, Middle East, South America and Africa now use a new Dublin address. Privacy practices are unchanged.",
+      "points": [
+        {
+          "line": "Shopify International's Dublin address for EEA and UK users has moved",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
           {
             "hunk": "h1",
-            "quote": "c/o Intertrust Ireland ",
+            "quote": "c/o Intertrust Ireland",
             "side": "removed"
           },
           {
             "hunk": "h1",
-            "quote": "2nd Floor 1-2 Victoria Buildings ",
+            "quote": "Haddington Road",
             "side": "removed"
           },
           {
             "hunk": "h1",
-            "quote": "The Sidings, 4th Floor ",
+            "quote": "The Sidings, 4th Floor",
             "side": "added"
           },
           {
             "hunk": "h1",
-            "quote": "Grand Canal Quay ",
+            "quote": "Grand Canal Quay",
             "side": "added"
           },
           {
             "hunk": "h1",
-            "quote": "Dublin D02 E7K8 ",
+            "quote": "Dublin D02 E7K8",
             "side": "added"
           }
         ],
-        "text": "Shopify International Ltd.'s mailing address for data recipients in the EEA, UK, Middle East, South America, and Africa has changed: the policy drops the \"c/o Intertrust Ireland\" care-of arrangement at 1-2 Victoria Buildings, Haddington Road, Dublin 4 and replaces it with a new Dublin address at The Sidings, Grand Canal Quay. Readers sending notices to the Data Protection Officer should use the updated address."
+        "text": "Shopify International Ltd.'s contact address for people in the EEA, UK, the Middle East, South America, and Africa has moved from c/o Intertrust Ireland on Haddington Road in Dublin 4 to The Sidings on Grand Canal Quay in Dublin D02 E7K8."
       }
     ],
     "coverage": {
       "covered_hunks": 1,
       "total_hunks": 1
     },
-    "generated_at": "2026-12-25T05:05:13Z",
+    "generated_at": "2026-12-25T04:52:23Z",
     "model": "deepseek-v4.1-flash"
   }
 }

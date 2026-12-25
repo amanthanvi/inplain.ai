@@ -122,10 +122,11 @@ def _el(parent: ET.Element, tag: str, text: str | None = None, **attrs: str) -> 
 
 
 def _entry_text(record: dict[str, Any]) -> str:
-    """The notification body: summary bullet text only — never the hunks."""
-    summary = record.get("summary")
-    bullets = summary.get("bullets") if isinstance(summary, dict) else None
-    if bullets:
+    """The notification body: the brief, or the points — never the hunks."""
+    summary = record.get("summary") or {}
+    if brief := summary.get("brief"):
+        return "\n".join([brief["overview"], *(f"• {point['line']}" for point in brief["points"] if point["new"])])
+    if bullets := summary.get("bullets"):
         return "\n".join(f"• {bullet['text']}" for bullet in bullets)
     return NO_SUMMARY_TEXT
 
@@ -133,6 +134,8 @@ def _entry_text(record: dict[str, Any]) -> str:
 def _append_entry(feed: ET.Element, record: dict[str, Any]) -> None:
     date = record["detected_at"][:10]
     title = f"{record['company_name']} changed its {doc_title(record['doc'])}, {long_date(date)}"
+    if brief := (record.get("summary") or {}).get("brief"):
+        title = brief["headline"]
     entry = _el(feed, "entry")
     _el(entry, "id", entry_id(record["id"]))
     _el(entry, "title", title, type="text")
