@@ -1,41 +1,16 @@
-# G1 — Word-level intra-line highlighting does not ship in v1
+# G1 — Word-level marks are computed at build time, never stored
 
-> **Superseded on 2026-09-27** by the decision on
-> [#38](https://github.com/amanthanvi/inplain.ai/issues/38), made by the lead
-> under the owner's delegation and provisional until the cutover: word-level
-> marks **do** ship at launch, computed at build time in `inplain/site.py`
-> and never stored. Everything below about the schema still holds:
-> `word_spans` stays `null` at `schema_version` 1, published records are
-> immutable, and Citations quote and validate against whole lines on their
-> Side. Only resolution item 1 changes; the rationale below is historical.
+**Decided:** 2026-09-27, by the lead under the owner's delegation
+([#38](https://github.com/amanthanvi/inplain.ai/issues/38)). Reverses the
+owner's decision of 2026-08-19 to leave the marks out
+([#28](https://github.com/amanthanvi/inplain.ai/issues/28)).
 
-**Decided:** 2026-08-19, by the owner. Resolves
-[#28](https://github.com/amanthanvi/inplain.ai/issues/28).
-
-## Resolution
-
-1. **v1 ships line-level marks only.** A replaced paragraph renders as the whole
-   removed block and the whole added block, with `+`/`−` gutter marks and
-   visually-hidden "Added:"/"Removed:" labels per the SPEC §9 floor.
-2. **The hunk schema reserves word-level spans** so they can be added later
-   without a format change. See the normative schema below.
-3. **Citations always quote the plain line text**, never marked-up text. This
-   holds even after word-level spans ship: spans are presentation metadata,
-   the line is the evidence. T3's side-aware validation therefore never
-   interacts with highlighting.
-
-## Why deferred, not shipped or killed
-
-- A wrong intra-line highlight draws the eye to the wrong clause in a tool
-  whose entire proposition is that you can trust what it points at. Word-level
-  alignment inside a replaced paragraph is a second diff with its own failure
-  modes, in the one place correctness matters most.
-- The raw material (separate added/removed text per hunk) is preserved by the
-  schema, so shipping it later is additive: compute spans, populate a field
-  that is `null` today, and add the rendering. Nothing downstream re-formats.
-- Killed outright would forbid the salvage triage's observation that this
-  "raises the tool's value more than any amount of styling". The door stays
-  open at the cost of two reserved fields.
+1. `inplain/site.py` marks the changed words inside a replaced passage when it
+   builds the page.
+2. The marks are never stored: `word_spans` stays `null` at `schema_version` 1,
+   and published records are immutable.
+3. **Citations always quote the plain line text**, never marked-up text, and
+   validate against whole lines on their Side.
 
 ## Normative change-record schema (v1)
 
@@ -54,7 +29,7 @@ This is the contract T2 produces, T3 extends, and T4/T5 consume.
   "doc": "privacy",                 // key within catalog policy_urls
   "source_url": "https://…",
   "commit": "<full sha of the document commit>",
-  "parent_commit": "<full sha of the previous snapshot commit>",
+  "parent_commit": "<full sha of that commit's git parent, whose tree holds the previous Snapshot>",
   "detected_at": "2026-08-19T00:00:00Z",
   "materiality": {
     "material": true,               // false ⇒ suppressed, never published
@@ -98,8 +73,6 @@ This is the contract T2 produces, T3 extends, and T4/T5 consume.
 
 Compatibility rules:
 
-- Adding word-level spans later means populating `word_spans` — no version
-  bump, no re-materialisation of published records.
 - Consumers MUST treat `word_spans: null` and a missing `summary` as normal.
 - `summary_attempts` (optional, a positive integer) is written by T3 on an
   unsummarised record each time the model replied but no summary was
