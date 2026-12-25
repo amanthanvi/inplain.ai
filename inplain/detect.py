@@ -50,7 +50,7 @@ import sys
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from . import REPO_ROOT, schema, setup_cli_logging
@@ -67,6 +67,10 @@ log = logging.getLogger("inplain.detect")
 # because it cannot express "one clause got materially worse".
 SENTENCE_CHARS = 60
 
+# Some pages flip between two versions. A text that comes back this soon after
+# it was replaced is the page flipping, not the policy changing.
+RETURN_WINDOW = timedelta(days=14)
+
 # Reasons are machine-readable constants; one is ALWAYS recorded (SPEC §7).
 REASON_ADDED = "added_prose_exceeds_sentence_threshold"
 REASON_REMOVED = "removed_prose_exceeds_sentence_threshold"
@@ -75,6 +79,7 @@ REASON_BELOW_THRESHOLD = "below_sentence_threshold"
 REASON_COSMETIC = "known_cosmetic_only"
 REASON_SPACING = "whitespace_only"
 REASON_MOVED = "moved_lines_only"
+REASON_RETURN = "returns_to_recent_version"
 
 # "© 2026 Example", "(c) 2025", "Copyright © 2019-2026 Acme Inc."
 _COPYRIGHT_NOTICE = re.compile(
@@ -287,7 +292,7 @@ def diff_lines(old_lines: Sequence[str], new_lines: Sequence[str]) -> Diff:
     return Diff(hunks, removed_all, added_all, round(similarity, 4), date_change)
 
 
-def assess_materiality(diff: Diff) -> Materiality:
+def assess_materiality(diff: Diff, *, returned: bool = False) -> Materiality:
     """The gate, in absolute normalized characters of changed prose.
 
     Known-cosmetic lines are excluded from the gated counts (they are what the
@@ -299,6 +304,8 @@ def assess_materiality(diff: Diff) -> Materiality:
     words, so they add and remove nothing. So is a line both Sides carry,
     whichever Hunks it is in: it moved. difflib picks which of two swapped
     lines "moved", so counting it would make the verdict depend on direction.
+    A return to a recent version (``returned``) is immaterial whatever it
+    changes; the counts still say what.
     """
     changed = [h for h in diff.hunks if not spacing_only(h.removed, h.added)]
     removed_lines = [line for hunk in changed for line in hunk.removed]
@@ -314,7 +321,9 @@ def assess_materiality(diff: Diff) -> Materiality:
     # line without changing its date does not.
     effective_touched = _effective_dates(removed_lines) != _effective_dates(added_lines)
 
-    if diff.hunks and not changed:
+    if returned:
+        material, reason = False, REASON_RETURN
+    elif diff.hunks and not changed:
         material, reason = False, REASON_SPACING
     elif added_chars >= SENTENCE_CHARS:
         material, reason = True, REASON_ADDED
@@ -422,6 +431,7 @@ class Detector:
         relpath: str,
         company: str,
         doc: str,
+        returned: bool,
     ) -> ChangeRecord | None:
         """The change record for one (commit, document), or None for a first
         snapshot / no-op. Raises GitError when git itself fails."""
@@ -453,7 +463,7 @@ class Detector:
             commit=sha,
             parent_commit=parent_sha,
             detected_at=self._detected_at(author_date_iso),
-            materiality=assess_materiality(diff),
+            materiality=assess_materiality(diff, returned=returned),
             hunks=diff.hunks,
         )
 
@@ -463,14 +473,21 @@ class Detector:
         report = DetectReport()
         docs_relpath = self._docs_relpath()
         prefix = docs_relpath + "/"
+        replaced_at: dict[tuple[str, str], datetime] = {}  # by (path, blob)
         for sha, author_date, message, files in self.git.document_commits(docs_relpath):
-            for relpath in files:
+            made_at = datetime.fromisoformat(author_date)
+            for relpath, old_blob, new_blob in files:
                 if not relpath.startswith(prefix):
                     continue
                 match = _DOCUMENT_FILE.match(relpath[len(prefix) :])
                 if not match:
                     continue
                 company, doc = match.group("company"), match.group("doc")
+                # Before the ledger check, so the answer comes from history
+                # alone, whichever records already exist.
+                last_seen = replaced_at.get((relpath, new_blob))
+                returned = last_seen is not None and made_at - last_seen <= RETURN_WINDOW
+                replaced_at[relpath, old_blob] = made_at
                 if limit is not None and report.created + report.suppressed >= limit:
                     return report
                 rid = schema.record_id(company, doc, sha)
@@ -480,7 +497,9 @@ class Detector:
                     log.debug("already recorded %s", rid)
                     report.skipped += 1
                     continue
-                record = self.detect_one(sha, author_date, message, relpath, company, doc)
+                record = self.detect_one(
+                    sha, author_date, message, relpath, company, doc, returned
+                )
                 if record is None:
                     report.skipped += 1
                     continue

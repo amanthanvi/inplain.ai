@@ -58,7 +58,7 @@ Whether a Change record is worth publishing, judged by the absolute amount of pr
 _Avoid_: significance, similarity, severity
 
 **Suppressed**:
-Recorded but not published because it is immaterial, for example a copyright line or a page number. Suppressed never means unrecorded.
+Recorded but not published because it is immaterial, for example a copyright line, a page number, lines that only moved, or a page returning to a version it had days before. Suppressed never means unrecorded.
 _Avoid_: ignored, filtered, hidden
 
 **Effective date**:

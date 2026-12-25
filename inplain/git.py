@@ -83,15 +83,19 @@ class Git:
 
     # -- reading (T2) -------------------------------------------------------
 
-    def document_commits(self, docs_relpath: str) -> list[tuple[str, str, str, list[str]]]:
-        """(sha, author_date_iso, message, files) for every commit that
-        touched ``docs_relpath``, oldest first. A deleted file is not listed:
-        it has no Snapshot to read."""
+    def document_commits(
+        self, docs_relpath: str
+    ) -> list[tuple[str, str, str, list[tuple[str, str, str]]]]:
+        """(sha, author_date_iso, message, [(path, old_blob, new_blob)]) for
+        every commit that touched ``docs_relpath``, oldest first. A deleted
+        file is not listed: it has no Snapshot to read."""
         out = self._run(
             "log",
             "--reverse",
             "--format=%x1e%H%x1f%aI%x1f%B%x1f",
-            "--name-only",
+            "--raw",
+            "--no-abbrev",
+            "--no-renames",
             "--diff-filter=d",
             "--",
             docs_relpath,
@@ -100,8 +104,13 @@ class Git:
         for chunk in out.split("\x1e"):
             if not chunk.strip():
                 continue
-            sha, author_date, message, names = chunk.split("\x1f", 3)
-            files = [line.strip() for line in names.splitlines() if line.strip()]
+            sha, author_date, message, raw = chunk.split("\x1f", 3)
+            files = []
+            for line in raw.split("\n"):
+                if line.startswith(":"):
+                    fields, path = line.split("\t", 1)
+                    _, _, old_blob, new_blob, _ = fields.split()
+                    files.append((path, old_blob, new_blob))
             commits.append((sha.strip(), author_date.strip(), message, files))
         return commits
 

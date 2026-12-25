@@ -22,6 +22,7 @@ from inplain.detect import (
     REASON_EFFECTIVE_DATE,
     REASON_MOVED,
     REASON_REMOVED,
+    REASON_RETURN,
     REASON_SPACING,
     SENTENCE_CHARS,
     Detector,
@@ -552,6 +553,32 @@ def test_non_document_paths_are_ignored(repo):
     report = Detector(repo).run()
     assert report.created == 0 and report.suppressed == 0
     assert records_in(repo) == []
+
+
+def test_a_return_to_a_version_left_within_14_days_is_not_material(repo):
+    old, new = BASE_LINES, BASE_LINES + [SELL_SENTENCE]
+    commit_doc(repo, old, date="2026-01-01T00:00:00+00:00")
+    commits = [
+        (new, "2026-01-10", True),
+        (old, "2026-01-24", False),  # left 14 days ago
+        (new, "2026-01-25", False),
+        (old, "2026-02-09", True),  # left 15 days ago: a real revert
+    ]
+    shas = [
+        commit_doc(repo, lines, date=f"{date}T00:00:00+00:00") for lines, date, _ in commits
+    ]
+    Detector(repo).run()
+    paths = [repo / "changes" / f"example-privacy-{sha[:7]}.json" for sha in shas]
+    verdicts = [schema.load_record(path)["materiality"] for path in paths]
+    assert [v["material"] for v in verdicts] == [material for *_, material in commits]
+    assert {v["reason"] for v in verdicts if not v["material"]} == {REASON_RETURN}
+    assert verdicts[2]["added_chars"] == len(SELL_SENTENCE)  # still says what changed
+
+    # Decided from history, whichever records a rerun finds.
+    before = [path.read_bytes() for path in paths]
+    paths[2].unlink()
+    Detector(repo).run()
+    assert [path.read_bytes() for path in paths] == before
 
 
 def test_a_deleted_document_does_not_stop_later_runs(repo):
