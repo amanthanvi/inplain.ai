@@ -35,6 +35,8 @@ it, so a red run means something systemic.
      status and allowance. `withdrawn=<model>` in the summarize report means
      the plan dropped the primary model and the fallback is doing its work:
      measure a replacement (`docs/model-eval.md`).
+     Exit code 124 in the warning means summarize ran out of time: what it
+     finished is published, and the next run does the rest.
      A record whose paid reply produced no summary (an unusable reply, no
      Valid citation) counts it in its `summary_attempts`; after three it
      is no longer sent and stays summary-less, and every run alerts and

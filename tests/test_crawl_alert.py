@@ -7,6 +7,7 @@ Runs the steps' own scripts, lifted out of crawl.yml, against stub commands.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import textwrap
 
@@ -180,3 +181,22 @@ def test_the_alert_is_wired_to_the_stages_it_reports():
         assert line in step(ALERT)
     # Only a real failure raises an alert by itself, not a missing key.
     assert "needs.crawl.outputs.summarize_failed == 'true')" in WORKFLOW
+
+
+def test_a_long_summarize_is_cut_off_in_time_to_publish(tmp_path):
+    stub(tmp_path, "python", "")
+    stub(tmp_path, "timeout", 'echo "$1" > "$RUNNER_TEMP/limit"; exit 124')
+    run_step(
+        "Summarize new change records",
+        tmp_path,
+        {
+            "MODEL_API_KEY": "test",
+            "RUNNER_TEMP": str(tmp_path),
+            "GITHUB_OUTPUT": str(tmp_path / "output"),
+            "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),
+        },
+    )
+    assert (tmp_path / "output").read_text() == "summarize_failed=true\n"
+    limit = int((tmp_path / "limit").read_text().removesuffix("m\n"))
+    # The crawl and everything else take about 5 minutes; leave them 8.
+    assert limit + 8 <= int(re.search(r"timeout-minutes: (\d+)", WORKFLOW)[1])

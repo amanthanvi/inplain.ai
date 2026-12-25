@@ -142,8 +142,11 @@ jobs:
             echo "summarize_failed=skipped" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # Cut off here, a long run still publishes the summaries it finished.
+          # The job's own limit would lose them, and the other steps need
+          # about 5 of its 30 minutes. Each record is written atomically.
           set +e
-          python -m inplain.summarize | tee "$RUNNER_TEMP/summarize-report.txt"
+          timeout 20m python -m inplain.summarize | tee "$RUNNER_TEMP/summarize-report.txt"
           status=$?
           set -e
           {
@@ -154,7 +157,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then
             echo "summarize_failed=true" >> "$GITHUB_OUTPUT"
-            echo "::warning::summarize needs attention (exit $status): it left records unsummarised or its primary model was withdrawn. The next run retries, except any record listed as capped= (docs/operations.md)"
+            echo "::warning::summarize needs attention (exit $status, where 124 means out of time): it left records unsummarised or its primary model was withdrawn. The next run retries, except any record listed as capped= (docs/operations.md)"
           else
             echo "summarize_failed=false" >> "$GITHUB_OUTPUT"
           fi
