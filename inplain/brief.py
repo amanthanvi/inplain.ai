@@ -16,6 +16,10 @@ A reply that uses a number the points and the policy don't contain is refused. T
 stored in ``summary.brief`` and never rewritten, so a correction by hand stays;
 a record without one still publishes, with its points as they are.
 
+There is no fallback and no second opinion, because both made it worse. On 35
+of those changes (docs/model-eval.md) this model called 1 old point in 60 new.
+The fallback ``summarize`` uses called 9, so an outage waits for the next run.
+
 Run it: ``python -m inplain.brief [--root PATH] [--changes PATH] [--limit N]``
 """
 
@@ -35,7 +39,7 @@ from . import REPO_ROOT, schema, setup_cli_logging
 from .git import Git, GitError
 from .summarize import (
     DEFAULT_MODEL,
-    FALLBACK_MODEL,
+    PER_RECORD_STATUSES,
     ModelClient,
     ModelError,
     ModelOutage,
@@ -46,7 +50,6 @@ from .summarize import (
 
 log = logging.getLogger("inplain.brief")
 
-# Past this, the fallback is quicker.
 REQUEST_TIMEOUT = 150  # seconds; the longest policies took up to 110
 
 SYSTEM_PROMPT = """\
@@ -153,6 +156,9 @@ def parse_brief(raw: str, record: dict[str, Any], source: str = "") -> dict[str,
     bullets = record["summary"]["bullets"]
     try:
         schema.validate_brief(brief, len(bullets))
+        for point, bullet in zip(brief["points"], bullets, strict=True):
+            point["new"] = point["new"] and not _only_redated(bullet)
+        brief["important"] = brief["important"] and any(p["new"] for p in brief["points"])
     except schema.SchemaError as exc:
         log.warning("%s: brief refused: %s", record["id"], exc)
         return None
@@ -162,6 +168,19 @@ def parse_brief(raw: str, record: dict[str, Any], source: str = "") -> dict[str,
         log.warning("%s: brief refused: numbers nobody gave it: %s", record["id"], said - known)
         return None
     return brief
+
+
+_LAST_UPDATED = re.compile(r"\blast (updated|modified|revised)\b|^\W*updated\b", re.IGNORECASE)
+
+
+def _only_redated(bullet: dict[str, Any]) -> bool:
+    """Whether a point quotes nothing but "last updated" lines. A date the terms
+    take effect on is news; the day someone edited the page isn't."""
+    quotes = [citation["quote"] for citation in bullet["citations"]]
+    return all(
+        _LAST_UPDATED.search(quote) and len(quote) < 100 and "effective" not in quote.lower()
+        for quote in quotes
+    )
 
 
 def _tidy(text: str, *, stop: bool) -> str:
@@ -206,8 +225,7 @@ def run(
     waiting = [path for path, record in summarized.items() if "brief" not in record["summary"]]
     waiting.sort(key=lambda path: records[path]["detected_at"], reverse=True)
     report = {"eligible": len(waiting), "written": 0, "reused": 0, "failed": 0}
-    model = DEFAULT_MODEL
-    calls = 0
+    calls = outages = 0
     for path in waiting:
         record = records[path]
         brief = said.get(_key(record))  # a page that flips back says the same again
@@ -217,19 +235,16 @@ def run(
             calls += 1
             try:
                 prompt = build_prompt(record, *read(record))
-                try:
-                    raw = client.complete(model, SYSTEM_PROMPT, prompt)
-                except ModelOutage:
-                    if model == FALLBACK_MODEL:
-                        raise
-                    model = FALLBACK_MODEL  # for the rest of the run
-                    raw = client.complete(model, SYSTEM_PROMPT, prompt)
+                raw = client.complete(DEFAULT_MODEL, SYSTEM_PROMPT, prompt)
             except (ModelError, GitError) as exc:
                 log.error("%s: %s", record["id"], exc)
                 report["failed"] += 1
                 about_this_one = isinstance(exc, GitError) or (
-                    isinstance(exc, ModelRequestError) and exc.status in (400, 413, 422)
+                    isinstance(exc, ModelRequestError) and exc.status in PER_RECORD_STATUSES
                 )
+                if isinstance(exc, ModelOutage):
+                    outages += 1
+                    about_this_one = outages == 1  # one can be a slow record
                 if about_this_one:
                     continue
                 break  # it would repeat for every record left
@@ -237,7 +252,7 @@ def run(
             if brief is None:
                 report["failed"] += 1
                 continue
-            brief |= {"model": model, "generated_at": _utc_now()}
+            brief |= {"model": DEFAULT_MODEL, "generated_at": _utc_now()}
             report["written"] += 1
         else:
             report["reused"] += 1

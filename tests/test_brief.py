@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from inplain import brief, schema
-from inplain.summarize import DEFAULT_MODEL, FALLBACK_MODEL, ModelOutage, ModelRequestError
+from inplain.summarize import DEFAULT_MODEL, ModelOutage, ModelRequestError
 
 GOLDEN = Path(__file__).resolve().parents[1] / "eval" / "golden"
 
@@ -102,12 +102,29 @@ def test_the_same_points_are_not_paid_for_twice(tmp_path: Path) -> None:
     assert stored(first) == stored(second)
 
 
-def test_an_outage_moves_the_rest_of_the_run_to_the_fallback(tmp_path: Path) -> None:
-    for number, commit in enumerate("ab"):
-        make(tmp_path, commit * 40, texts=[f"Point {number}."])
-    client = Client(ModelOutage("down"), reply(), reply())
-    assert brief.run(tmp_path, client, read)["written"] == 2
-    assert [model for model, _ in client.calls] == [DEFAULT_MODEL, FALLBACK_MODEL, FALLBACK_MODEL]
+def test_one_timeout_skips_a_record_and_a_second_ends_the_run(tmp_path: Path) -> None:
+    paths = [make(tmp_path, c * 40, texts=[f"Point {c}."], date=f"2026-05-0{n}")
+             for n, c in enumerate("abc", start=1)]
+    client = Client(ModelOutage("timeout"), reply(), reply())
+    assert brief.run(tmp_path, client, read) == {"eligible": 3, "written": 2, "reused": 0, "failed": 1}
+    assert [stored(path) is None for path in paths] == [False, False, True]
+    make(tmp_path, "d" * 40, texts=["Point d."], date="2026-05-04")
+    make(tmp_path, "e" * 40, texts=["Point e."], date="2026-05-05")
+    client = Client(ModelOutage("503"), ModelOutage("503"))
+    assert brief.run(tmp_path, client, read)["failed"] == 2
+    assert {model for model, _ in client.calls} == {DEFAULT_MODEL}
+
+
+def test_a_new_last_updated_date_is_never_news(tmp_path: Path) -> None:
+    record = json.loads(make(tmp_path, "a" * 40, texts=["One.", "Two."]).read_text(encoding="utf-8"))
+    edited, starts = record["summary"]["bullets"]
+    edited["citations"] = [{"hunk": "h1", "side": "added", "quote": "Last updated: May 1, 2026"}]
+    starts["citations"] = [{"hunk": "h1", "side": "added", "quote": "Last updated May 1, effective June 1, 2026"}]
+    both = brief.parse_brief(reply(2), record)
+    assert [point["new"] for point in both["points"]] == [False, True] and both["important"]
+    del record["summary"]["bullets"][1]
+    alone = brief.parse_brief(reply(1), record)
+    assert not alone["points"][0]["new"] and not alone["important"]
 
 
 def test_one_oversized_change_does_not_stop_the_others(tmp_path: Path) -> None:
