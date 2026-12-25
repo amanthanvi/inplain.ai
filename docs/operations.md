@@ -11,8 +11,10 @@ red, or when the summarize step reports `summarize_failed=true`. A partial
 crawl (some Documents unreachable) is a success by design and does not open
 it, so a red run means something systemic.
 
-1. Open the run link in the issue. `gh run view <id> --log-failed` shows the
-   failing step.
+1. Open the run link in the issue. The issue says how far the run got: whether
+   the archive was pushed, the summaries were written and the site deployed.
+   `gh run view <id> --log-failed` shows a failing step, but not a summarize
+   failure, which leaves the run green: read the summarize report instead.
 2. Read the step:
    - **Install, crawl or detect failed:** the archive was not pushed. Nothing
      was lost; the next run diffs across both days. Fix the cause on a
@@ -35,8 +37,11 @@ it, so a red run means something systemic.
      names it (`capped=<id>` in the summarize report). Fix the cause, then
      delete that key from `changes/<id>.json` through a pull request to
      retry it.
-3. The issue is not closed automatically. Close it once the next scheduled
-   run is green.
+3. The issue is not closed automatically. Close it once a later scheduled run
+   completes the stage that failed. For a summarize failure a green run proves
+   nothing: the summarize report must show `written` above 0 and no `failed`,
+   `aborted` or `capped` records. A run that skipped summarize for want of a
+   key, or that had nothing eligible, is not evidence either way.
 
 ## 2. GitHub says the schedule was disabled
 
