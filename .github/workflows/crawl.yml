@@ -56,6 +56,9 @@ jobs:
       - name: Check out full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The branch, not the default (the commit that triggered the run): a
+          # run queued behind another must start from what that one pushed.
+          ref: ${{ github.ref_name }}
           # detect walks the git history of documents/, and the push below
           # needs the (default) persisted GITHUB_TOKEN credentials.
           fetch-depth: 0
@@ -176,6 +179,10 @@ jobs:
             git pull --rebase --autostash origin "$GITHUB_REF_NAME"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
+
+      - name: Get what was merged during the run
+        # A merge deploys itself, and this run's deploy must not undo that.
+        run: git pull --rebase --autostash origin "$GITHUB_REF_NAME"
 
       - name: Build the static site (feeds are written by the site build)
         run: python -m inplain.site

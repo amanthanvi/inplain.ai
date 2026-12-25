@@ -15,6 +15,8 @@ import pytest
 
 from inplain import REPO_ROOT
 
+from .conftest import git
+
 WORKFLOW = (REPO_ROOT / ".github/workflows/crawl.yml").read_text(encoding="utf-8")
 
 
@@ -200,3 +202,24 @@ def test_a_long_summarize_is_cut_off_in_time_to_publish(tmp_path):
     limit = int((tmp_path / "limit").read_text().removesuffix("m\n"))
     # The crawl and everything else take about 5 minutes; leave them 8.
     assert limit + 8 <= int(re.search(r"timeout-minutes: (\d+)", WORKFLOW)[1])
+
+
+def test_a_run_builds_the_site_from_the_latest_main(repo, tmp_path):
+    # A run queued behind another starts from what that one pushed.
+    assert "ref: ${{ github.ref_name }}\n" in step("Check out full history")
+
+    # So does the build, after a merge during a run with no summaries to push.
+    (repo / "changes").mkdir()
+    (repo / "changes/a.json").write_text("{}")
+    git(repo, "add", "changes")
+    git(repo, "commit", "-m", "change records")
+    git(tmp_path, "clone", str(repo), "run")
+    git(repo, "commit", "--allow-empty", "-m", "a merge")
+    stub(tmp_path, "python", 'git rev-parse HEAD > "$BUILT"')
+    built = tmp_path / "built"
+    rest = WORKFLOW[WORKFLOW.index("- name: Commit and push summaries") :]
+    for name in re.findall("- name: (.+)", rest.split("inplain.site", 1)[0]):
+        run_step(
+            name, tmp_path, {"GITHUB_REF_NAME": "main", "BUILT": str(built)}, tmp_path / "run"
+        )
+    assert built.read_text() == git(repo, "rev-parse", "HEAD")
