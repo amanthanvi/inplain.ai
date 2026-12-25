@@ -83,10 +83,10 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T04:55:48Z",
-      "headline": "Proton now gives free accounts 24 months of inactivity before deletion",
+      "headline": "Proton now waits 24 months before deleting idle free accounts",
       "important": true,
       "model": "deepseek-v4.1-flash",
-      "overview": "Applies to free accounts, including emails, files, calendar entries and passwords. Paid accounts stay exempt, and Proton still aims to email 30, 15 and 7 days before deletion.",
+      "overview": "Up from 12 months. That covers emails, files, calendars and passwords. Paid accounts stay exempt, and Proton still aims to email you 30, 15 and 7 days before.",
       "points": [
         {
           "line": "Proton may suspend or delete accounts after 24 months of inactivity, up from 12",

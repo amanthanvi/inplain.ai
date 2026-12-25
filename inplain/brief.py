@@ -79,8 +79,8 @@ or false}. A line is at most 80 characters, makes sense on its own and has no fu
 stop. When "new" is false, say what is true, starting with "Same as before:".
 - "headline": what is different now, in at most 70 characters, from the points that \
 are new. Start with the company's name. Name the actual change, never that a policy \
-was updated. No full stop. If no point is new: "<Company>'s policy says the same as \
-before".
+was updated. No full stop. If no point is new, say what was edited and that the \
+meaning stayed: "Acme rewords its data-sharing section without changing it".
 - "overview": one or two short sentences, at most 200 characters, with the most \
 useful thing the headline leaves out: who it affects, when it starts, what stays \
 the same.

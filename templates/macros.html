@@ -25,10 +25,10 @@
 </ol>
 {%- endmacro %}
 
-{#- The newest month open, older ones a tap away. -#}
+{#- The newest months open, older ones a tap away. -#}
 {% macro months(groups, named=true) -%}
 {%- for month in groups %}
-<details class="month"{% if loop.first %} open{% endif %}>
+<details class="month"{% if month.open %} open{% endif %}>
 <summary><h2>{{ month.name }}</h2> <span>{{ month.changes | length }}</span></summary>
 {{ rows(month.changes, named) }}
 </details>

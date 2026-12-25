@@ -98,7 +98,8 @@
   --line: #8f8f8f;      /* link underlines, 3.23:1 */
   --focus-ring: #1a5fd0; /* 5.85:1 */
 
-  /* The highlighter: words that are new. */
+  /* The highlighter: words that went, and words that are new. */
+  --old: #e8e8e8;
   --new: #ffe58a;
   --new-ink: #171717;   /* 14.37:1 on --new */
 }
@@ -115,6 +116,7 @@
     --rule: #2b2b2b;
     --line: #6e6e6e;    /*  3.70:1 */
     --focus-ring: #8ab8ff;
+    --old: #303030;
     --new: #46390f;
     --new-ink: #ffe9a8; /* 9.43:1 on --new */
   }

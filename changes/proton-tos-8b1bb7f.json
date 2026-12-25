@@ -46,7 +46,7 @@
       "headline": "Proton can change, suspend or end any service with or without notice",
       "important": true,
       "model": "claude-opus-5-6",
-      "overview": "It will try to warn you before closing a service you use, but doesn't have to.",
+      "overview": "It will try to warn you before closing a service you use, but doesn't have to. It also deleted the line saying it makes no promises about reliability or data security.",
       "points": [
         {
           "line": "A statement that Proton gives no guarantees on reliability or security is gone",

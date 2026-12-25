@@ -344,7 +344,7 @@
       "headline": "Canva now covers student privacy in a separate education notice",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "Affects students on Canva Education and their schools. This policy no longer states its promises on ads, data sales and AI training, and sends you to the Canva Education Privacy Notice.",
+      "overview": "This policy used to say Canva shows students no ads, doesn't sell their data and doesn't train AI on their work. It now points to the Canva Education Privacy Notice for that.",
       "points": [
         {
           "line": "Canva's Last Updated date changed to December 11, 2026",

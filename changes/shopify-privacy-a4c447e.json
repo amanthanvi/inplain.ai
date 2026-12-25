@@ -30,8 +30,8 @@
       "from": "2026-07-07",
       "to": null
     },
-    "material": true,
-    "reason": "effective_date_change",
+    "material": false,
+    "reason": "incomplete_capture",
     "removed_chars": 34,
     "similarity_badge": 0.9991
   },

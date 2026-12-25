@@ -210,6 +210,7 @@ main .wrap {
 .meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0 var(--space-4);
   margin-top: var(--space-1);
   font-size: var(--text-sm);
@@ -226,6 +227,7 @@ main .wrap {
 }
 
 .by a {
+  margin: calc(-1 * var(--space-2)) 0;
   padding: var(--space-2) 0;
 }
 
@@ -486,17 +488,15 @@ tbody th a {
   color: var(--soft);
 }
 
-/* The words that differ from the other side. */
+/* The words that differ from the other side. The label says which is which. */
 mark {
-  background: none;
+  background: var(--old);
   color: inherit;
-  text-decoration: line-through var(--hairline);
 }
 
 .now mark {
   background: var(--new);
   color: var(--new-ink);
-  text-decoration: none;
 }
 
 article > .meta {
@@ -592,6 +592,7 @@ h1 + p {
     --soft: var(--print-ink);
     --muted: var(--print-ink);
     --rule: var(--print-ink);
+    --old: var(--print-paper);
     --new: var(--print-paper);
     --new-ink: var(--print-ink);
   }
@@ -621,6 +622,10 @@ h1 + p {
 
   .row {
     break-inside: avoid;
+  }
+
+  .before mark {
+    text-decoration: line-through;
   }
 
   .now mark {

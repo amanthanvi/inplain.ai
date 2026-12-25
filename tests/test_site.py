@@ -544,8 +544,8 @@ def test_an_edit_nothing_quotes_is_in_the_page_in_full(built: SimpleNamespace) -
         bullets = (record.get("summary") or {}).get("bullets", [])
         quoted = {citation["hunk"] for bullet in bullets for citation in bullet["citations"]}
         for h in record["hunks"]:
-            if h["id"] in quoted:
-                continue
+            if h["id"] in quoted or (bullets and site._slight(h)):
+                continue  # a title or a date alone says nothing beside the points
             view = site.passage(h)
             whole = view["full"] or view
             for side, label in (("removed", "before"), ("added", "now")):
@@ -656,7 +656,9 @@ def test_changes_index_lists_every_real_change_by_month(built: SimpleNamespace) 
     assert built.records["effdate"]["id"] not in html
     assert built.records["effdate"]["id"] in built.pages["companies/example/index.html"]
     assert re.findall(r"<h2>(.*?)</h2>", html) == ["August 2026", "July 2026", "May 2026"]
-    assert html.count('<details class="month" open>') == 1
+    assert html.count('<details class="month" open>') == 3  # few enough to read at once
+    rows = [{"date": f"2026-{month:02}-0{day}"} for month in (3, 2, 1) for day in range(9, 2, -1)]
+    assert [month["open"] for month in site._by_month(rows)] == [True, True, False]
 
 
 def test_before_any_brief_home_shows_the_newest_real_changes(built: SimpleNamespace) -> None:

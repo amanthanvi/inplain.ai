@@ -610,7 +610,7 @@
       "headline": "eBay drops its promise to notify you of major privacy changes",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "It says AI training relies mainly on public data, but it may still use your activity, as before. Livestreams may be recorded, and automatic scanning now covers listings, images and videos.",
+      "overview": "eBay may still train AI on what you list, sell, view or buy, but now says it relies mainly on public data. Livestreams may be recorded, and automatic scanning now covers listings, images and videos.",
       "points": [
         {
           "line": "Still covers eBay's site, apps, tools and payments, even via partner links",

@@ -156,6 +156,7 @@ def short_date(iso: str, this_year: str = "") -> str:
 # untouched stretches cut to an ellipsis, and the uncut paragraphs sit behind a
 # <details> whenever anything was cut.
 
+OPEN_ROWS = 10  # in the list of all changes, before older months are closed
 EDITS_SHOWN = 8  # on a page without a Summary, before "more edits"
 TITLE_MAX = 110  # characters of a line that has no brief to say it better
 BETWEEN = 40  # the most untouched text that two edits read across as one
@@ -653,6 +654,8 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
     # Spacing is not an edit.
     worded = [h for h in record["hunks"] if not spacing_only(h["removed"], h["added"])]
     others = [h for h in worded if h["id"] not in cited and any(kind for kind, _ in segments(h))]
+    if points:  # a retitled section or a new date says nothing beside them
+        others = [hunk for hunk in others if not _slight(hunk)]
     edits = [
         {"id": None, "title": _edit_title(hunk), "quoted": True, "text": None, "passages": [passage(hunk)]}
         for hunk in ranked(others or ([] if points else record["hunks"]))
@@ -752,10 +755,15 @@ def _company_views(
 
 
 def _by_month(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [
-        {"name": f"{MONTHS[int(month[5:]) - 1]} {month[:4]}", "changes": list(group)}
-        for month, group in itertools.groupby(items, key=lambda item: item["date"][:7])
-    ]
+    """Newest first, and open until there is a screenful to read."""
+    months: list[dict[str, Any]] = []
+    shown = 0
+    for month, group in itertools.groupby(items, key=lambda item: item["date"][:7]):
+        changes = list(group)
+        name = f"{MONTHS[int(month[5:]) - 1]} {month[:4]}"
+        months.append({"name": name, "changes": changes, "open": shown < OPEN_ROWS})
+        shown += len(changes)
+    return months
 
 
 def undone(records: list[dict[str, Any]]) -> set[str]:

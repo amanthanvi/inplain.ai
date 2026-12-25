@@ -226,8 +226,8 @@
   "materiality": {
     "added_chars": 5551,
     "effective_date_change": null,
-    "material": true,
-    "reason": "added_prose_exceeds_sentence_threshold",
+    "material": false,
+    "reason": "incomplete_capture",
     "removed_chars": 1543,
     "similarity_badge": 0.9256
   },
