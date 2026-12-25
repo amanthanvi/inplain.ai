@@ -296,3 +296,10 @@ def test_a_recorded_pass_is_refused_before_any_call(tmp_path, monkeypatch):
         run_eval.main(
             ["--provider", "openrouter", "--out", str(tmp_path), "--model", "x-ai/grok-4.7"]
         )
+
+
+def test_a_limit_below_one_is_refused_before_any_call(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
+    with pytest.raises(SystemExit, match="2"):
+        run_eval.main(["--limit", "0", "--model", "x-ai/grok-4.7"])

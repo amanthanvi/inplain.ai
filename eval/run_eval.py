@@ -623,6 +623,8 @@ def main(argv: list[str] | None = None) -> int:
         help="score the golden expected bullets themselves (must be 100%%); no key needed",
     )
     args = parser.parse_args(argv)
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be at least 1")
 
     entries = load_golden(limit=args.limit)
 
