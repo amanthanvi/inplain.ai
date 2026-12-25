@@ -238,7 +238,7 @@
     "category": "communication",
     "policy_urls": {
       "privacy": "https://slack.com/privacy-policy",
-      "tos": "https://slack.com/terms-of-service"
+      "user-terms": "https://slack.com/terms-of-service/user"
     }
   },
   {
