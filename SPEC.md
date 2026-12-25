@@ -176,10 +176,10 @@ Non-negotiable floor, from measured failures in v0.2.0:
   gated behind the repo going public, which is itself gated on the credential
   rotation in issue #8; its history rewrite was executed on 2026-08-03).
 - ~~Model and provider for summaries~~ — **re-measured 2026-12-25:
-  `gpt-6-luna` on OpenCode Go, with `deepseek-v4.1-flash` as the one fallback
-  when it is unavailable** (`docs/model-eval.md`): 228/228 Valid citations over
+  `deepseek-v4.1-flash` on OpenCode Go, with `gpt-6-luna` as the one fallback
+  when it is unavailable** (`docs/model-eval.md`): 271/271 Valid citations over
   three passes of the 17-entry golden set, 0 parse failures, and close to the
-  previous pick (`x-ai/grok-4.7`) in a blind read, at about a fiftieth of the
+  previous pick (`x-ai/grok-4.7`) in a blind read, at about a twentieth of the
   price.
 - ~~Design direction~~ — **re-decided 2026-09-27: direction D, "register"**,
   with Literata self-hosted as the one typeface (`prototypes/README.md`,

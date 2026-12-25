@@ -8,11 +8,11 @@ publishes through.
 
 Raw per-model results: `eval/results/openrouter-bakeoff-2026-08-21.json`.
 
-## 2026-12-25: `gpt-6-luna`, fallback `deepseek-v4.1-flash`, on OpenCode Go
+## 2026-12-25: `deepseek-v4.1-flash`, fallback `gpt-6-luna`, on OpenCode Go
 
 The brief was free or nearly free models without losing quality. Both run on a
 flat-rate OpenCode Go plan, so a summary has no marginal cost. At list price
-they cost about $0.10 and $0.23 a year at the current rate (about 235 distinct
+they cost about $0.23 and $0.10 a year at the current rate (about 235 distinct
 changes), against about $5.40 for `x-ai/grok-4.7`, whose price rose to
 $2/$6 per million tokens.
 
@@ -25,8 +25,8 @@ accuracy, completeness, clarity and "would you publish this unedited".
 
 | Model | Gate: valid, lost replies | Would publish: pass 1 | Pass 2 | Pass 2, second judge | List $/yr |
 |---|---|---|---|---|---|
-| **`gpt-6-luna`** | 228/228, 0/51 | 16/17 | 15/17 | 17/17 | $0.10 |
 | **`deepseek-v4.1-flash`, effort low** | 271/271, 0/51 | 15/17 | 14/17 | 16/17 | $0.23 |
+| **`gpt-6-luna`** | 228/228, 0/51 | 16/17 | 15/17 | 17/17 | $0.10 |
 | `x-ai/grok-4.7` (was primary) | 502/502, 0/51 | 27/34 (read twice) | 17/17 | 17/17 | $5.40 |
 | `google/gemini-3.8-flash` (was fallback) | 187/187, 0/51 | 16/17 | 15/17 | 14/17 | $0.93, double from 2027 |
 | `kimi-k3.1-pro` | 101/101, 0/17 | 16/17 | | | $6.40 |
@@ -35,20 +35,31 @@ accuracy, completeness, clarity and "would you publish this unedited".
 | `kimi-k3.2-flash`, effort low | 157/157, 0/34 | 13/17 | | | $0.22 |
 | `claude-haiku-5-5` | 168/168, 0/34 | 12/17 | | | $0.17 |
 
-- **What is given up:** Grok is more complete (4.9 of 5 against 4.6) and won
-  25 of the 51 direct comparisons with Luna, losing 15 and tying 11. Luna's
-  misses are mostly small imprecisions.
+- **DeepSeek or Luna:** the golden set could not separate them, so both wrote
+  the 30 real Change records that were waiting. On the 29 both completed, two
+  judges found them equally publishable, and DeepSeek more complete:
+
+  | Judge | Would publish: DeepSeek, Luna | Accuracy | Completeness | Preferred: DeepSeek, Luna, tie |
+  |---|---|---|---|---|
+  | `claude-opus-5-6` | 25/29, 25/29 | 4.31, 4.62 | 4.76, 4.24 | 15, 14, 0 |
+  | `qwen4-max` | 27/29, 27/29 | 4.76, 4.79 | 4.86, 4.38 | 15, 7, 7 |
+
+- **What is given up:** Grok is more complete and more often publishable on the
+  golden set. It was not run on the real records.
+- **Lost replies happen on the largest diffs.** DeepSeek lost 1 of the 30 real
+  records. Asked three more times each for the three largest, each model lost
+  1 of 9: DeepSeek by thinking to the output cap, Luna by malformed JSON. The
+  next daily run retries such a record.
 - **Lost before the read:** `hy4-flash` and `glm-5.3` ran out of output tokens
   while thinking (5/17 and 4/17 replies), `muse-ember-1.1` lost 1/17,
   `mimo-v2.6-flash` had 3 invalid Citations in 280, and `minimax-m3.1-flash`
   timed out. DeepSeek and Kimi Flash each lost 1/17 at default effort and none
-  at `low`, which is why production sends DeepSeek `reasoning_effort: low`.
-- **Real backlog:** the shipped code summarized 30 waiting Change records on a
-  scratch copy with 30 written and 0 failed.
-- **Limits:** 17 entries, 12 of them constructed. The judges are models, not
-  people: `claude-opus-5-6` throughout, and `qwen4-max` as a second vendor on
-  pass 2. Verdicts vary between passes (Grok: 27/34, then 17/17), so a
-  difference of one or two summaries means nothing.
+  at `low`, so production sends DeepSeek `reasoning_effort: low`.
+- **Limits:** the golden set has 17 entries, 12 of them constructed. The judges
+  are models, not people: `claude-opus-5-6` throughout, and `qwen4-max` as a
+  second vendor on pass 2 and the real records. Verdicts vary between passes
+  (Grok: 27/34, then 17/17), so a difference of one or two summaries means
+  nothing.
 
 **Free endpoints considered and not used** (providers' own pages, 2026-12-25):
 OpenCode's free chat models may only be called from OpenCode itself. NVIDIA's

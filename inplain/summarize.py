@@ -118,12 +118,12 @@ log = logging.getLogger("inplain.summarize")
 # million tokens, so no failure can start an expensive one. The single fallback
 # comes from a different vendor and is used ONLY when the primary is
 # unavailable, never on malformed output.
-DEFAULT_MODEL = "gpt-6-luna"
-FALLBACK_MODEL = "deepseek-v4.1-flash"
+DEFAULT_MODEL = "deepseek-v4.1-flash"
+FALLBACK_MODEL = "gpt-6-luna"
 
-# At its default effort DeepSeek can think until MAX_OUTPUT_TOKENS and return
-# nothing; at "low" it never did in the measurement.
-REASONING_EFFORT = {FALLBACK_MODEL: "low"}
+# DeepSeek can think until MAX_OUTPUT_TOKENS and return nothing. At "low" that
+# is rare, and the record is retried on the next run.
+REASONING_EFFORT = {"deepseek-v4.1-flash": "low"}
 
 API_URL = "https://opencode.ai/inference/go/openai/v1/chat/completions"
 REQUEST_TIMEOUT = 300  # seconds

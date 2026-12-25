@@ -458,7 +458,7 @@ class TestModelClient:
         with pytest.raises(ModelRequestError):
             self._client(post).complete(MODEL, "s", "u")
 
-    def test_only_the_fallback_is_told_to_think_less(self):
+    def test_only_deepseek_is_told_to_think_less(self):
         sent = []
 
         def post(url, headers=None, json=None, timeout=None):
@@ -467,7 +467,10 @@ class TestModelClient:
 
         for model in (summarize.DEFAULT_MODEL, summarize.FALLBACK_MODEL):
             self._client(post).complete(model, "s", "u")
-        assert [p.get("reasoning_effort") for p in sent] == [None, "low"]
+        assert {p["model"]: p.get("reasoning_effort") for p in sent} == {
+            "deepseek-v4.1-flash": "low",
+            "gpt-6-luna": None,
+        }
         assert [p["temperature"] for p in sent] == [0, 0]
 
     @pytest.mark.parametrize(
