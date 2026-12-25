@@ -38,13 +38,13 @@ it, so a red run means something systemic.
      names it (`capped=<id>` in the summarize report). Fix the cause, then
      delete that key from `changes/<id>.json` through a pull request to
      retry it.
-3. The issue is not closed automatically. Close it once one later run has
-   pushed the archive, run summarize and deployed the site, whichever of them
-   failed. The summarize report must show `failed=0` and no `aborted` or
-   `capped`. If summaries have failed since the issue opened, it must also
-   show `written` above 0: a run with nothing eligible proves nothing. Do not
-   go by a green run, which stays green when summaries fail or are skipped
-   for want of a key.
+3. The issue is not closed automatically. Close it once one run after the
+   latest alert has pushed the archive, run summarize and deployed the site,
+   whichever of them failed. The summarize report must show `failed=0` and no
+   `aborted` or `capped`. If any alert on the issue says summaries failed, it
+   must also show `written` above 0: a run with nothing eligible proves
+   nothing. Do not go by a green run, which stays green when summaries fail
+   or are skipped for want of a key.
 
 ## 2. GitHub says the schedule was disabled
 

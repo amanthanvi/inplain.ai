@@ -20,10 +20,10 @@ RUN_URL = "https://github.test/runs/1"
 
 # The same whatever failed, so it always covers the stage that did.
 CLOSING_RULE = """\
-Close this issue once one later run has done all of this:
+Close this issue once one run after the latest alert here has done all of this:
 - pushed the archive
 - run summarize, with `failed=0` and no `aborted` or `capped` in its report, \
-and `written` above 0 if summaries have failed since this issue opened
+and `written` above 0 if any alert on this issue says summaries failed
 - deployed the site
 
 A green run alone is not proof, because it stays green when summaries fail or \
@@ -139,8 +139,12 @@ def test_the_alert_is_wired_to_the_stages_it_reports():
 
     assert "id: push_archive\n" in step("Push the archive")
     assert "id: push_summaries\n" in step("Commit and push summaries")
-    no_key = step("Summarize new change records").split("exit 0", 1)[0]
+    summarize = step("Summarize new change records")
+    assert "id: summarize\n" in summarize
+    no_key, _, ran = summarize.partition("exit 0")
     assert 'echo "summarize_failed=skipped" >> "$GITHUB_OUTPUT"' in no_key
+    assert 'echo "summarize_failed=true" >> "$GITHUB_OUTPUT"' in ran
+    assert 'echo "summarize_failed=false" >> "$GITHUB_OUTPUT"' in ran
     for line in (
         "archive_push: ${{ steps.push_archive.outcome }}",
         "summarize_failed: ${{ steps.summarize.outputs.summarize_failed }}",
