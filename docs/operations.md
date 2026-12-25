@@ -12,7 +12,8 @@ crawl (some Documents unreachable) is a success by design and does not open
 it, so a red run means something systemic.
 
 1. Open the run link in the issue. The issue says how far the run got: whether
-   the archive was pushed, the summaries were written and the site deployed.
+   the archive was pushed, what happened to the summaries, and whether the
+   site deployed.
    `gh run view <id> --log-failed` shows a failing step, but not a summarize
    failure, which leaves the run green: read the summarize report instead.
 2. Read the step:
@@ -37,11 +38,13 @@ it, so a red run means something systemic.
      names it (`capped=<id>` in the summarize report). Fix the cause, then
      delete that key from `changes/<id>.json` through a pull request to
      retry it.
-3. The issue is not closed automatically. Close it once a later scheduled run
-   completes the stage that failed. For a summarize failure a green run proves
-   nothing: the summarize report must show `written` above 0 and no `failed`,
-   `aborted` or `capped` records. A run that skipped summarize for want of a
-   key, or that had nothing eligible, is not evidence either way.
+3. The issue is not closed automatically. Close it once one later run has
+   pushed the archive, run summarize and deployed the site, whichever of them
+   failed. The summarize report must show `failed=0` and no `aborted` or
+   `capped`. If summaries have failed since the issue opened, it must also
+   show `written` above 0: a run with nothing eligible proves nothing. Do not
+   go by a green run, which stays green when summaries fail or are skipped
+   for want of a key.
 
 ## 2. GitHub says the schedule was disabled
 

@@ -6,7 +6,6 @@ Runs the alert step's own script, lifted out of crawl.yml, against a stub gh.
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 import textwrap
 
@@ -19,6 +18,17 @@ STEP = WORKFLOW.split("- name: Create or update the pinned failure issue", 1)[1]
 SCRIPT = textwrap.dedent(STEP.split("        run: |\n", 1)[1])
 RUN_URL = "https://github.test/runs/1"
 
+# The same whatever failed, so it always covers the stage that did.
+CLOSING_RULE = """\
+Close this issue once one later run has done all of this:
+- pushed the archive
+- run summarize, with `failed=0` and no `aborted` or `capped` in its report, \
+and `written` above 0 if summaries have failed since this issue opened
+- deployed the site
+
+A green run alone is not proof, because it stays green when summaries fail or \
+are skipped. See docs/operations.md."""
+
 STUB_GH = """#!/usr/bin/env bash
 if [ "$1 $2" = "issue list" ]; then echo "$OPEN_ISSUE"; exit; fi
 if [ "$1" = "issue" ]; then
@@ -29,7 +39,7 @@ fi
 """
 
 
-def alert(tmp_path, archive_push, summarize_failed, deploy, open_issue=""):
+def alert(tmp_path, archive_push, summarize_failed, summaries_push, deploy, open_issue):
     """Run the step; return (issue commands made, the body posted)."""
     gh = tmp_path / "gh"
     gh.write_text(STUB_GH)
@@ -47,49 +57,102 @@ def alert(tmp_path, archive_push, summarize_failed, deploy, open_issue=""):
             "RUN_URL": RUN_URL,
             "ARCHIVE_PUSH": archive_push,
             "SUMMARIZE_FAILED": summarize_failed,
+            "SUMMARIES_PUSH": summaries_push,
             "DEPLOY": deploy,
         },
     )
     return (tmp_path / "calls").read_text().split(), (tmp_path / "body").read_text()
 
 
-@pytest.mark.parametrize("open_issue", ["", "101"])
+FAILED = "failed, so some records have no summary"
+NONE_FAILED = "none failed, and any new ones were pushed"
+NOT_RUN = "none pushed, summarize did not run or did not finish"
+UNKNOWN = "unknown, check the run"
+
+
 @pytest.mark.parametrize(
     ("outcomes", "archive", "summaries", "site"),
     [
-        # summarize alone failed: the archive and the site are fine
-        (("success", "true", "success"), "pushed", "failed", "deployed"),
-        # crawl or detect failed, so nothing after it ran
-        (("skipped", "", "skipped"), "not pushed", "unknown", "not deployed"),
-        (("failure", "", "skipped"), "not pushed", "unknown", "not deployed"),
-        # the site build failed after the archive was safe
-        (("success", "false", "skipped"), "pushed", "no failure reported", "not deployed"),
-        (("success", "false", "failure"), "pushed", "no failure reported", "deploy failed"),
-        # killed by the timeout: mid-push, or before any output was set
-        (("cancelled", "", "skipped"), "unknown", "unknown", "not deployed"),
-        (("", "", "cancelled"), "unknown", "unknown", "unknown"),
+        # summarize failed, and the site did or did not make it out
+        (("success", "true", "success", "success"), "pushed", FAILED, "deployed"),
+        (("success", "true", "success", "failure"), "pushed", FAILED, "deploy failed"),
+        (("success", "true", "success", "skipped"), "pushed", FAILED, "not deployed"),
+        (("success", "true", "success", "cancelled"), "pushed", FAILED, UNKNOWN),
+        # some summaries failed, and pushing the rest did too
+        (
+            ("success", "true", "failure", "skipped"),
+            "pushed",
+            "failed, and any that were written were not pushed",
+            "not deployed",
+        ),
+        (
+            ("success", "true", "cancelled", "skipped"),
+            "pushed",
+            "failed, check the run for any that were written",
+            "not deployed",
+        ),
+        # crawl, detect or the archive push failed, so nothing after it ran
+        (("skipped", "", "skipped", "skipped"), "not pushed", NOT_RUN, "not deployed"),
+        (("failure", "", "skipped", "skipped"), "not pushed", NOT_RUN, "not deployed"),
+        # killed by the timeout: mid-push, mid-summarize, or before any output
+        (("cancelled", "", "skipped", "skipped"), UNKNOWN, NOT_RUN, "not deployed"),
+        (("success", "", "skipped", "skipped"), "pushed", NOT_RUN, "not deployed"),
+        (("", "", "", "cancelled"), UNKNOWN, UNKNOWN, UNKNOWN),
+        # summarize was fine, and a later stage was not
+        (
+            ("success", "false", "failure", "skipped"),
+            "pushed",
+            "none failed, but any new ones were not pushed",
+            "not deployed",
+        ),
+        (("success", "false", "success", "skipped"), "pushed", NONE_FAILED, "not deployed"),
+        (("success", "false", "success", "failure"), "pushed", NONE_FAILED, "deploy failed"),
+        # no key: not a failure, and not a success either
+        (
+            ("success", "skipped", "success", "failure"),
+            "pushed",
+            "skipped, the MODEL_API_KEY secret is not set",
+            "deploy failed",
+        ),
     ],
 )
-def test_the_alert_reports_each_stage(
-    tmp_path, outcomes, archive, summaries, site, open_issue
-):
-    calls, body = alert(tmp_path, *outcomes, open_issue=open_issue)
-    # One incident: an open issue is commented on, never duplicated.
-    assert calls == (["comment"] if open_issue else ["create"])
-    assert RUN_URL in body
-    assert re.search(rf"^- Archive: {archive}\b", body, re.M)
-    assert re.search(rf"^- Summaries: {summaries}\b", body, re.M)
-    assert re.search(rf"^- Site: {site}\b", body, re.M)
-    # Only a summarize failure hides behind a green run.
-    assert ("A green run does not mean this is fixed" in body) == (outcomes[1] == "true")
+def test_the_alert_reports_each_stage(tmp_path, outcomes, archive, summaries, site):
+    calls, body = alert(tmp_path, *outcomes, open_issue="101")
+    assert calls == ["comment"]  # one incident: never a second open issue
+    assert body == (
+        f"Still failing: {RUN_URL}\n\n"
+        f"- Archive: {archive}\n- Summaries: {summaries}\n- Site: {site}\n\n"
+        f"{CLOSING_RULE}"
+    )
+
+
+def test_a_first_alert_opens_the_issue_with_the_same_report(tmp_path):
+    calls, body = alert(tmp_path, "success", "true", "success", "success", open_issue="")
+    assert calls == ["create"]
+    assert body.startswith(f"The scheduled crawl needs attention: {RUN_URL}\n\n- Archive: ")
+    assert body.endswith(CLOSING_RULE)
 
 
 def test_the_alert_is_wired_to_the_stages_it_reports():
-    assert "id: push_archive\n        # BEFORE summarize" in WORKFLOW
-    assert "archive_push: ${{ steps.push_archive.outcome }}" in WORKFLOW
+    def step(name):
+        return WORKFLOW.split(f"- name: {name}", 1)[1].split("- name: ", 1)[0]
+
+    assert "id: push_archive\n" in step("Push the archive")
+    assert "id: push_summaries\n" in step("Commit and push summaries")
+    no_key = step("Summarize new change records").split("exit 0", 1)[0]
+    assert 'echo "summarize_failed=skipped" >> "$GITHUB_OUTPUT"' in no_key
+    for line in (
+        "archive_push: ${{ steps.push_archive.outcome }}",
+        "summarize_failed: ${{ steps.summarize.outputs.summarize_failed }}",
+        "summaries_push: ${{ steps.push_summaries.outcome }}",
+    ):
+        assert line in WORKFLOW
     for line in (
         "ARCHIVE_PUSH: ${{ needs.crawl.outputs.archive_push }}",
         "SUMMARIZE_FAILED: ${{ needs.crawl.outputs.summarize_failed }}",
+        "SUMMARIES_PUSH: ${{ needs.crawl.outputs.summaries_push }}",
         "DEPLOY: ${{ needs.deploy.result }}",
     ):
         assert line in STEP
+    # Only a real failure raises an alert by itself, not a missing key.
+    assert "needs.crawl.outputs.summarize_failed == 'true')" in WORKFLOW
