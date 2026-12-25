@@ -26,70 +26,6 @@
       "word_spans": null
     },
     {
-      "added": [],
-      "context_after": [
-        "How We Use Personal Information",
-        "We use your personal information to operate, provide, and improve AWS Offerings. Our purposes for using personal information include:",
-        "- Provide AWS Offerings: We use your personal information to provide and deliver AWS Offerings and process transactions related to AWS Offerings, including registrations, subscriptions, purchases, and payments."
-      ],
-      "context_before": [
-        "- Information You Give Us: We collect any information you provide in relation to AWS Offerings. Click here to see examples of information you give us.",
-        "- Automatic Information: We automatically collect certain types of information when you interact with AWS Offerings. Click here to see examples of information we collect automatically.",
-        "- Information from Other Sources: We might collect information about you from other sources, including service providers, partners, and publicly available sources. Click here to see examples of information we collect from other sources."
-      ],
-      "id": "h2",
-      "new_start": 12,
-      "old_start": 12,
-      "removed": [
-        "See examples of information we collect or receive."
-      ],
-      "word_spans": null
-    },
-    {
-      "added": [],
-      "context_after": [
-        "Location of Personal Information",
-        "How We Secure Information"
-      ],
-      "context_before": [
-        "- Marketing and Advertising: We use your personal information to market, advertise, and promote AWS Offerings.",
-        "- Fraud and Abuse Prevention and Credit Risks: We use your personal information to prevent and detect fraud and abuse in order to protect the security of our customers, AWS, and others. We may also use scoring methods to assess and manage credit risks.",
-        "- Purposes for Which We Seek Your Consent: We may also ask for your consent to use your personal information for a specific purpose that we communicate to you."
-      ],
-      "id": "h3",
-      "new_start": 22,
-      "old_start": 23,
-      "removed": [
-        "Cookies",
-        "How We Share Personal Information",
-        "- Transactions Involving Third Parties: We make available to you services, software, and content provided by third parties for use on or through AWS Offerings. You can tell when a third party is involved in your transactions, and we share information related to those transactions with that third party. For example, you can order services, software, and content from sellers using the AWS Marketplace and we provide those sellers information to facilitate your subscription, purchases, or support.",
-        "- Third-Party Service Providers: We employ other companies and individuals to perform functions on our behalf. Examples include: delivering AWS hardware, sending communications, processing payments, assessing credit and compliance risks, analyzing data, providing marketing and sales assistance (including advertising and event management), conducting customer relationship management, and providing training. These third-party service providers have access to personal information needed to perform their functions, but may not use it for other purposes. Further, they must process that information in accordance with this Privacy Notice and as permitted by applicable data protection law.",
-        "- Business Transfers: As we continue to develop our business, we might sell or buy businesses or services. In such transactions, personal information generally is one of the transferred business assets but remains subject to the promises made in any pre-existing Privacy Notice (unless, of course, the individual consents otherwise). Also, in the unlikely event that AWS or substantially all of its assets are acquired, your information will of course be one of the transferred assets.",
-        "- Protection of Us and Others: We release account and other personal information when we believe release is appropriate to comply with the law, enforce or apply our terms and other agreements, or protect the rights, property, or security of AWS, our customers, or others. This includes exchanging information with other companies and organizations for fraud prevention and detection and credit risk reduction.",
-        "- At Your Option: Other than as set out above, you will receive notice when personal information about you might be shared with third parties, and you will have an opportunity to choose not to share the information."
-      ],
-      "word_spans": null
-    },
-    {
-      "added": [],
-      "context_after": [
-        "- We maintain a wide variety of compliance programs that validate our security controls. Learn more about our compliance programs at AWS Cloud Security.",
-        "- We protect the security of your information during transmission to or from AWS websites, applications, products, or services by using encryption protocols and software.",
-        "- We follow the Payment Card Industry Data Security Standard (PCI DSS) when handling credit card data."
-      ],
-      "context_before": [
-        "Location of Personal Information",
-        "How We Secure Information"
-      ],
-      "id": "h4",
-      "new_start": 24,
-      "old_start": 32,
-      "removed": [
-        "At AWS, security is our highest priority. We design our systems with your security and privacy in mind."
-      ],
-      "word_spans": null
-    },
-    {
       "added": [
         "- Sellers and Amazon Partners: Sellers and Amazon Partner Network members can add, update, or delete information in the AWS Marketplace and APN Partner Central, respectively."
       ],
@@ -101,30 +37,12 @@
         "- Advertising: If you are located in the United States, you may opt-out of personalized advertising, including cross-context behavioral advertising, by clicking the “Your Privacy Choices” link in the footer of the AWS site you’re visiting and following the instructions presented. If you are located outside the United States, you may adjust your personalized advertising preferences by filling out the Your Privacy Choices and by following the Cookie Preferences instructions below.",
         "- Cookies Preferences: You can change your cookie preferences on AWS sites at any time by clicking Cookie Preferences in the footer of the AWS site. You can also manage cookies through your browser settings. The \"Help\" feature on most browsers and devices will tell you how to remove cookies from your device, how to prevent your browser or device from accepting new cookies, how to have the browser notify you when you receive a new cookie, or how to disable cookies altogether."
       ],
-      "id": "h5",
+      "id": "h2",
       "new_start": 35,
       "old_start": 44,
       "removed": [
         "- Sellers and Amazon Partners: Sellers and Amazon Partner Network members can add, update, or delete information in the AWS Marketplace and APN Partner Central, respectively."
       ],
-      "word_spans": null
-    },
-    {
-      "added": [
-        "We don’t provide AWS Offerings for purchase by children. If you’re under 18, you may use AWS Offerings only with the involvement of a parent or guardian."
-      ],
-      "context_after": [
-        "Third Party Sites and Services",
-        "Retention of Personal Information",
-        "Contacts, Notices, and Revisions"
-      ],
-      "context_before": [
-        "Children’s Personal Information"
-      ],
-      "id": "h6",
-      "new_start": 37,
-      "old_start": 46,
-      "removed": [],
       "word_spans": null
     },
     {
@@ -141,7 +59,7 @@
         " If you wish to do any of these things and you are an AWS South Africa customer, please contact us through your AWS Account. If you are not an AWS customer, please fill out a request form or send us a letter at Amazon Web Services South Africa Proprietary Limited, located at 29 Gogosoa Street, Observatory, Cape Town, South Africa, 7925. The Information Regulator Contact Details. The Information Regulator of South Africa is located at: JD House, 27 Stiemens Street, Braamfontein, Johannesburg, 2001. P.O. Box 31533, Braamfontein, Johannesburg, 2017. You may direct general enquiries by email to: enquiries@inforegulator.org.za. You may direct complaints by email to: POPIAComplaints@inforegulator.org.za.",
         "- "
       ],
-      "id": "h7",
+      "id": "h3",
       "new_start": 123,
       "old_start": 131,
       "removed": [
@@ -152,15 +70,15 @@
   ],
   "id": "aws-privacy-1925c78",
   "materiality": {
-    "added_chars": 1497,
+    "added_chars": 1344,
     "effective_date_change": {
       "from": "2026-05-18",
       "to": "2026-11-17"
     },
-    "material": false,
-    "reason": "incomplete_capture",
-    "removed_chars": 3707,
-    "similarity_badge": 0.9418
+    "material": true,
+    "reason": "added_prose_exceeds_sentence_threshold",
+    "removed_chars": 1217,
+    "similarity_badge": 0.9722
   },
   "parent_commit": "96ebccbbc613703a9d00a609aa5c0a1106d4ef45",
   "schema_version": 1,
@@ -185,62 +103,7 @@
       {
         "citations": [
           {
-            "hunk": "h2",
-            "quote": "See examples of information we collect or receive.",
-            "side": "removed"
-          }
-        ],
-        "text": "A sentence pointing readers to examples of the information AWS collects or receives was removed from the collection-sources section."
-      },
-      {
-        "citations": [
-          {
             "hunk": "h3",
-            "quote": "Cookies",
-            "side": "removed"
-          },
-          {
-            "hunk": "h3",
-            "quote": "How We Share Personal Information",
-            "side": "removed"
-          },
-          {
-            "hunk": "h3",
-            "quote": "- Third-Party Service Providers: We employ other companies and individuals to perform functions on our behalf. Examples include: delivering AWS hardware, sending communications, processing payments, assessing credit and compliance risks, analyzing data, providing marketing and sales assistance (including advertising and event management), conducting customer relationship management, and providing training. These third-party service providers have access to personal information needed to perform their functions, but may not use it for other purposes. Further, they must process that information in accordance with this Privacy Notice and as permitted by applicable data protection law.",
-            "side": "removed"
-          },
-          {
-            "hunk": "h3",
-            "quote": "- At Your Option: Other than as set out above, you will receive notice when personal information about you might be shared with third parties, and you will have an opportunity to choose not to share the information.",
-            "side": "removed"
-          }
-        ],
-        "text": "The revision removes the “Cookies” heading and the “How We Share Personal Information” section, including disclosures about third-party service providers and the notice/choice for sharing with third parties."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h4",
-            "quote": "At AWS, security is our highest priority. We design our systems with your security and privacy in mind.",
-            "side": "removed"
-          }
-        ],
-        "text": "The security section no longer opens with the statement that AWS treats security as its highest priority and designs systems with security and privacy in mind."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h6",
-            "quote": "We don’t provide AWS Offerings for purchase by children. If you’re under 18, you may use AWS Offerings only with the involvement of a parent or guardian.",
-            "side": "added"
-          }
-        ],
-        "text": "A children’s-use paragraph was added under “Children’s Personal Information,” saying AWS Offerings are not for purchase by children and that users under 18 need a parent or guardian’s involvement."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h7",
             "quote": "as necessary to enter into or perform our contract with you under Article 28-8(1)3 of the Personal Information Protection Act:",
             "side": "added"
           }
@@ -249,8 +112,8 @@
       }
     ],
     "coverage": {
-      "covered_hunks": 7,
-      "total_hunks": 7
+      "covered_hunks": 3,
+      "total_hunks": 3
     },
     "generated_at": "2026-12-25T04:58:32Z",
     "model": "deepseek-v4.1-flash"
