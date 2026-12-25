@@ -11,6 +11,7 @@ name: ci
 
 on:
   push:
+    branches: [main]
     # Belt-and-braces against the crawl-commit loop (hosting.md §1): crawler
     # output could not retrigger CI even if its push credential ever changed.
     paths-ignore:
