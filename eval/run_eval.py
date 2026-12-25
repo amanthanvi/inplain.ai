@@ -2,22 +2,16 @@
 
 Usage:
     python eval/run_eval.py --self-test        # score the golden expectations themselves
-    python eval/run_eval.py --provider openrouter --pass N --model <id> [<id> ...]
-                            [--out DIR] [--limit N]
+    python eval/run_eval.py --pass N --model <id> [<id> ...] [--out DIR] [--limit N]
 
 The bake-off: pass 1 runs every candidate on the whole golden set; passes 2
 and 3 repeat the finalists, because one pass cannot tell a real ceiling from
 one flaky generation (docs/model-eval.md, "Method"). Give every pass the same
---out:
+--out, a new directory for each bake-off.
 
-    OUT=eval/results/openrouter-bakeoff-2026-09
-    python eval/run_eval.py --provider openrouter --out $OUT --pass 1 --model \\
-        google/gemini-3.8-flash openai/gpt-6-luna qwen/qwen3.8-flash \\
-        deepseek/deepseek-v4.1-flash xiaomi/mimo-v2.6-flash \\
-        anthropic/claude-sonnet-5 x-ai/grok-4.7 \\
-        google/gemini-3.7-flash minimax/minimax-m3 qwen/qwen3.7-flash
-    python eval/run_eval.py --provider openrouter --out $OUT --pass 2 --model <finalist> ...
-    python eval/run_eval.py --provider openrouter --out $OUT --pass 3 --model <finalist> ...
+The model id picks the provider. A vendor/model id is called on OpenRouter and
+needs an entry in PROVIDER_PINS. A bare id is called on OpenCode Go, on the
+plan's allowance. One run, and one DIR, is one provider.
 
 Each run writes DIR/pass<N>.json, the raw result of every call (served
 provider, usage including reasoning tokens and cost, latency, attempts, finish
@@ -29,27 +23,12 @@ model whose every call failed is not recorded, so it can be re-run; nor is a
 time.
 
 What is measured is what production sends and publishes: the prompt, the Hunk
-budget and the gate are imported from inplain/summarize.py, never copied. Each
-entry is sent as summarize.SYSTEM_PROMPT plus summarize.build_prompt's
-nonce-fenced user turn over the summarize.select_hunks prefix (the
-HUNK_CHAR_BUDGET cap, with its partial-coverage note), and the reply goes
-through summarize.parse_bullets and summarize.review_bullets, scored against
-the Hunks the model was shown.
+budget, the output cap and the gate are imported from inplain/summarize.py,
+never copied. METHODS states the rest per provider and is stored with the
+results. Default service tier only: no service_tier, no :floor or :flex suffix.
 
-Request method (August's, docs/model-eval.md): OpenRouter chat completions,
-temperature 0 (not sent to the models in NO_TEMPERATURE),
-summarize.MAX_OUTPUT_TOKENS, 3 retries on HTTP 408, 429, 5xx, timeouts and
-dropped connections with a short backoff, 4 entries in parallel per model, and
-the provider pinned per model (PROVIDER_PINS) with fallbacks off and data
-collection denied, as production sends it. Default service tier only: no
-service_tier, no :floor or :flex suffix. --provider anthropic calls the
-Anthropic Messages API directly with the same prompt, max_tokens and retries;
-it is not the bake-off method. --provider opencode sends production's own
-request (summarize.build_request) to OpenCode Go, on the plan's allowance.
-
-API keys come ONLY from the environment: ANTHROPIC_API_KEY (Anthropic Messages
-API), OPENROUTER_API_KEY (OpenRouter chat completions), or MODEL_API_KEY or
-OPENCODE_GO_API_KEY (OpenCode Go). Keys are never read from files. With no key present the harness exits with a clear message.
+API keys come ONLY from the environment, never from files: OPENROUTER_API_KEY,
+or MODEL_API_KEY or OPENCODE_GO_API_KEY for OpenCode Go.
 
 Metrics:
   * citation validity rate — citations summarize.citation_is_valid accepts:
@@ -90,13 +69,11 @@ RETRY_BACKOFF = (2, 4, 8)  # seconds before each of the 3 retries
 PARALLEL = 4  # entries in flight per model
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 
 # The one OpenRouter provider each candidate is served by
 # (docs/research/2026-09-model-candidates.md §4). Unpinned, OpenRouter
 # load-balances by price, so a run can hit a different backend or
-# quantization call to call. A model not listed here runs unpinned, with a
-# warning.
+# quantization call to call, so a model not listed here is refused.
 PROVIDER_PINS = {
     "google/gemini-3.7-flash": "google-ai-studio",
     "openai/gpt-6-luna": "openai",
@@ -113,16 +90,25 @@ PROVIDER_PINS = {
 # Models that get no `temperature`: they return 400 for non-default sampling.
 NO_TEMPERATURE = frozenset({"openai/gpt-6-luna", "anthropic/claude-sonnet-5"})
 
-METHOD = (
+_METHOD = (
     "inplain/summarize.py SYSTEM_PROMPT + build_prompt over select_hunks "
     f"(HUNK_CHAR_BUDGET {summarize.HUNK_CHAR_BUDGET}), scored by parse_bullets + "
-    "review_bullets against the Hunks shown; temperature 0 (omitted for "
-    f"{', '.join(sorted(NO_TEMPERATURE))}), "
+    "review_bullets against the Hunks shown; temperature 0%s, "
     f"max_tokens {summarize.MAX_OUTPUT_TOKENS}, "
     f"{len(RETRY_BACKOFF)} retries on 408/429/5xx/timeout/connection error, "
-    f"{PARALLEL}-way parallel per model, provider pinned with fallbacks off "
-    "and data collection denied; --provider opencode is production's own request"
+    f"{PARALLEL}-way parallel per model, %s"
 )
+METHODS = {
+    "openrouter": _METHOD % (
+        f" (omitted for {', '.join(sorted(NO_TEMPERATURE))})",
+        "provider pinned with fallbacks off and data collection denied",
+    ),
+    "opencode": _METHOD % (
+        "",
+        "production's own request to OpenCode Go, reasoning_effort "
+        + ", ".join(f"{e} for {m}" for m, e in summarize.REASONING_EFFORT.items()),
+    ),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -242,28 +228,25 @@ def production_prompt(entry: dict[str, Any],
 # Model transport — specific errors only, never bare except
 # ---------------------------------------------------------------------------
 
-def resolve_provider(requested: str) -> tuple[str, str]:
-    """Return (provider, api_key) from environment. Exits if no key is set."""
-    opencode_key = summarize.resolve_api_key() or ""
-    if requested == "opencode":
-        if not opencode_key:
-            raise SystemExit("MODEL_API_KEY or OPENCODE_GO_API_KEY is not set in the environment.")
-        return "opencode", opencode_key
-    anthropic_key = (os.environ.get("ANTHROPIC_API_KEY") or "").strip()
-    openrouter_key = (os.environ.get("OPENROUTER_API_KEY") or "").strip()
-    if requested == "anthropic" or (requested == "auto" and anthropic_key):
-        if not anthropic_key:
-            raise SystemExit("ANTHROPIC_API_KEY is not set in the environment.")
-        return "anthropic", anthropic_key
-    if requested == "openrouter" or (requested == "auto" and openrouter_key):
-        if not openrouter_key:
-            raise SystemExit("OPENROUTER_API_KEY is not set in the environment.")
-        return "openrouter", openrouter_key
-    raise SystemExit(
-        "No API key found. Set ANTHROPIC_API_KEY or OPENROUTER_API_KEY in the "
-        "environment, or pass --provider opencode with MODEL_API_KEY set (keys are never read from files), or run --self-test, "
-        "which needs no key."
-    )
+def resolve_provider(models: list[str]) -> tuple[str, str]:
+    """(provider, api_key) for these model ids. Exits if they do not share a
+    provider, one has no pin, or the key is not in the environment."""
+    providers = {"openrouter" if "/" in model else "opencode" for model in models}
+    if len(providers) > 1:
+        raise SystemExit("One run is one provider: vendor/model ids are OpenRouter's, "
+                         "bare ids are OpenCode Go's.")
+    (provider,) = providers
+    if provider == "opencode":
+        names, key = "MODEL_API_KEY or OPENCODE_GO_API_KEY", summarize.resolve_api_key()
+    else:
+        unpinned = [model for model in models if model not in PROVIDER_PINS]
+        if unpinned:
+            raise SystemExit(f"No provider pin for {', '.join(unpinned)}: add it to PROVIDER_PINS.")
+        names, key = "OPENROUTER_API_KEY", (os.environ.get("OPENROUTER_API_KEY") or "").strip()
+    if not key:
+        raise SystemExit(f"{names} is not set in the environment; keys are never read "
+                         "from files. --self-test needs no key.")
+    return provider, key
 
 
 def build_request(provider: str, api_key: str, model: str,
@@ -277,23 +260,16 @@ def build_request(provider: str, api_key: str, model: str,
     payload: dict[str, Any] = {
         "model": model,
         "max_tokens": summarize.MAX_OUTPUT_TOKENS,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    if provider == "anthropic":
-        payload["system"] = summarize.SYSTEM_PROMPT
-        headers = {
-            "x-api-key": api_key,
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
-        }
-        return ANTHROPIC_URL, headers, payload
-    payload["messages"].insert(0, {"role": "system", "content": summarize.SYSTEM_PROMPT})
-    if model in PROVIDER_PINS:
-        payload["provider"] = {
+        "messages": [
+            {"role": "system", "content": summarize.SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ],
+        "provider": {
             "order": [PROVIDER_PINS[model]],
             "allow_fallbacks": False,
             "data_collection": "deny",
-        }
+        },
+    }
     if model not in NO_TEMPERATURE:
         payload["temperature"] = 0
     headers = {
@@ -374,15 +350,9 @@ def read_response(provider: str, resp: Any, latency: float) -> dict[str, Any]:
     if isinstance(body, dict) and isinstance(body.get("usage"), dict):
         body["usage"].pop("opencode", None)  # the account's plan and allowance; results are public
     try:
-        if provider == "anthropic":
-            reply = "".join(
-                block["text"] for block in body["content"] if block.get("type") == "text"
-            )
-            served, finish = "anthropic", body.get("stop_reason")
-        else:
-            choice = body["choices"][0]
-            reply = choice["message"]["content"] or ""
-            served, finish = body.get("provider", provider), choice.get("finish_reason")
+        choice = body["choices"][0]
+        reply = choice["message"]["content"] or ""
+        served, finish = body.get("provider", provider), choice.get("finish_reason")
         usage = body.get("usage")
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
         raise CallFailed(f"unexpected response shape: {exc}: {str(body)[:300]}") from exc
@@ -396,14 +366,14 @@ def read_response(provider: str, resp: Any, latency: float) -> dict[str, Any]:
 
 
 def usage_figures(usage: Any) -> tuple[Any, Any, Any]:
-    """(input, output, reasoning) tokens from either API's usage block; None
-    where the provider did not report the figure."""
+    """(input, output, reasoning) tokens from the usage block; None where the
+    provider did not report the figure."""
     if not isinstance(usage, dict):
         return None, None, None
     details = usage.get("completion_tokens_details") or {}
     return (
-        usage.get("prompt_tokens", usage.get("input_tokens")),
-        usage.get("completion_tokens", usage.get("output_tokens")),
+        usage.get("prompt_tokens"),
+        usage.get("completion_tokens"),
         details.get("reasoning_tokens") if isinstance(details, dict) else None,
     )
 
@@ -427,10 +397,6 @@ def run_model(entries: list[dict], provider: str, api_key: str, model: str,
               post: Any = None) -> list[dict[str, Any]]:
     """Every entry through one model, PARALLEL at a time. Returns one record
     per call, in golden-set order: how it was served, the reply, its score."""
-    if provider == "openrouter" and model not in PROVIDER_PINS:
-        print(f"WARNING: {model} has no provider pin; running unpinned, so "
-              "OpenRouter may route each call to a different backend")
-
     names = company_names()
 
     def one(entry: dict) -> dict[str, Any]:
@@ -546,10 +512,10 @@ def pass_path(out: Path, number: int) -> Path:
     return out / f"pass{number}.json"
 
 
-def read_pass(out: Path, number: int) -> dict[str, Any]:
+def read_pass(out: Path, number: int, provider: str) -> dict[str, Any]:
     path = pass_path(out, number)
     if not path.exists():
-        return {"pass": number, "method": METHOD, "models": {}}
+        return {"pass": number, "method": METHODS[provider], "models": {}}
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
@@ -567,10 +533,9 @@ def record_pass(out: Path, number: int, provider: str, model: str,
                 calls: list[dict[str, Any]]) -> None:
     """Add one model's calls to pass<N>.json, then rebuild aggregate.json from
     every pass file in ``out``."""
-    recorded = read_pass(out, number)
+    recorded = read_pass(out, number, provider)
     _, _, request = build_request(provider, "", model, "")
     del request["messages"]
-    request.pop("system", None)  # Anthropic's system prompt; METHOD names it
     recorded["models"][model] = {
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "transport": provider,
@@ -596,7 +561,8 @@ def record_pass(out: Path, number: int, provider: str, model: str,
     ]
     rows.sort(key=lambda r: (-r["validity"], r["parse_failures"], -r["coverage"], r["model"]))
     write_json(
-        out / "aggregate.json", {"method": METHOD, "passes": passes, "aggregate": rows}
+        out / "aggregate.json",
+        {"method": METHODS[provider], "passes": passes, "aggregate": rows},
     )
 
 
@@ -606,9 +572,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--model", nargs="+", default=None, help="model id(s) to evaluate")
     parser.add_argument("--limit", type=int, default=None, help="max golden entries")
-    parser.add_argument(
-        "--provider", choices=("auto", "anthropic", "openrouter", "opencode"), default="auto"
-    )
     parser.add_argument(
         "--pass", dest="pass_number", type=int, default=1, metavar="N",
         help="bake-off pass number; results go to OUT/passN.json (default 1)",
@@ -638,18 +601,18 @@ def main(argv: list[str] | None = None) -> int:
     if not args.model:
         parser.error("--model is required unless --self-test is given")
     models = list(dict.fromkeys(args.model))
-    provider, api_key = resolve_provider(args.provider)
+    provider, api_key = resolve_provider(models)
     out = args.out or RESULTS_DIR / f"{provider}-bakeoff-{datetime.now(UTC).date()}"
     other_method = [
         path.name for path in sorted(out.glob("pass*.json"))
-        if json.loads(path.read_text(encoding="utf-8")).get("method") != METHOD
+        if json.loads(path.read_text(encoding="utf-8")).get("method") != METHODS[provider]
     ]
     if other_method and not args.limit:
         raise SystemExit(
             f"{out} holds {', '.join(other_method)} measured by another method. "
             "One results directory is one method: use another --out."
         )
-    already = [m for m in models if m in read_pass(out, args.pass_number)["models"]]
+    already = [m for m in models if m in read_pass(out, args.pass_number, provider)["models"]]
     if already and not args.limit:
         raise SystemExit(
             f"{pass_path(out, args.pass_number)} already records {', '.join(already)}. "

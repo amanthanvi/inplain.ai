@@ -117,12 +117,30 @@ def test_models_that_reject_sampling_get_no_temperature(model):
     assert payload["provider"]["order"] == [run_eval.PROVIDER_PINS[model]]
 
 
-def test_unpinned_model_runs_unpinned_with_a_warning(capsys):
-    post = scripted(http_response(completion()))
-    entries = run_eval.load_golden(limit=1)
-    run_eval.run_model(entries, "openrouter", "test-key", "vendor/unlisted", post)
-    assert "provider" not in post.sent[0]
-    assert "WARNING: vendor/unlisted has no provider pin" in capsys.readouterr().out
+def test_an_unpinned_model_is_refused_before_any_call(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
+    with pytest.raises(SystemExit, match="vendor/unlisted.*PROVIDER_PINS"):
+        run_eval.main(["--model", "x-ai/grok-4.7", "vendor/unlisted"])
+
+
+def test_the_id_picks_the_provider_and_the_recorded_method_is_that_providers(
+    tmp_path, monkeypatch
+):
+    for name in ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "MODEL_API_KEY"):
+        monkeypatch.setenv(name, "k")
+    monkeypatch.setattr(requests, "post", scripted(http_response(completion())))
+    methods = {}
+    for model, provider in (("x-ai/grok-4.7", "openrouter"), (summarize.DEFAULT_MODEL, "opencode")):
+        out = tmp_path / provider
+        assert run_eval.main(["--pass", "1", "--model", model, "--out", str(out)]) == 0
+        recorded = json.loads((out / "pass1.json").read_text())
+        assert recorded["models"][model]["transport"] == provider
+        assert json.loads((out / "aggregate.json").read_text())["method"] == recorded["method"]
+        methods[provider] = recorded["method"]
+    assert "data collection denied" in methods["openrouter"]
+    assert "pinned" not in methods["opencode"]
+    assert f"reasoning_effort low for {summarize.DEFAULT_MODEL}" in methods["opencode"]
 
 
 def test_408_429_5xx_timeouts_and_dropped_connections_are_retried_three_times():
@@ -197,7 +215,12 @@ def test_each_pass_gets_its_own_file_and_the_aggregate_spans_them(tmp_path):
         result = recorded["models"]["google/gemini-3.7-flash"]
         assert [c["entry"] for c in result["calls"]] == [e["id"] for e in entries]
         assert result["calls"][0]["served_provider"] == "google-ai-studio"
-        assert result["request"]["provider"] == PINNED
+        assert result["request"] == {
+            "model": "google/gemini-3.7-flash",
+            "max_tokens": summarize.MAX_OUTPUT_TOKENS,
+            "temperature": 0,
+            "provider": PINNED,
+        }
         assert result["calls"][0]["shown_hunks"] == len(entries[0]["hunks"])
     aggregate = json.loads((tmp_path / "aggregate.json").read_text())
     assert aggregate["passes"] == {
@@ -274,27 +297,20 @@ def test_a_results_directory_of_another_method_is_refused_before_any_call(
     monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
     with pytest.raises(SystemExit, match="another method"):
         run_eval.main(
-            ["--provider", "openrouter", "--out", str(tmp_path), "--pass", "2",
-             "--model", "x-ai/grok-4.7"]
+            ["--out", str(tmp_path), "--pass", "2", "--model", "x-ai/grok-4.7"]
         )
-
-
-def test_an_anthropic_record_stores_no_prompt(tmp_path):
-    run_eval.record_pass(tmp_path, 1, "anthropic", "claude-x", [])
-    recorded = json.loads((tmp_path / "pass1.json").read_text())
-    assert set(recorded["models"]["claude-x"]["request"]) == {"model", "max_tokens"}
 
 
 def test_a_recorded_pass_is_refused_before_any_call(tmp_path, monkeypatch):
     run_eval.write_json(
         tmp_path / "pass1.json",
-        {"pass": 1, "method": run_eval.METHOD, "models": {"x-ai/grok-4.7": {"calls": []}}},
+        {"pass": 1, "method": run_eval.METHODS["openrouter"], "models": {"x-ai/grok-4.7": {"calls": []}}},
     )
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
     monkeypatch.setattr(run_eval, "run_model", lambda *a, **k: pytest.fail("no call"))
     with pytest.raises(SystemExit, match="never overwritten"):
         run_eval.main(
-            ["--provider", "openrouter", "--out", str(tmp_path), "--model", "x-ai/grok-4.7"]
+            ["--out", str(tmp_path), "--model", "x-ai/grok-4.7"]
         )
 
 
