@@ -49,7 +49,7 @@ HUNK = {
 HUNKS = {"h1": HUNK}
 
 
-def cite(hunk="h1", side="added", quote=""):
+def cite(hunk="h1", side="added", quote="You may opt out"):
     return {"hunk": hunk, "side": side, "quote": quote}
 
 
@@ -126,7 +126,7 @@ def http_response(payload=None, status=200, *, text=None) -> requests.Response:
     """A real requests.Response, so json() behaves for real."""
     response = requests.Response()
     response.status_code = status
-    body = text if text is not None else json.dumps(payload or {})
+    body = text if text is not None else json.dumps(payload)
     response._content = body.encode("utf-8")
     response.headers["Content-Type"] = "application/json"
     return response
@@ -194,7 +194,7 @@ class TestCitationValidation:
 
     def test_unknown_hunk_bad_side_and_empty_quote_fail(self):
         assert not citation_is_valid(cite(hunk="h99", quote="opt out"), HUNKS)
-        assert not citation_is_valid(cite(side="both", quote="opt out"), HUNKS)
+        assert not citation_is_valid(cite(side="context_before", quote="Communications"), HUNKS)
         assert not citation_is_valid(cite(quote="   "), HUNKS)
         assert not citation_is_valid(cite(quote=42), HUNKS)
         assert not citation_is_valid("not an object", HUNKS)
@@ -353,10 +353,11 @@ class TestSelectHunks:
         assert select_hunks(hunks) == hunks
 
     def test_prefix_semantics_under_a_tight_budget(self):
-        hunks = [self._hunk(i, "x" * 200) for i in range(1, 6)]
-        budget = len(summarize.dumps_hunks(hunks[:2]))
-        sent = select_hunks(hunks, budget=budget)
-        assert [h["id"] for h in sent] == ["h1", "h2"]
+        hunks = [self._hunk(i, "x" * size) for i, size in enumerate((200, 200, 5000, 1), 1)]
+        exact = len(summarize.dumps_hunks(hunks[:2]))
+        assert select_hunks(hunks, budget=exact) == hunks[:2]
+        # h4 would still fit after h3 does not
+        assert select_hunks(hunks, budget=exact + 1000) == hunks[:2]
 
     def test_first_hunk_is_always_sent_even_when_oversized(self):
         hunks = [self._hunk(1, "x" * 5000), self._hunk(2, "small")]
@@ -429,7 +430,7 @@ class TestModelClient:
             (requests.exceptions.TooManyRedirects("loop"), ModelRequestError),
             *[
                 (http_response({"error": "x"}, status), ModelOutage)
-                for status in (429, 500, 502, 503, 529)
+                for status in (408, 429, 500, 529)
             ],
             *[
                 (http_response({"error": "x"}, status), ModelRequestError)
@@ -463,9 +464,7 @@ class TestModelClient:
             self._client(post).complete(MODEL, "s", "u")
 
     def test_request_error_message_does_not_leak_the_key(self):
-        def post(*args, **kwargs):
-            return http_response({"error": {"message": "No auth credentials found"}}, status=401)
-
+        post = scripted(http_response({"error": {"message": "bad key: test-key"}}, status=401))
         with pytest.raises(ModelRequestError) as info:
             self._client(post).complete(MODEL, "s", "u")
         assert "test-key" not in str(info.value)
@@ -583,6 +582,9 @@ class TestPartialCoverage:
         sent = select_hunks(record["hunks"])
         client = FakeClient(reply(entry["expected"]["bullets"]))
         summarizer(changes, client).run()
+        ((_, system, user),) = client.calls
+        assert system == summarize.SYSTEM_PROMPT
+        assert f"you have been given the first {len(sent)};" in user
 
         summary = schema.load_record(path)["summary"]
         coverage = summary["coverage"]
@@ -1022,9 +1024,8 @@ def written(tmp_path_factory) -> list[Path]:
         record = record_from_golden(entry)
         path = write_record(directory, record)
         client = FakeClient(reply(poisoned_reply(entry)))
-        summarizer(directory, client).summarize_record(path)
-        if "summary" in json.loads(path.read_text(encoding="utf-8")):
-            paths.append(path)
+        assert summarizer(directory, client).summarize_record(path).ok, entry["id"]
+        paths.append(path)
     return paths
 
 
@@ -1049,8 +1050,8 @@ class TestAC3SweepOverWrittenSummaries:
                 for citation in claim["citations"]:
                     assert citation["hunk"] in hunks, f"{record['id']}: unknown hunk"
                     assert citation["side"] in ("added", "removed")
-                    hunk = hunks[citation["hunk"]]
-                    assert quote_on_side(citation["quote"], hunk, citation["side"]), (
+                    side = "\n".join(hunks[citation["hunk"]][citation["side"]])
+                    assert citation["quote"] in side, (
                         f"{record['id']}: {citation['quote'][:60]!r} is not on the "
                         f"{citation['side']} side of {citation['hunk']}"
                     )

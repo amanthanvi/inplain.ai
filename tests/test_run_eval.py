@@ -30,7 +30,7 @@ def completion(content='{"bullets": []}', provider="google-ai-studio") -> dict:
 
 @pytest.fixture(autouse=True)
 def no_backoff(monkeypatch):
-    monkeypatch.setattr(run_eval, "RETRY_BACKOFF", (0, 0, 0))
+    monkeypatch.setattr(run_eval.time, "sleep", lambda seconds: None)
 
 
 def call(model, post):

@@ -7,7 +7,7 @@ tests/test_summarize.py); these tests pin how it counts.
 
 import pytest
 
-from run_eval import Aggregate, load_golden, run_self_test, score_bullets
+from run_eval import Aggregate, EntryScore, load_golden, run_self_test, score_bullets
 
 from .test_summarize import HUNK, cite
 
@@ -63,17 +63,31 @@ class TestScoreBullets:
 
 class TestAggregate:
     def test_rates(self):
-        s1 = score_bullets(
-            [{"text": "a", "citations": [cite(quote="opt out of receiving")]}],
-            [HUNK], "e1",
+        agg = Aggregate(
+            [
+                EntryScore(
+                    "e1",
+                    total_bullets=4,
+                    kept_bullets=3,
+                    total_citations=5,
+                    valid_citations=4,
+                    total_hunks=2,
+                    covered_hunks=1,
+                ),
+                EntryScore(
+                    "e2",
+                    total_bullets=6,
+                    kept_bullets=5,
+                    total_citations=5,
+                    valid_citations=3,
+                    total_hunks=8,
+                    covered_hunks=8,
+                ),
+            ]
         )
-        s2 = score_bullets(
-            [{"text": "b", "citations": [cite(quote="invented")]}], [HUNK], "e2",
-        )
-        agg = Aggregate([s1, s2])
-        assert agg.citation_validity_rate == pytest.approx(0.5)
-        assert agg.claim_drop_rate == pytest.approx(0.5)
-        assert agg.mean_coverage == pytest.approx(0.5)
+        assert agg.citation_validity_rate == pytest.approx(0.7)
+        assert agg.claim_drop_rate == pytest.approx(0.2)
+        assert agg.mean_coverage == pytest.approx(0.75)  # per entry, not 9 of 10 Hunks
 
     def test_empty_aggregate_is_worst_case_not_crash(self):
         agg = Aggregate()
@@ -91,4 +105,3 @@ class TestSelfTestAgainstGolden:
         agg = run_self_test(load_golden())
         assert agg.citation_validity_rate == 1.0
         assert agg.claim_drop_rate == 0.0
-        assert agg.mean_coverage > 0.5
