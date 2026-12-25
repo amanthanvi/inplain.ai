@@ -62,7 +62,7 @@ jobs:
         run: |
           (cd _site && python -m http.server 8000 --bind 127.0.0.1 &)
           curl -sSf -o /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/
-      - name: axe (WCAG 2.x AA on the built pages)
+      - name: axe (WCAG 2.0 A and AA on the built pages)
         run: |
           # The fixed pages, then a sample of the two page classes with many
           # pages: three companies and the ten newest changes, in the order
