@@ -805,3 +805,32 @@ def test_there_is_no_documents_flag():
     git never held; the crawl always writes the repository's documents/."""
     with pytest.raises(SystemExit):
         build_parser().parse_args(["--documents", "elsewhere"])
+
+
+# ------------------------------------------------- masked email addresses
+
+
+def _masked(address: str, key: int = 0x5A) -> str:
+    code = bytes([key, *(b ^ key for b in address.encode())]).hex()
+    return (
+        f'<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="{code}">'
+        "[email&#160;protected]</a>"
+    )
+
+
+def test_a_masked_address_extracts_like_the_plain_one():
+    page = "<html><body><article><h1>Privacy</h1>" + "<p>We keep your data safe.</p>" * 20
+    page += "<p>Write to {} with questions about your data.</p></article></body></html>"
+    plain = page.format('<a href="mailto:dpo@example.com">dpo@example.com</a>')
+    texts = {
+        crawl_module.extract_text(page.format(link).encode(), "https://example.com/privacy")
+        for link in (_masked("dpo@example.com"), _masked("dpo@example.com", 0x11))
+    }
+    assert texts == {crawl_module.extract_text(plain.encode(), "https://example.com/privacy")}
+    assert "dpo@example.com" in texts.pop()
+
+
+@pytest.mark.parametrize("payload", ["<script>x</script>@a.com", "not an address", ""])
+def test_a_code_that_hides_no_address_is_left_alone(payload: str):
+    page = _masked(payload).encode()
+    assert crawl_module.unmask_emails(page) == page
