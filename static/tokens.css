@@ -4,18 +4,25 @@
  * static/site.css references var(--*) only; the boundary is enforced by
  * stylelint (`npm run lint:css`, in CI).
  *
- * Direction D, "register" (#37): white paper, black ink, one teal accent,
- * Literata for everything. Light and dark are DESIGNED SEPARATELY, not
- * swapped by token: every colour was measured against its own theme's
- * ground before use (WCAG 2 contrast ratios noted inline).
+ * Two voices (docs/decisions/G2-two-voices.md): Public Sans is ours, plain
+ * English; Literata is the policy's own words. Everything is neutral except
+ * the diff Sides and one highlighter yellow, which marks the words a summary
+ * quotes. Light and dark are DESIGNED SEPARATELY, not swapped by token: every
+ * colour was measured against its own theme's ground before use (WCAG 2
+ * contrast ratios noted inline).
  */
 
-/* ------------------------------------------------------------ typeface --
-   Literata (TypeTogether for Google), SIL Open Font License 1.1, latin
-   subset, self-hosted: no font is ever requested from a third party.
-   The upright file is a variable font (weight axis 400–900) and is
-   declared once for the 400–700 range the site uses; the italic file is
-   a static 400. */
+/* ----------------------------------------------------------- typefaces --
+   Both SIL Open Font License 1.1, latin subsets, self-hosted: no font is
+   ever requested from a third party. Both are variable on weight. */
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/static/fonts/PublicSans-latin.woff2") format("woff2");
+}
+
 @font-face {
   font-family: Literata;
   font-style: normal;
@@ -24,57 +31,47 @@
   src: url("/static/fonts/Literata-latin.woff2") format("woff2");
 }
 
-@font-face {
-  font-family: Literata;
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/static/fonts/Literata-italic-latin.woff2") format("woff2");
-}
-
 :root {
   color-scheme: light dark;
 
   /* ---------------------------------------------------- typography -- */
-  --font-text: Literata, Georgia, serif;
+  --font-ours: "Public Sans", system-ui, sans-serif;
+  --font-theirs: Literata, Georgia, serif;
 
-  /* Type scale — eight steps, whole pixels. A size not on this scale is a
-     bug, not a nuance. */
-  --text-xs: 14px;   /* hunk header, legend, footer, table heads           */
-  --text-sm: 15px;   /* crumb, facts, entry date line and counts           */
-  --text-diff: 16px; /* passage text inside a Hunk                         */
-  --text-base: 17px; /* body prose                                         */
-  --text-md: 19px;   /* lede, Claim text, brand                            */
-  --text-lg: 22px;   /* section headings, entry headlines                  */
-  --text-xl: 27px;   /* page title at narrow widths                        */
-  --text-2xl: 34px;  /* page title                                         */
+  /* Type scale, whole pixels. A size not on this scale is a bug. */
+  --text-xs: 13px;   /* passage header, table heads, footer               */
+  --text-sm: 14px;   /* dates, counts, side lists                         */
+  --text-base: 16px; /* body, passage text                                */
+  --text-md: 18px;   /* lede, a point in a summary                        */
+  --text-lg: 20px;   /* section headings                                  */
+  --text-xl: 32px;   /* page title                                        */
+  --text-2xl: 52px;  /* home title                                        */
+  --text-xl-narrow: 28px;
+  --text-2xl-narrow: 36px;
 
   /* Line heights (unitless) */
-  --leading-title: 1.15;
-  --leading-heading: 1.25;
-  --leading-lede: 1.5;
-  --leading-diff: 1.55;
-  --leading-body: 1.6;
+  --leading-title: 1.08;
+  --leading-heading: 1.3;
+  --leading-body: 1.55;
+  --leading-theirs: 1.6;
 
-  --tracking-title: -0.01em;
+  --tracking-title: -0.03em;
+  --tracking-heading: -0.01em;
 
-  /* Weights. Nothing above 700 (the upright file goes to 900; the site
-     does not). */
   --weight-regular: 400;
+  --weight-medium: 500;
   --weight-semibold: 600;
-  --weight-bold: 700;
 
-  /* The reading column: masthead, main and footer all share it, set in
-     rem so a different font size inside never shifts the column edge
-     (the 2025 footer defect was a ch-based width under a smaller size). */
-  --measure: 41.25rem;  /* 660px */
-  --measure-text: 60ch; /* lede line length */
-  --claim-indent: 2.4em;
+  /* ------------------------------------------------------- layout -- */
+  --page: 1120px;
+  --aside: 264px;
+  --date-col: 136px;
+  --measure: 62ch;     /* prose line length */
+  --title-measure: 13em;
   --gutter-mark: 1.6ch;
+  --clamp-lines: 3;
 
-  /* ------------------------------------------------------- spacing -- */
-  /* 2 / 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96. Everything spaces
-     from this scale. */
+  /* ------------------------------------------------------ spacing -- */
   --space-0: 2px;
   --space-1: 4px;
   --space-2: 8px;
@@ -83,40 +80,57 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+  --space-8: 64px;
   --space-9: 96px;
 
-  /* ------------------------------------------------ strokes, lines -- */
-  --hairline: 1px; /* rules, borders, and the .sr 1px box */
-  --stroke-2: 2px; /* word-mark strike and underline, :target ring */
+  /* ----------------------------------------------- strokes, corners -- */
+  --hairline: 1px;
+  --stroke-2: 2px;
   --underline-offset: 3px;
+  --radius-xs: 3px;  /* the highlighter */
+  --radius-sm: 6px;  /* small icons, focus */
+  --radius-md: 8px;  /* buttons, icons */
+  --radius-lg: 12px; /* panels, hovered rows */
 
-  /* Focus ring geometry (ring colour is per-theme, below) */
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
-  /* ------------------------------------------------------- z scale -- */
+  --logo-sm: 20px;
+  --logo-md: 40px;
+  --logo-lg: 48px;
+  --control: 40px;   /* button height; also the touch row in side lists */
+
+  /* ------------------------------------------------------- motion -- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fast: 120ms;
+  --sweep: 700ms;
+  --sweep-delay: 350ms;
+  --press: 0.98;
+
+  --z-raised: 1;
   --z-overlay: 100; /* skip link */
 
   /* --------------------------------- print (theme-independent ink) -- */
   --print-paper: #ffffff;
   --print-ink: #000000;
 
-  /* ------------------------ LIGHT palette — designed on paper #ffffff -- */
+  /* The wordmark's highlighter stroke, the same in both themes. */
+  --brand: #ffd84d;
+  --brand-ink: #171717; /* 12.96:1 on --brand */
+  --logo-ground: #ffffff; /* company icons are drawn for a white ground */
+
+  /* ------------------------ LIGHT palette, designed on paper #ffffff -- */
   --paper: #ffffff;
-  --ink: #141414;       /* 18.42:1 */
-  --soft: #3d3d3d;      /* 10.86:1 — lede */
-  --muted: #666666;     /*  5.74:1; 5.12:1 on --add-bg, 4.94:1 on --rm-bg */
-  --rule: #d4d4d4;      /* decorative rules only */
-  --rule-soft: #ebebeb;
+  --surface: #f7f7f7;   /* passage header, hovered row */
+  --ink: #171717;       /* 17.93:1 */
+  --soft: #454545;      /*  9.59:1; 8.95:1 on --surface */
+  --muted: #666666;     /*  5.74:1; 5.36:1 on --surface, 5.12:1 on --add-bg, 4.94:1 on --rm-bg */
+  --rule: #e4e4e4;      /* decorative rules only */
+  --control-line: #8f8f8f; /* button edge, 3.23:1 */
+  --focus-ring: #1a5fd0;   /* 5.85:1; at least 3:1 on every ground above */
 
-  /* The one accent: links and the focus ring. 6.76:1 on paper, 6.03:1
-     on --add-bg, 5.81:1 on --rm-bg, 4.69:1 on --hl. */
-  --accent: #0b6666;
-  --focus-ring: #0b6666; /* ≥ 3:1 on every ground above */
-
-  /* Diff Sides — a separate semantic channel from the accent. Word marks
-     draw their strike/underline in currentColor, so they inherit these
-     ratios. */
+  /* Diff Sides. Word marks draw their strike and underline in the same
+     ink, so they inherit these ratios. */
   --add-bg: #e9f5ec;
   --add-ink: #0e5a2b;   /* 7.45:1 on --add-bg, 5.79:1 inside --hl */
   --rm-bg: #fbeaea;
@@ -130,20 +144,19 @@
   --hl-ink: currentColor;
 }
 
-/* ------------------------ DARK palette — designed on paper #17191c ----
+/* ------------------------ DARK palette, designed on paper #111111 ----
    Not a lightness flip of the light theme: each value was picked and
    measured on its own ground. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #17191c;
-    --ink: #ececec;     /* 14.91:1 */
-    --soft: #cfcfcf;    /* 11.31:1 */
-    --muted: #9d9d9d;   /*  6.49:1; 5.28:1 on --add-bg, 5.88:1 on --rm-bg */
-    --rule: #34373b;
-    --rule-soft: #26292d;
-
-    --accent: #7fd6d6;  /* 10.48:1; 8.53:1 on --add-bg; 3.42:1 on --hl, where no link sits */
-    --focus-ring: #7fd6d6;
+    --paper: #111111;
+    --surface: #1b1b1b;
+    --ink: #ededed;     /* 16.13:1 */
+    --soft: #c2c2c2;    /* 10.60:1 */
+    --muted: #9b9b9b;   /*  6.79:1; 6.20:1 on --surface */
+    --rule: #2b2b2b;
+    --control-line: #6e6e6e; /* 3.70:1 */
+    --focus-ring: #8ab8ff;
 
     --add-bg: #12301c;
     --add-ink: #9ee2b6; /*  9.56:1 on --add-bg; 3.84:1 on --hl, so not used there */
@@ -152,10 +165,9 @@
 
     /* A brighter amber than a dark ground would suggest, so the quote is
        unmistakable on both Sides: 2.49:1 vs --add-bg, 2.77:1 vs --rm-bg.
-       The Side inks drop below 4.5:1 on it (3.84:1 added, 3.21:1 removed;
-       the accent would be 3.42:1), so quoted text takes its own cream
-       ink: 5.31:1. The Side stays told by the line's ground, the
-       gutter mark and the hidden label. */
+       The Side inks drop below 4.5:1 on it (3.84:1 added, 3.21:1 removed),
+       so quoted text takes its own cream ink: 5.31:1. The line's ground, the
+       gutter mark and the hidden label still tell the Side. */
     --hl: #7a6400;
     --hl-ink: #fff6d5;
   }

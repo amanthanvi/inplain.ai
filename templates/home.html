@@ -1,37 +1,55 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block main %}
-{%- if items %}
-<h1>Recent changes</h1>
-<p class="lede">A public record of how the privacy policies and terms of
-service of well-known companies change: the changed passages, a summary that
-cites them, and a link to the source.</p>
-<h2 class="list-h">Latest material changes</h2>
-<ol class="entries">
-{%- for item in items %}
-{{ m.entry(item, level=3) }}
-{%- endfor %}
-</ol>
-{%- if more %}
-<p class="more"><a href="/changes/">All {{ site.published }} changes</a></p>
-{%- endif %}
-{%- else %}
-<h1>No policy has changed yet.</h1>
-<p class="lede">inplain.ai keeps a public record of how the privacy policies
-and terms of service of well-known companies change: the changed passages, a
-summary that cites them, and a link to the source.</p>
-<div class="watch">
-<p>Watching {{ site.documents }} documents from {{ site.catalog_companies }}
-companies since <time datetime="{{ site.watch_since }}">{{ site.watch_since }}</time>.
-Each document is read once a day.</p>
-<p>The first material change appears here and in the
-<a href="/feed.xml" type="application/atom+xml">Atom feed</a>; nothing is backfilled.</p>
+{%- if days %}
+<div class="hero{% if example %} hero-pair{% endif %}">
+<div>
+<h1>See what changed in the policies you agreed to</h1>
+<p class="lede">We check {{ site.documents }} privacy policies and terms from
+{{ site.catalog_companies }} companies every day. When one changes, we explain
+the difference in plain English, next to the company's exact words.</p>
+<p class="lede">It's free, with no account, ads or trackers.</p>
 </div>
-<h2>The watched documents</h2>
-<ul class="register">
-{%- for company in watched %}
-<li><a href="{{ company.url }}">{{ company.name }}</a> <span>{{ company.doc_list }}</span></li>
-{%- endfor %}
-</ul>
+{%- if example %}
+<figure class="example">
+<figcaption>{{ m.logo(example.change.company_name, example.change.logo, "sm") }}<a href="{{ example.change.url }}#{{ example.claim.id }}">{{ example.change.company_name }} {{ example.change.doc_title }}</a><time datetime="{{ example.change.date }}">{{ example.change.date_long }}</time></figcaption>
+<div class="example-ours">
+<p class="voice">What changed</p>
+<p>{{ example.claim.text }}</p>
+</div>
+<div class="example-theirs">
+<p class="voice">The exact words</p>
+<blockquote>{{ example.words }}</blockquote>
+</div>
+</figure>
+{%- endif %}
+</div>
+<div class="with-aside">
+<section aria-labelledby="latest">
+<h2 id="latest">Latest changes</h2>
+{{ m.day_list(days) }}
+<p class="more"><a class="button" href="/changes/">See all {{ site.published }} changes</a></p>
+</section>
+<aside aria-labelledby="companies">
+<h2 id="companies">Companies we check</h2>
+{{ m.company_links(watched) }}
+</aside>
+</div>
+{%- else %}
+<div class="hero">
+<div>
+<h1>No policy has changed yet</h1>
+<p class="lede">We've checked {{ site.documents }} documents from
+{{ site.catalog_companies }} companies once a day since
+<time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>. The
+first change will appear here and in the
+<a href="/feed.xml" type="application/atom+xml">RSS feed</a>, explained in
+plain English next to the company's exact words.</p>
+</div>
+</div>
+<h2>Companies we check</h2>
+<div class="company-grid">
+{{ m.company_links(watched) }}
+</div>
 {%- endif %}
 {% endblock %}

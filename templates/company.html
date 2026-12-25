@@ -1,33 +1,42 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block main %}
-<p class="crumb"><a href="/companies/">Companies</a> · {{ company.name }}</p>
-<h1>{{ company.name }}</h1>
-<p class="lede">{{ company.summary }}</p>
-<h2>Watched documents</h2>
+<div class="page-head">
+<p class="crumb"><a href="/companies/">Companies</a></p>
+<div class="title">{{ m.logo(company.name, company.logo, "lg") }}<h1>{{ company.name }}</h1></div>
+{%- if company.change_count %}
+<p class="lede">{{ company.change_count }} policy change{{ "s" if company.change_count != 1 else "" }} since
+<time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
+{%- else %}
+<p class="lede">No policy changes since
+<time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
+{%- endif %}
+<p class="actions"><a class="button" href="{{ page.company_feed.href }}" type="application/atom+xml">Follow {{ company.name }} by RSS</a></p>
+</div>
+<div class="with-aside">
+<section aria-labelledby="changes">
+<h2 id="changes">Changes</h2>
+{%- if days %}
+{{ m.day_list(days, named=false) }}
+{%- else %}
+<p class="empty">Nothing has changed yet. We'll list the first change here.</p>
+{%- endif %}
+</section>
+<section aria-labelledby="documents">
+<h2 id="documents">Documents we check</h2>
 {%- if company.docs %}
-<table>
-<caption class="sr">Watched documents of {{ company.name }}</caption>
-<thead><tr><th scope="col">Document</th><th scope="col">Last change</th><th scope="col">Source</th></tr></thead>
-<tbody>
+<ul class="docs-list" role="list">
 {%- for doc in company.docs %}
-<tr><th scope="row">{{ doc.title }}</th>
-<td>{% if doc.last_changed %}<time datetime="{{ doc.last_changed }}">{{ doc.last_changed }}</time>{% else %}none on record{% endif %}</td>
-<td>{% if doc.source_url %}<a href="{{ doc.source_url }}" rel="external">{{ doc.source_host }}</a>{% endif %}</td></tr>
+<li><b>{{ doc.title }}</b>
+<span>{% if doc.last_changed %}Changed <time datetime="{{ doc.last_changed }}">{{ doc.last_changed_long }}</time>{% else %}No changes yet{% endif %}</span>
+{%- if doc.source_url %}
+<a href="{{ doc.source_url }}" rel="external">Read it on {{ doc.source_host | replace("www.", "") }}</a>
+{%- endif %}</li>
 {%- endfor %}
-</tbody>
-</table>
+</ul>
 {%- else %}
-<p>No documents are watched for this company.</p>
+<p class="empty">We don't check any documents from this company.</p>
 {%- endif %}
-<h2 class="list-h">Changes on record</h2>
-{%- if items %}
-<ol class="entries">
-{%- for item in items %}
-{{ m.entry(item, level=3) }}
-{%- endfor %}
-</ol>
-{%- else %}
-<p>No material changes recorded yet for {{ company.name }}.</p>
-{%- endif %}
+</section>
+</div>
 {% endblock %}

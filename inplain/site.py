@@ -2,7 +2,7 @@
 
 Input is ``catalog.json`` and ``changes/*.json`` (validated through
 ``inplain.schema``); output is a directory of complete static HTML documents
-plus the two stylesheets. Nothing under ``documents/`` is ever read: the site
+plus ``static/`` (stylesheets, fonts, Company icons). Nothing under ``documents/`` is ever read: the site
 publishes the changed passages, the cited summary, and a link to the source —
 never the full document text (SPEC §5).
 
@@ -32,6 +32,9 @@ Load-bearing decisions:
   page, a skip link, landmarks, ``lang``, per-page titles, and a diff that is
   never colour-only (``+``/``−`` gutter marks plus visually-hidden
   "Added:"/"Removed:" labels).
+* **A change without a Summary still says something.** :func:`excerpt` shows
+  the lists a short redline of the policy's own words, so no row is only
+  "Company changed its Policy".
 * **Word-level marks are presentation, computed here, never stored** (#38).
   :func:`word_spans` diffs a Hunk's removed text against its added text at
   build time; ``word_spans`` in the record stays ``null``. Citations quote
@@ -46,6 +49,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import itertools
 import logging
 import math
 import re
@@ -87,9 +91,20 @@ SITE_URL = "https://inplain.ai"
 # clock read or a git call, so rebuilds stay byte-identical.
 WATCH_SINCE = "2026-08-20"
 
-# The home feed shows the most recent material changes; the full list lives
-# at /changes/ (linked whenever the feed is truncated).
-FEED_LIMIT = 30
+# The home page shows this many Documents, newest change first; the full list
+# lives at /changes/.
+HOME_LIMIT = 12
+
+# The home page's worked example: one published Claim beside the words it
+# cites. A record id and a 1-based Claim number, chosen by hand: a small edit
+# to an existing sentence, so the words shown really are what changed. A record
+# that is all additions may be a page read in full for the first time. When the record is absent the home
+# page renders without the example.
+EXAMPLE = ("coursera-privacy-6ce2bb6", 6)
+
+# Each Company's own site icon, self-hosted as static/logos/<slug>.webp so no
+# page asks a third party for an image. A Company without one shows its initial.
+LOGOS_DIR = STATIC_DIR / "logos"
 
 DOC_TITLES = {
     "privacy": "Privacy Policy",
@@ -233,24 +248,42 @@ def _plural(n: int, word: str) -> str:
     return f"{n} {word}{'' if n == 1 else 's'}"
 
 
+MONTHS = (
+    "January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December",
+)
+
+
+def long_date(iso: str) -> str:
+    """``2026-12-23`` as a reader writes it: ``December 23, 2026``."""
+    year, month, day = iso[:10].split("-")
+    return f"{MONTHS[int(month) - 1]} {int(day)}, {year}"
+
+
+def short_date(iso: str) -> str:
+    """``Dec 23, 2026``, for lists."""
+    year, month, day = iso[:10].split("-")
+    return f"{MONTHS[int(month) - 1][:3]} {int(day)}, {year}"
+
+
 def _date(value: str | None) -> Markup:
-    """A date that never breaks at its hyphens."""
-    return Markup('<span class="date">{}</span>').format(value)
+    """A date inside a sentence, kept on one line."""
+    return Markup('<time datetime="{}">{}</time>').format(value, long_date(value) if value else "")
 
 
-def _effective_date(change: dict[str, str | None] | None, *, fact: bool = False) -> Markup | None:
-    """The Effective-date change as an item's line, or (``fact``) worded for
-    the ``Effective date`` row of the facts."""
+def _date_sentence(change: dict[str, str | None] | None) -> Markup | None:
+    """The Effective-date change as one sentence. A policy's own date may be
+    its "last updated" or its "effective" line, so this says neither."""
     if change is None:
         return None
     date_from, date_to = change.get("from"), change.get("to")
     if date_from and date_to:
-        line, row = "Effective date changed: {0} → {1}", "changed from {0} to {1}"
+        line = "The date on the policy changed from {0} to {1}."
     elif date_to:
-        line, row = "Effective date added: {1}", "added: {1} (no date stated before)"
+        line = "The policy now carries the date {1}. It had none before."
     else:
-        line, row = "Effective date removed (was {0})", "removed (was {0})"
-    return Markup(row if fact else line).format(_date(date_from), _date(date_to))
+        line = "The policy no longer carries a date. It was {0}."
+    return Markup(line).format(_date(date_from), _date(date_to))
 
 
 def _unchanged_text(similarity: float) -> str:
@@ -262,8 +295,126 @@ def _unchanged_text(similarity: float) -> str:
 
 def _kind_label(hunk: dict[str, Any]) -> str:
     if hunk["removed"] and hunk["added"]:
-        return "replaced"
-    return "added" if hunk["added"] else "removed"
+        return "Reworded"
+    return "Added" if hunk["added"] else "Removed"
+
+
+# --------------------------------------------------------------------------
+# the redline excerpt: a change without a Summary still shows its own words
+
+EXCERPT_LEAD = 80  # unchanged text kept before the first change
+EXCERPT_CLIP = 260  # characters shown in all
+
+
+def _plain(lines: list[str]) -> str:
+    """Lines as one run of prose: table pipes, list dashes and heading marks
+    are layout, not words."""
+    text = " ".join(re.sub(r"^[\s#>*|-]+", "", line) for line in lines)
+    return re.sub(r"\s+", " ", re.sub(r"\s*\|[\s|:-]*", " ", text)).strip()
+
+
+def _segments(hunk: dict[str, Any]) -> list[tuple[str, str]]:
+    """The Hunk as (kind, text) runs, kind being ``""``, ``del`` or ``ins``.
+    A passage reworded past recognition is its new text alone, or old then new
+    when both are short enough to read."""
+    a, b = _plain(hunk["removed"]), _plain(hunk["added"])
+    if not a or not b:
+        return [("ins", b)] if b else [("del", a)] if a else []
+    ta, tb = _tokens(a), _tokens(b)
+    if max(len(ta), len(tb)) > WORD_MARK_MAX_TOKENS:
+        return [("ins", b)]
+    matcher = difflib.SequenceMatcher(
+        None, [a[s:e] for s, e in ta], [b[s:e] for s, e in tb], autojunk=False
+    )
+    if matcher.ratio() < WORD_MARK_MIN_SIMILARITY:
+        return [("del", a), ("ins", b)] if len(a) + len(b) <= EXCERPT_CLIP else [("ins", b)]
+    out: list[tuple[str, str]] = []
+    gone = new = ""
+
+    def flush() -> None:
+        nonlocal gone, new
+        out.extend((kind, text) for kind, text in (("del", gone), ("ins", new)) if text.strip())
+        gone = new = ""
+
+    for op, i1, i2, j1, j2 in matcher.get_opcodes():
+        old = a[ta[i1][0] : ta[i2 - 1][1]] if i1 < i2 else ""
+        now = b[tb[j1][0] : tb[j2 - 1][1]] if j1 < j2 else ""
+        if op == "equal" and (now.strip() or not (gone or new)):
+            flush()
+            out.append(("", now))
+        else:  # a change, or a space between two changes: one changed phrase
+            gone, new = gone + old, new + now
+    flush()
+    return out
+
+
+def excerpt(hunks: list[dict[str, Any]], quotes: Sequence[str] = ()) -> Markup | None:
+    """A short redline of the Hunk that changed most, starting just before its
+    first changed word. A quote is highlighted when it lies inside one run
+    of changed or unchanged words. Labels carry the Side; colour never does
+    alone."""
+    candidates = [h for h in hunks if not spacing_only(h["removed"], h["added"])]
+    if not candidates:
+        return None
+    hunk = max(
+        candidates,
+        key=lambda h: abs(len(_plain(h["added"])) - len(_plain(h["removed"])))
+        + sum(len(text) for kind, text in _segments(h) if kind),
+    )
+    segments = _segments(hunk)
+    if len(segments) == 1:
+        # Nothing to compare word by word: name the Side once, in words,
+        # instead of underlining or striking a whole paragraph.
+        kind, text = segments[0]
+        label = "Removed" if kind == "del" else "Now reads" if hunk["removed"] else "Added"
+        if len(text) > EXCERPT_CLIP:
+            text = text[: text.rfind(" ", 0, EXCERPT_CLIP)].rstrip() + " …"
+        return Markup('<b class="side">{}</b> ').format(label) + Markup(_highlight(text, quotes))
+    # After the last changed word, finish the sentence and stop.
+    if len(segments) > 1 and not segments[-1][0]:
+        tail = segments[-1][1]
+        end = re.search(r"[.;:!?](?=\s|$)", tail)
+        segments[-1] = ("", tail[: end.end()] if end else tail)
+    out: list[str] = []
+    left = EXCERPT_CLIP
+    for index, (kind, text) in enumerate(segments):
+        if index == 0 and not kind and len(text) > EXCERPT_LEAD:
+            cut = text.find(" ", len(text) - EXCERPT_LEAD)
+            text = "… " + text[cut + 1 if cut >= 0 else len(text) - EXCERPT_LEAD :]
+        clipped = len(text) > left
+        if clipped:
+            cut = text.rfind(" ", 0, left)
+            text = text[: cut if cut > 0 else left].rstrip()
+        left -= len(text)
+        safe = _highlight(text, quotes)
+        if kind:
+            core = safe.strip()
+            before, after = safe[: len(safe) - len(safe.lstrip())], safe[len(safe.rstrip()) :]
+            label = "Added:" if kind == "ins" else "Removed:"
+            safe = f'{before}<{kind}><span class="sr">{label} </span>{core}</{kind}>{after}'
+            # Old words then new words need a space the text never had.
+            if kind == "del" and not after and segments[index + 1 : index + 2]:
+                safe += "" if re.match(r"[\s.,;:!?)]", segments[index + 1][1]) else " "
+        out.append(safe)
+        if clipped or left <= 0:
+            out.append(" …")
+            break
+    return Markup("".join(out)) if out else None
+
+
+def _highlight(text: str, quotes: Sequence[str]) -> str:
+    """Escaped text with each quote marked. A quote may end in the full stop
+    that follows the changed words, so its last punctuation is optional; marks
+    a character or two apart read as one."""
+    safe = str(escape(text))
+    for quote in quotes:
+        cited = str(escape(quote.rstrip(" .,;:")))
+        safe = safe.replace(cited, f'<mark class="q">{cited}</mark>')
+    return re.sub(r'</mark>([^<>]{1,3})<mark class="q">', r"\1", safe)
+
+
+def _logo(slug: str) -> str | None:
+    return f"/static/logos/{slug}.webp" if (LOGOS_DIR / f"{slug}.webp").is_file() else None
 
 
 # Context lines locate a passage in the document (often a heading); they are
@@ -362,8 +513,8 @@ def _coverage_note(record: dict[str, Any]) -> str | None:
     covered, total = coverage.get("covered_hunks"), coverage.get("total_hunks")
     if isinstance(covered, int) and isinstance(total, int) and covered < total:
         return (
-            f"This summary covers {covered} of {total} changed passages; "
-            "the remaining passages appear below without a summary claim."
+            f"The summary covers {covered} of {total} changed passages. "
+            "These are the rest."
         )
     return None
 
@@ -390,9 +541,11 @@ def _change_view(record: dict[str, Any]) -> dict[str, Any]:
         "company": record["company"],
         "company_url": f"/companies/{record['company']}/",
         "company_name": record["company_name"],
+        "logo": _logo(record["company"]),
         "doc_title": title,
         "headline": f"{record['company_name']} changed its {title}",
         "date": date,
+        "date_long": long_date(date),
         "detected_at": record["detected_at"],
         "commit": record["commit"][:7],
         "commit_url": f"{REPO_URL}/commit/{record['commit']}",
@@ -403,8 +556,11 @@ def _change_view(record: dict[str, Any]) -> dict[str, Any]:
         "hunk_count": total,
         "passages": _plural(total, "passage"),
         "unchanged": _unchanged_text(materiality["similarity_badge"]),
-        "effective_date": _effective_date(materiality["effective_date_change"]),
-        "effective_date_fact": _effective_date(materiality["effective_date_change"], fact=True),
+        "date_sentence": _date_sentence(materiality["effective_date_change"]),
+        # Only the policy's date line moved: the sentence above is the whole
+        # change, so the lists show nothing else.
+        "only_date": materiality["reason"] == "effective_date_change" and total == 1,
+        "excerpt": None if claims else excerpt(record["hunks"]),
         "claims": claims,
         "first_claim": claims[0]["text"] if claims else None,
         "coverage_note": _coverage_note(record),
@@ -428,6 +584,7 @@ def _company_views(
             "slug": entry["slug"],
             "name": entry["name"],
             "url": f"/companies/{entry['slug']}/",
+            "logo": _logo(entry["slug"]),
             "doc_urls": dict(entry["policy_urls"]),
             "records": [],
         }
@@ -438,6 +595,7 @@ def _company_views(
                 "slug": record["company"],
                 "name": record["company_name"],
                 "url": f"/companies/{record['company']}/",
+                "logo": _logo(record["company"]),
                 "doc_urls": {},
                 "records": [],
             },
@@ -456,16 +614,57 @@ def _company_views(
                 "source_url": url,
                 "source_host": urlsplit(url).netloc or url,
                 "last_changed": last_changed.get(doc),
+                "last_changed_long": long_date(last_changed[doc]) if doc in last_changed else None,
             }
             for doc, url in sorted(company["doc_urls"].items())
         ]
         company["doc_list"] = ", ".join(doc["title"] for doc in company["docs"])
         company["change_count"] = len(company["records"])
+        latest = max(last_changed.values(), default=None)
+        company["latest"] = latest
+        company["latest_short"] = short_date(latest) if latest else None
         company["summary"] = (
             f"{_plural(len(company['docs']), 'document')} watched. "
             f"{_plural(company['change_count'], 'material change')} on record."
         )
     return [companies[slug] for slug in sorted(companies)]
+
+
+def _by_day(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Consecutive changes found on the same day, under one date."""
+    return [
+        {"date": date, "date_short": short_date(date), "changes": list(group)}
+        for date, group in itertools.groupby(items, key=lambda item: item["date"])
+    ]
+
+
+def _newest_per_document(changes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The home list: each Document once, at its newest change, with how many
+    earlier ones its Company page holds. One policy that changes every other
+    day must not push everyone else off the page."""
+    newest: dict[tuple[str, str], dict[str, Any]] = {}
+    for change in changes:
+        key = (change["company"], change["doc_title"])
+        if key in newest:
+            newest[key]["earlier"] += 1
+        else:
+            newest[key] = {**change, "earlier": 0}
+    return list(newest.values())
+
+
+def _example(
+    changes: list[dict[str, Any]], published: list[dict[str, Any]]
+) -> dict[str, Any] | None:
+    """The Claim named by :data:`EXAMPLE` beside a redline of the Hunk it
+    cites, its quotes highlighted."""
+    record_id, number = EXAMPLE
+    for change, record in zip(changes, published):
+        if change["id"] == record_id and len(change["claims"]) >= number:
+            citations = record["summary"]["bullets"][number - 1]["citations"]
+            cited = [h for h in record["hunks"] if h["id"] == citations[0]["hunk"]]
+            words = excerpt(cited, [c["quote"] for c in citations])
+            return {"change": change, "claim": change["claims"][number - 1], "words": words}
+    return None
 
 
 # --------------------------------------------------------------------------
@@ -536,10 +735,13 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
         # The footer's "generated" moment is the newest record's date —
         # never the wall clock (deterministic rebuilds).
         "latest": published[0]["detected_at"][:10] if published else None,
+        "latest_long": long_date(published[0]["detected_at"]) if published else None,
         # What is watched, counted from the catalog; since a fixed date.
         "documents": sum(len(entry["policy_urls"]) for entry in catalog),
         "catalog_companies": len(catalog),
         "watch_since": WATCH_SINCE,
+        "watch_since_long": long_date(WATCH_SINCE),
+        "repo_url": REPO_URL,
     }
 
     env = Environment(
@@ -581,6 +783,7 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
                 # current page; descendants mark section membership instead.
                 "is_changes_index": relpath == "changes/index.html",
                 "is_companies_index": relpath == "companies/index.html",
+                "is_about": relpath == "about/index.html",
             },
             **context,
         )
@@ -594,52 +797,64 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
 
-    # static/ ships whole: the two stylesheets and the self-hosted Literata
-    # (SIL OFL 1.1). No font is ever requested from a third party.
+    # static/ ships whole: the two stylesheets, the self-hosted fonts (SIL OFL
+    # 1.1) and the Company icons. Nothing is requested from a third party.
     shutil.copytree(STATIC_DIR, out_dir / "static")
 
+    home = _newest_per_document(changes)
+    watched = [c for c in by_name if c["slug"] in catalog_slugs]
     write_page(
         "index.html",
         "home.html",
-        title="inplain.ai — the record of policy changes",
+        title="inplain.ai: policy changes in plain English",
         description=(
-            "What changed in the privacy policies and terms of well-known "
-            "companies: the changed passages, a cited summary, and a link "
-            "to the source."
+            f"inplain.ai checks the privacy policies and terms of {len(catalog)} "
+            "companies every day and explains each change in plain English, next "
+            "to the exact words."
         ),
-        share={"title": "inplain.ai — the record of policy changes"},
         site=site,
-        items=changes[:FEED_LIMIT],
-        more=len(changes) > FEED_LIMIT,
-        watched=[c for c in by_name if c["slug"] in catalog_slugs],
+        days=_by_day(home[:HOME_LIMIT]),
+        example=_example(changes, published),
+        watched=watched,
+    )
+    write_page(
+        "about/index.html",
+        "about.html",
+        title="How inplain.ai works",
+        description=(
+            "How inplain.ai finds policy changes, who writes the summaries, how "
+            "each one is checked, and what the site doesn't do."
+        ),
+        nav="about",
+        site=site,
     )
     write_page(
         "404.html",
         "404.html",
-        title="Page not found · inplain.ai",
+        title="Page not found | inplain.ai",
         description="This page does not exist on inplain.ai.",
         site=site,
     )
     write_page(
         "changes/index.html",
         "changes_index.html",
-        title="All changes · inplain.ai",
+        title="All changes | inplain.ai",
         description=(
-            "Every material change to a watched privacy policy or terms "
-            "of service, newest first, with the evidence."
+            "Every change inplain.ai has found in the privacy policies and "
+            "terms it checks, newest first."
         ),
         nav="changes",
         site=site,
-        items=changes,
+        days=_by_day(changes),
         companies_with_changes=[c for c in by_name if c["change_count"]],
     )
     write_page(
         "companies/index.html",
         "companies_index.html",
-        title="Companies · inplain.ai",
+        title="Companies | inplain.ai",
         description=(
             f"The {len(companies)} companies whose privacy policies and "
-            "terms of service inplain.ai watches."
+            "terms inplain.ai checks every day."
         ),
         nav="companies",
         site=site,
@@ -647,22 +862,20 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
     )
     for change in changes:
         description = (
-            f"{change['headline']} on {change['date']}: "
-            f"{change['passages']} changed, "
-            "with citations and a link to the source."
+            f"{change['headline']}. inplain.ai found the change on "
+            f"{change['date_long']}: {change['passages']} changed."
         )
         write_page(
             f"changes/{change['id']}/index.html",
             "change.html",
             title=(
-                f"{change['company_name']} {change['doc_title']} — "
-                f"change of {change['date']} · inplain.ai"
+                f"{change['headline']}, {change['date_long']} ({change['commit']}) | inplain.ai"
             ),
             nav="changes",
             description=description,
             share={
                 "type": "article",
-                "title": f"{change['headline']} ({change['date']})",
+                "title": f"{change['headline']} ({change['date_long']})",
                 # The first Claim is what a share card should say; a
                 # summary-less record falls back to the plain facts.
                 "description": change["first_claim"] or description,
@@ -675,7 +888,7 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
         write_page(
             f"companies/{company['slug']}/index.html",
             "company.html",
-            title=f"{company['name']} — tracked policies · inplain.ai",
+            title=f"{company['name']} policy changes | inplain.ai",
             description=(
                 f"How {company['name']}'s watched policy documents have "
                 f"changed: {company['summary']}"
@@ -687,7 +900,7 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
             },
             site=site,
             company=company,
-            items=items_by_company[company["slug"]],
+            days=_by_day(items_by_company[company["slug"]]),
         )
 
     # The feeds are part of the site build (AC-8): same publish filter,

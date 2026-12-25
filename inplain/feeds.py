@@ -23,7 +23,7 @@ Load-bearing decisions:
 * **A feed is a notification; the page is the record.** An entry carries the
   change title, the date, the summary bullet text, and the link to the change
   page — never the hunks. A material change whose summary did not validate
-  still gets an entry with an honest "no validated summary" line (the same
+  still gets an entry with a line saying so (the same
   stance as the change page).
 * **Escaping is structural.** Feeds are built with ``xml.etree.ElementTree``,
   so attacker-steerable text (bullet text derives from tracked policy
@@ -49,7 +49,7 @@ from typing import Any
 
 from . import REPO_ROOT, schema, setup_cli_logging
 from .schema import SchemaError, load_catalog
-from .site import SITE_URL, doc_title
+from .site import SITE_URL, doc_title, long_date
 
 log = logging.getLogger("inplain.feeds")
 
@@ -66,8 +66,8 @@ TAG_AUTHORITY = "inplain.ai"
 TAG_DATE = "2026-08-19"
 
 AUTHOR_NAME = "inplain.ai"
-GLOBAL_FEED_TITLE = "inplain.ai — material policy changes"
-SUBTITLE = "What changed, why it matters, and the evidence."
+GLOBAL_FEED_TITLE = "inplain.ai: every policy change"
+SUBTITLE = "Changes to the privacy policies and terms of companies you use, explained."
 
 # A feed is a window, not the archive; readers keep what they already saw and
 # the full history lives at /changes/. Applies to the global feed and (for
@@ -79,9 +79,8 @@ FEED_ENTRY_LIMIT = 50
 EMPTY_FEED_UPDATED = "1970-01-01T00:00:00Z"
 
 NO_SUMMARY_TEXT = (
-    "No validated summary yet for this change. Every claim we publish must "
-    "cite the changed text verbatim; none validated here. The change page "
-    "carries the changed passages in full."
+    "We don't have a summary of this change yet. The page shows every passage "
+    "that changed."
 )
 
 
@@ -95,7 +94,7 @@ def feed_tag_id(name: str) -> str:
 
 
 def company_feed_title(name: str) -> str:
-    return f"{name} — material policy changes · inplain.ai"
+    return f"{name} policy changes | inplain.ai"
 
 
 def feed_companies(
@@ -133,7 +132,7 @@ def _entry_text(record: dict[str, Any]) -> str:
 
 def _append_entry(feed: ET.Element, record: dict[str, Any]) -> None:
     date = record["detected_at"][:10]
-    title = f"{record['company_name']} changed its {doc_title(record['doc'])} — {date}"
+    title = f"{record['company_name']} changed its {doc_title(record['doc'])}, {long_date(date)}"
     entry = _el(feed, "entry")
     _el(entry, "id", entry_id(record["id"]))
     _el(entry, "title", title, type="text")

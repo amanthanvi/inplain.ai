@@ -25,7 +25,7 @@ from inplain.feeds import (
     SITE_URL,
     entry_id,
 )
-from inplain.site import build_site
+from inplain.site import build_site, long_date
 
 from .test_site import (
     CATALOG,
@@ -214,7 +214,7 @@ def test_global_feed_order_and_links(built: SimpleNamespace) -> None:
         record = built.records[key]
         assert entry.updated == record["detected_at"]
         assert record["company_name"] in entry.title
-        assert record["detected_at"][:10] in entry.title
+        assert long_date(record["detected_at"]) in entry.title
 
 
 def test_company_feeds_carry_only_their_company(built: SimpleNamespace) -> None:
@@ -253,7 +253,7 @@ def test_unsummarised_material_change_gets_an_honest_entry(
     entries = {e.link: e for e in parse(built, "feed.xml").entries}
     injection = entries[f"{SITE_URL}/changes/{built.records['injection']['id']}/"]
     assert injection.title and injection.updated  # title/date/link all present
-    assert "No validated summary yet" in injection.content[0].value
+    assert "We don't have a summary" in injection.content[0].value
     assert injection.content[0].value == NO_SUMMARY_TEXT
 
 

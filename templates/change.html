@@ -1,65 +1,86 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
+{#- Every section below shares one grid: our words on the left, the policy's
+    own words on the right. -#}
 {% block main %}
-<article>
-<header class="record-head">
-<p class="crumb"><a href="{{ change.company_url }}">{{ change.company_name }}</a> · {{ change.doc_title }} · detected <time datetime="{{ change.date }}">{{ change.date }}</time></p>
-<h1>{{ change.headline }}</h1>
-<dl class="facts">
-<dt>Compared</dt>
-<dd>the version seen on <span class="date">{{ change.date }}</span> against the previous version (commits <a class="sha" href="{{ change.parent_commit_url }}" rel="external">{{ change.parent_commit }}</a> → <a class="sha" href="{{ change.commit_url }}" rel="external">{{ change.commit }}</a>)</dd>
-<dt>Passages changed</dt>
-<dd>{{ change.hunk_count }}, {{ change.unchanged }}</dd>
-<dt>Characters</dt>
-<dd>{% if change.added_chars != "0" %}<span class="plus">+{{ change.added_chars }}</span> added{% endif %}{% if change.added_chars != "0" and change.removed_chars != "0" %}, {% endif %}{% if change.removed_chars != "0" %}<span class="minus">−{{ change.removed_chars }}</span> removed{% endif %}</dd>
-{%- if change.effective_date_fact %}
-<dt>Effective date</dt>
-<dd class="effdate">{{ change.effective_date_fact }}</dd>
-{%- endif %}
-<dt>Source</dt>
-<dd><a href="{{ change.source_url }}" rel="external">{{ change.source_host }}</a>, linked, not republished</dd>
-</dl>
+<article class="record">
+<header class="page-head">
+<p class="crumb"><a href="/changes/">Changes</a> <span aria-hidden="true">/</span> <a href="{{ change.company_url }}">{{ change.company_name }}</a></p>
+<div class="title">{{ m.logo(change.company_name, change.logo, "lg") }}<h1>{{ change.headline }}</h1></div>
+<p class="lede">We found this change on <time datetime="{{ change.date }}">{{ change.date_long }}</time>.
+{%- if change.date_sentence %} {{ change.date_sentence }}{% endif %}</p>
+<p class="actions"><a class="button" href="{{ change.source_url }}" rel="external">Read the full policy on {{ change.source_host | replace("www.", "") }}</a></p>
 </header>
 {%- if change.claims %}
-<h2>What changed, with the evidence</h2>
-<p class="legend">{{ change.claims | length }} claim{{ "s" if change.claims | length != 1 else "" }}, each followed by the passage it cites. The cited words are highlighted.{% if change.has_marks %} Inside a replaced passage, struck words were removed and underlined words were added.{% endif %}</p>
+<div class="pair pair-head">
+<div>
+<h2>What changed</h2>
+<p>Written by AI. Every point has to quote the policy word for word, or we leave it out.</p>
+</div>
+<div>
+<h2>The exact words</h2>
+{{ m.legend(true, change.has_marks) }}
+</div>
+</div>
 <ol class="claims" role="list">
 {%- for claim in change.claims %}
-<li class="claim" id="{{ claim.id }}">
+<li class="claim pair" id="{{ claim.id }}">
 <p class="claim-text">{{ claim.text }}</p>
 <div class="evidence">
 {%- for h in claim.evidence %}
 {{ m.hunk(h) }}
 {%- endfor %}
 {%- for ref in claim.elsewhere %}
-<p class="see">Evidence: <a href="#{{ ref.hunk.id }}">passage {{ ref.hunk.number }}</a>, shown under claim {{ ref.claim }}.</p>
+<p class="see">This point quotes <a href="#{{ ref.hunk.id }}">passage {{ ref.hunk.number }}</a>, shown with point {{ ref.claim }}.</p>
 {%- endfor %}
 </div>
 </li>
 {%- endfor %}
 </ol>
-{%- if change.coverage_note %}
-<p class="legend">{{ change.coverage_note }}</p>
-{%- endif %}
 {%- if change.rest %}
+<div class="pair">
+<div class="aside-text">
 <h2>The other {{ change.rest | length }} changed passage{{ "s" if change.rest | length != 1 else "" }}</h2>
-<p class="legend">In document order. No claim in the summary cites {{ "these" if change.rest | length != 1 else "this one" }}.</p>
+{%- if change.coverage_note %}
+<p>{{ change.coverage_note }}</p>
+{%- else %}
+<p>The summary doesn't mention {{ "these" if change.rest | length != 1 else "this one" }}.</p>
+{%- endif %}
+</div>
+<div class="evidence">
 {%- for h in change.rest %}
 {{ m.hunk(h) }}
 {%- endfor %}
+</div>
+</div>
 {%- endif %}
 {%- else %}
-<h2>The changed passages</h2>
-<p>No validated summary is available for this change. Every claim we publish
-must cite the changed text verbatim; none validated here. The changed passages
-below, in document order, are the complete record.</p>
-{%- if change.has_marks %}
-<p class="legend">Inside a replaced passage, struck words were removed and underlined words were added.</p>
-{%- endif %}
+<div class="pair">
+<div class="aside-text">
+<h2>The exact words</h2>
+<p>We don't have a summary of this change yet. This is every passage that changed.</p>
+{{ m.legend(false, change.has_marks) }}
+</div>
+<div class="evidence">
 {%- for h in change.hunks %}
 {{ m.hunk(h) }}
 {%- endfor %}
+</div>
+</div>
 {%- endif %}
-<p class="source">We publish the changed passages only, never the full document. The full {{ change.doc_title }} is at <a href="{{ change.source_url }}" rel="external">{{ change.source_host }}</a>.</p>
+<div class="pair">
+<div class="aside-text">
+<h2>About this record</h2>
+<p>We publish only the passages that changed. Both versions are on GitHub, so anyone can check the comparison.</p>
+</div>
+<dl class="facts">
+<dt>Versions compared</dt>
+<dd><a class="sha" href="{{ change.parent_commit_url }}" rel="external">{{ change.parent_commit }}</a> (before) and <a class="sha" href="{{ change.commit_url }}" rel="external">{{ change.commit }}</a> (after)</dd>
+<dt>Size of the change</dt>
+<dd>{{ change.passages }}. {% if change.added_chars != "0" %}<span class="plus">+{{ change.added_chars }}</span> characters added{% endif %}{% if change.added_chars != "0" and change.removed_chars != "0" %}, {% endif %}{% if change.removed_chars != "0" %}<span class="minus">−{{ change.removed_chars }}</span> removed{% endif %}.</dd>
+<dt>Left as it was</dt>
+<dd>{{ change.unchanged }}</dd>
+</dl>
+</div>
 </article>
 {% endblock %}

@@ -1,31 +1,26 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block main %}
+<div class="page-head">
 <h1>All changes</h1>
-{%- if items %}
-<p class="lede">Every material change on record, newest first.
-{{ site.published }} change{{ "s" if site.published != 1 else "" }} from
-{{ companies_with_changes | length }} compan{{ "ies" if companies_with_changes | length != 1 else "y" }}.</p>
+{%- if days %}
+<p class="lede">{{ site.published }} change{{ "s" if site.published != 1 else "" }} at
+{{ companies_with_changes | length }} compan{{ "ies" if companies_with_changes | length != 1 else "y" }}
+since <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>, newest first.</p>
+</div>
+<div class="with-aside">
+<div>
+{{ m.day_list(days, level=2) }}
+</div>
 <nav aria-label="Filter by company">
-<table>
-<caption class="sr">Changes on record by company</caption>
-<thead><tr><th scope="col">Company</th><th scope="col" class="num">Changes</th></tr></thead>
-<tbody>
-{%- for company in companies_with_changes %}
-<tr><th scope="row"><a href="{{ company.url }}">{{ company.name }}</a></th><td class="num">{{ company.change_count }}</td></tr>
-{%- endfor %}
-</tbody>
-</table>
+<h2>By company</h2>
+{{ m.company_links(companies_with_changes, counts=true) }}
 </nav>
-<h2 class="list-h">Newest first</h2>
-<ol class="entries">
-{%- for item in items %}
-{{ m.entry(item, level=3) }}
-{%- endfor %}
-</ol>
+</div>
 {%- else %}
-<p class="lede">No material changes recorded yet. The
-<a href="/companies/">watched companies</a> are read once a day; the first
-change appears here and in the <a href="/feed.xml">Atom feed</a>.</p>
+<p class="lede">Nothing has changed yet. We read the
+<a href="/companies/">companies' policies</a> once a day, and the first change
+will appear here and in the <a href="/feed.xml">RSS feed</a>.</p>
+</div>
 {%- endif %}
 {% endblock %}

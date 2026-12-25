@@ -246,6 +246,7 @@ def test_report_and_surfaces(built: SimpleNamespace) -> None:
     for key in ("negation", "effdate", "wholesale", "injection", "script"):
         expected.add(f"changes/{built.records[key]['id']}/index.html")
     expected |= {"companies/example/index.html", "companies/other/index.html"}
+    expected.add("about/index.html")
     assert set(built.pages) == expected
     assert built.report.pages == len(expected)
 
@@ -257,13 +258,13 @@ def test_stylesheets_copied_byte_identical(built: SimpleNamespace) -> None:
         ).read_bytes()
 
 
-def test_literata_is_self_hosted(built: SimpleNamespace) -> None:
-    """The typeface ships with the site: both Literata files land in
+def test_typefaces_are_self_hosted(built: SimpleNamespace) -> None:
+    """The typefaces ship with the site: both files land in
     _site/static/fonts/, byte-identical, and no page or stylesheet asks a
     third party for a font."""
     fonts = sorted(p.name for p in (built.out / "static" / "fonts").iterdir())
     # The OFL travels with the font files it licenses.
-    assert fonts == ["Literata-italic-latin.woff2", "Literata-latin.woff2", "OFL.txt"]
+    assert fonts == ["Literata-latin.woff2", "OFL.txt", "PublicSans-latin.woff2"]
     for name in fonts:
         assert (built.out / "static" / "fonts" / name).read_bytes() == (
             site.STATIC_DIR / "fonts" / name
@@ -271,8 +272,24 @@ def test_literata_is_self_hosted(built: SimpleNamespace) -> None:
     tokens = (built.out / "static" / "tokens.css").read_text(encoding="utf-8")
     assert "font-display: swap" in tokens
     assert 'url("/static/fonts/Literata-latin.woff2")' in tokens
+    assert 'url("/static/fonts/PublicSans-latin.woff2")' in tokens
     for path, html in built.pages.items():
         assert "fonts.googleapis" not in html and "fonts.gstatic" not in html, path
+
+
+def test_every_catalog_company_has_a_self_hosted_icon() -> None:
+    """Each watched Company ships its own icon; adding one to the catalog
+    without an icon fails here rather than showing a bare initial."""
+    slugs = {entry["slug"] for entry in schema.load_catalog(site.REPO_ROOT / "catalog.json")}
+    assert slugs <= {path.stem for path in site.LOGOS_DIR.glob("*.webp")}
+
+
+def test_images_are_local_decorative_and_optional(built: SimpleNamespace) -> None:
+    for path, html in built.pages.items():
+        for tag in re.findall(r"<img [^>]*>", html):
+            assert 'src="/static/logos/' in tag and 'alt=""' in tag, (path, tag)
+    # The fixture's Companies have no icon: their initial stands in.
+    assert '<span class="logo logo-sm" aria-hidden="true">E</span>' in built.pages["index.html"]
 
 
 # --------------------------------------------- suppression and content policy
@@ -306,7 +323,7 @@ def test_published_filters_and_sorts(built: SimpleNamespace) -> None:
 
 
 def claim_block(html: str, number: int) -> str:
-    start = html.index(f'<li class="claim" id="claim-{number}">')
+    start = html.index(f'<li class="claim pair" id="claim-{number}">')
     return html[start : html.index("</li>", start)]
 
 
@@ -350,16 +367,14 @@ def test_change_view_header_and_facts(built: SimpleNamespace) -> None:
     assert "<h1>Example changed its Privacy Policy</h1>" in html
     assert '<dl class="facts">' in html
     assert "97% of the text unchanged" in html  # similarity 0.97, as prose
-    # Versions for the reader; the commits as the evidence trail.
-    assert "the version seen on" in html and "against the previous version" in html
     assert "snapshot" not in html.lower()
+    # The commits are the evidence trail, old then new.
     commit = f"{site.REPO_URL}/commit/"
-    # Old → new, the same direction as the effective-date line.
     assert (
-        f'(commits <a class="sha" href="{commit}{sha("f")}" rel="external">fffffff</a>'
-        f' → <a class="sha" href="{commit}{sha("a")}" rel="external">aaaaaaa</a>)'
+        f'<a class="sha" href="{commit}{sha("f")}" rel="external">fffffff</a> (before) and '
+        f'<a class="sha" href="{commit}{sha("a")}" rel="external">aaaaaaa</a> (after)'
     ) in html
-    assert '<time datetime="2026-05-01">2026-05-01</time>' in html
+    assert 'We found this change on <time datetime="2026-05-01">May 1, 2026</time>.' in html
     assert 'href="https://example.test/privacy"' in html  # source link
 
 
@@ -368,23 +383,30 @@ def test_zero_side_is_omitted_from_the_counts(built: SimpleNamespace) -> None:
     added = built.records["script"]["materiality"]["added_chars"]
     for path, html in built.pages.items():
         assert "−0 " not in html and "−0<" not in html, path
-    assert f"+{added}</span> characters added" in built.pages["index.html"]
     page = change_page(built, "script")
-    assert f"+{added}</span> added</dd>" in page
+    assert f"+{added}</span> characters added.</dd>" in page
     # Both sides present: both shown.
-    assert "</span> / <span class=\"minus\">" in built.pages["index.html"]
+    assert re.search(r"characters added, <span class=\"minus\">−\d+</span> removed\.</dd>",
+                     change_page(built, "negation"))
 
 
 def test_effective_date_change_is_surfaced(built: SimpleNamespace) -> None:
     html = change_page(built, "effdate")
-    date = '<span class="date">{}</span>'.format
-    assert "<dt>Effective date</dt>" in html
-    assert f"changed from {date('2025-01-01')} to {date('2026-03-15')}" in html
-    # …and in the lists of entries, where the date change is the news.
     assert (
-        f"Effective date changed: {date('2025-01-01')} → {date('2026-03-15')}"
-        in built.pages["index.html"]
-    )
+        'The date on the policy changed from <time datetime="2025-01-01">January 1, 2025</time> '
+        'to <time datetime="2026-03-15">March 15, 2026</time>.'
+    ) in html
+
+
+@pytest.mark.parametrize(
+    ("change", "said"),
+    [
+        ({"from": None, "to": "2026-03-15"}, "now carries the date"),
+        ({"from": "2025-01-01", "to": None}, "no longer carries a date"),
+    ],
+)
+def test_effective_date_added_or_removed_reads_as_a_sentence(change: dict, said: str) -> None:
+    assert said in site._date_sentence(change)
 
 
 def test_hunk_cited_several_times_renders_once(built: SimpleNamespace) -> None:
@@ -425,12 +447,12 @@ def test_partial_coverage_note(built: SimpleNamespace) -> None:
     html = change_page(built, "wholesale")
     assert "covers 3 of 6 changed passages" in html
     # Full coverage renders no note.
-    assert "changed passages;" not in change_page(built, "negation")
+    assert "The summary covers" not in change_page(built, "negation")
 
 
 def test_missing_summary_renders_honest_state(built: SimpleNamespace) -> None:
     html = change_page(built, "injection")
-    assert "No validated summary is available for this change" in html
+    assert "We don't have a summary of this change yet." in html
     assert 'class="claims"' not in html
     assert '<mark class="q">' not in html
 
@@ -558,16 +580,80 @@ def test_marks_never_enter_the_text_a_citation_validates_against(
 
 
 def test_home_is_the_change_feed(built: SimpleNamespace) -> None:
+    """Each Document once, at its newest change, newest first; its earlier
+    changes are counted and linked on the Company's page."""
     html = built.pages["index.html"]
-    for key in ("negation", "effdate", "wholesale", "injection", "script"):
-        assert f"/changes/{built.records[key]['id']}/" in html
-    # Dates and summary bullets appear in the feed.
-    assert '<time datetime="2026-05-01">2026-05-01</time>' in html
-    assert "narrower promise about" in html  # negation bullet text
-    # Newest first.
-    assert html.index(built.records["script"]["id"]) < html.index(
-        built.records["negation"]["id"]
+    newest: dict[tuple[str, str], dict] = {}
+    material = [r for k, r in built.records.items() if k != "suppressed"]
+    for record in sorted(material, key=lambda r: r["detected_at"], reverse=True):
+        newest.setdefault((record["company"], record["doc"]), record)
+    shown = re.findall(r'<h3><a href="/changes/([^"]+)/">', html)
+    assert shown == [record["id"] for record in newest.values()]
+    earlier = len(material) - len(newest)
+    counted = re.findall(r'<a href="/companies/example/">(\d+) earlier changes?</a>', html)
+    assert sum(map(int, counted)) == earlier > 0
+    assert '<time datetime="2026-08-05">Aug 5, 2026</time>' in html
+    assert f'href="/changes/">See all {len(material)} changes</a>' in html
+
+
+def test_a_change_without_a_summary_shows_its_own_words(built: SimpleNamespace) -> None:
+    """The lists never fall back to "Company changed its Policy": with no
+    Claim to show, the row carries the policy's words, escaped."""
+    html = built.pages["changes/index.html"]
+    assert '<b class="side">Added</b> We embed &lt;script&gt;' in html
+    assert "narrower promise about" in html  # a Claim, where there is one
+
+
+def hunk(removed: list[str], added: list[str]) -> dict:
+    return {"removed": removed, "added": added}
+
+
+def test_excerpt_is_a_labelled_redline() -> None:
+    words = site.excerpt([hunk(["Kept for twelve months. Then deleted."],
+                               ["Kept for twenty-four months. Then deleted."])])
+    assert words == (
+        'Kept for <del><span class="sr">Removed: </span>twelve</del> '
+        '<ins><span class="sr">Added: </span>twenty-four</ins> months.'
     )
+
+
+def test_excerpt_clips_long_text_and_picks_the_larger_change() -> None:
+    small = hunk(["We store data in Ohio."], ["We store data in Utah."])
+    large = hunk([], ["| New | " + "clause " * 80])
+    words = site.excerpt([small, large])
+    assert words.startswith('<b class="side">Added</b> New clause')
+    assert words.endswith(" …") and len(words) < 2 * site.EXCERPT_CLIP
+
+
+def test_excerpt_names_a_rewrite_and_a_removal() -> None:
+    old = "Our partners may contact you by post about offers they believe suit you best. " * 3
+    new = "Data stays inside this app. " * 8
+    assert site.excerpt([hunk([old], [new])]).startswith('<b class="side">Now reads</b> Data stays')
+    assert site.excerpt([hunk([old], [])]).startswith('<b class="side">Removed</b> Our partners')
+    assert site.excerpt([SPACING_HUNK]) is None
+
+
+def test_the_worked_example_shows_a_claim_beside_the_words_it_quotes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, built: SimpleNamespace
+) -> None:
+    assert 'class="example"' not in built.pages["index.html"]  # record absent: no example
+    record = json.loads(json.dumps(built.records["negation"]))
+    quote = "for their own direct marketing purposes without your consent"
+    record["summary"]["bullets"][0]["citations"] = [{"hunk": "h1", "side": "added", "quote": quote}]
+    monkeypatch.setattr(site, "EXAMPLE", (record["id"], 1))
+    build_one(tmp_path, record)
+    html = (tmp_path / "_site" / "index.html").read_text(encoding="utf-8")
+    figure = html[html.index('class="example"') : html.index("</figure>")]
+    assert htmllib.escape(record["summary"]["bullets"][0]["text"], quote=False)[:40] in figure
+    assert f'<mark class="q">{quote}</mark></ins>' in figure
+    assert f'href="/changes/{record["id"]}/#claim-1"' in figure
+
+
+def test_about_page_says_who_writes_and_what_is_checked(built: SimpleNamespace) -> None:
+    html = built.pages["about/index.html"]
+    assert "An AI model explains the change" in html
+    assert "None of this is legal advice." in html
+    assert f'href="{site.REPO_URL}/issues"' in html
 
 
 def test_changes_index_lists_everything_with_company_filter_links(
@@ -593,8 +679,9 @@ def test_company_page_documents_and_history(built: SimpleNamespace) -> None:
         assert built.records[key]["id"] in html
     assert built.records["script"]["id"] not in html  # other company's change
     counts = built.pages["companies/index.html"]
-    assert re.search(r'href="/companies/example/">Example</a></th>\s*<td>.*?</td>\s*<td class="num">4</td>', counts)
-    assert re.search(r'href="/companies/other/">Other Co</a></th>\s*<td>.*?</td>\s*<td class="num">1</td>', counts)
+    for slug, name, count in (("example", "Example", 4), ("other", "Other Co", 1)):
+        row = counts[counts.index(f'href="/companies/{slug}/">{name}</a>') :]
+        assert f'<td class="num">{count}</td>' in row[: row.index("</tr>")]
 
 
 # ------------------------------------------------------- static, a11y, links
@@ -693,7 +780,8 @@ def test_rebuild_is_byte_identical(built: SimpleNamespace) -> None:
 def test_no_wall_clock_in_pages(built: SimpleNamespace) -> None:
     """Any 'generated' moment comes from the newest change record."""
     html = built.pages["index.html"]
-    assert "latest 2026-08-05" in html  # the newest record's detected_at date
+    # the newest record's detected_at date
+    assert 'Last change found <time datetime="2026-08-05">August 5, 2026</time>' in html
 
 
 # ---------------------------------------------------------------------- CLI
@@ -831,10 +919,8 @@ def test_empty_home_is_the_watch_record(tmp_path: Path) -> None:
         out_dir=tmp_path / "_site",
     )
     html = (tmp_path / "_site" / "index.html").read_text(encoding="utf-8")
-    assert "Watching 2 documents from 2 companies" in html
+    assert "We've checked 2 documents from\n2 companies once a day since" in html
     assert f'<time datetime="{site.WATCH_SINCE}">' in html
     assert 'href="/feed.xml"' in html.split("<main", 1)[1]
-    assert "nothing is backfilled" in html
-    # The watched Documents, listed by Company.
-    assert 'href="/companies/example/">Example</a>' in html
-    assert "Privacy Policy" in html and "Terms of Service" in html
+    # The watched Companies.
+    assert 'href="/companies/example/"' in html and "<span>Example</span>" in html

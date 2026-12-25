@@ -27,6 +27,9 @@ templates/                   # site templates (if any)
 static/
   tokens.css                 # D1: the token layer — ALL raw values live here
   site.css                   # semantic CSS, var(--*) references only
+  fonts/                     # Public Sans (ours), Literata (the policy's words)
+  logos/<slug>.webp          # each Company's own site icon, 96px, self-hosted;
+                             #   a catalog entry without one fails a test
 documents/<company>/<doc>.txt  # crawler output; a change is a commit
 changes/<id>.json            # change records (schema_version 1)
 docs/                        # decisions, hosting, model eval
@@ -47,6 +50,7 @@ _site/                       # build output — gitignored
 - Tests never touch the network (`responses` or monkeypatched session).
 - Every module runnable as `python -m inplain.<module>`; CI composes them.
 - CSS: no raw hex/px outside `static/tokens.css` (stylelint-enforced).
+- Two voices in the design: `docs/decisions/G2-two-voices.md`.
 - Site output is fully static, readable with JS disabled (AC-7).
 - Commit style on this branch: one coherent commit per ticket,
   `T1: …` / `D1: …` prefixes.
