@@ -654,11 +654,13 @@ h1 + p {
     display: none; /* the longer text prints */
   }
 
-  .point > summary {
+  .point > summary,
+  .rest > summary,
+  .month > summary {
     display: block;
   }
 
-  .point > summary::after {
+  summary::after {
     display: none;
   }
 }

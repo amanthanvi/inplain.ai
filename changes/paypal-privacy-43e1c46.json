@@ -196,10 +196,6 @@
         {
           "line": "PayPal's contact address in Mexico City has changed",
           "new": false
-        },
-        {
-          "line": "Same as before: the email addresses for South Korea and Nevada",
-          "new": false
         }
       ]
     },
@@ -283,31 +279,6 @@
           }
         ],
         "text": "The Mexico contact entry for Operadora PayPal de México replaces the Escobedo/Mexico City 11590 address with Boulevard Manuel Ávila Camacho 137, Piso 7, Polanco I Sección, C.P. 11550, Ciudad de México."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "[email protected]",
-            "side": "removed"
-          },
-          {
-            "hunk": "h3",
-            "quote": "skrprivacy@paypal.com",
-            "side": "added"
-          },
-          {
-            "hunk": "h7",
-            "quote": "[email protected]",
-            "side": "removed"
-          },
-          {
-            "hunk": "h7",
-            "quote": "Aginfo@ag.nv.gov",
-            "side": "added"
-          }
-        ],
-        "text": "Published contact emails replace redacted placeholders: South Korea’s domestic agent/Data Protection Office email is now skrprivacy@paypal.com, and the Nevada Attorney General email in the financial notice is now Aginfo@ag.nv.gov."
       }
     ],
     "coverage": {

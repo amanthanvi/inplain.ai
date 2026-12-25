@@ -1287,6 +1287,26 @@
       "overview": "This happens when pay-later options appear at checkout. In the US, Stripe also now shares information about your credit with related companies. You can limit that.",
       "points": [
         {
+          "line": "Stripe may share your name, email and amount with buy now, pay later firms",
+          "new": true
+        },
+        {
+          "line": "In the US, Stripe now shares information about your credit with related companies",
+          "new": true
+        },
+        {
+          "line": "Its US notice no longer rules out sharing linked bank data for others' marketing",
+          "new": true
+        },
+        {
+          "line": "Stripe may use automated calls and AI voice agents to contact you, sales included",
+          "new": true
+        },
+        {
+          "line": "Stripe may train AI on recordings of calls with its automated systems",
+          "new": true
+        },
+        {
           "line": "Repeats the earlier notice: the policy is now dated November 20, 2026",
           "new": false
         },
@@ -1295,20 +1315,12 @@
           "new": false
         },
         {
-          "line": "Link.com is no longer named as one of the sites this policy covers",
-          "new": true
-        },
-        {
           "line": "Repeats the same provider list already set out in its sharing section",
           "new": false
         },
         {
           "line": "Examples of personal use now point to Financial Connections, not Link",
           "new": false
-        },
-        {
-          "line": "In the US, Stripe now shares information about your credit with related companies",
-          "new": true
         },
         {
           "line": "Stripe limits your linked bank data to the service you asked for",
@@ -1328,14 +1340,6 @@
         },
         {
           "line": "Public stablecoin payments are permanent and cannot be deleted by you or Stripe",
-          "new": true
-        },
-        {
-          "line": "Stripe may share your name, email and amount with buy now, pay later firms",
-          "new": true
-        },
-        {
-          "line": "Stripe's card services now cover debit cards as well as credit cards",
           "new": true
         },
         {
@@ -1367,10 +1371,6 @@
           "new": true
         },
         {
-          "line": "Its US notice no longer rules out sharing linked bank data for others' marketing",
-          "new": true
-        },
-        {
           "line": "Some Stripe emails track whether you open them and which links you click",
           "new": true
         },
@@ -1379,16 +1379,76 @@
           "new": true
         },
         {
-          "line": "Stripe may use automated calls and AI voice agents to contact you, sales included",
+          "line": "Link.com is no longer named as one of the sites this policy covers",
           "new": true
         },
         {
-          "line": "Stripe may train AI on recordings of calls with its automated systems",
+          "line": "Stripe's card services now cover debit cards as well as credit cards",
           "new": true
         }
       ]
     },
     "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h14",
+            "quote": "When BNPL options are displayed in Payment Element, Stripe may share limited Personal Data (such as your name, email address, and transaction amount) with BNPL providers to enable those providers to assess whether to display a pre-qualified offer. BNPL providers are independent data controllers for data they receive, and they process it under their own privacy policies.",
+            "side": "added"
+          }
+        ],
+        "text": "When BNPL options appear in Payment Element, Stripe may share limited data such as name, email and transaction amount with BNPL providers to enable pre-qualified offers; those providers are independent data controllers under their own privacy policies."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h49",
+            "quote": "information about your creditworthiness | No | We don’t share",
+            "side": "removed"
+          },
+          {
+            "hunk": "h49",
+            "quote": "information about your creditworthiness | Yes | Yes",
+            "side": "added"
+          }
+        ],
+        "text": "In its U.S. consumer notice, Stripe now shares information about your creditworthiness with its affiliates. Before, it said it did not. You can limit this sharing."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h50",
+            "quote": "For nonaffiliates to market to you (for data collected through Financial Connections) | No | We don’t share",
+            "side": "removed"
+          },
+          {
+            "hunk": "h50",
+            "quote": "For nonaffiliates to market to you | Yes | Yes",
+            "side": "added"
+          }
+        ],
+        "text": "The U.S. consumer notice no longer says that data collected through Financial Connections is not shared for outside companies to market to you. It now has one line for all data, and says it is shared and that you can limit it."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h26",
+            "quote": "We may leverage automated dialing systems and AI technologies, such as AI-powered voice agents and AI transcription, chat, and email tools, to initiate and conduct communications with you for operational, support, sales, marketing, and lead qualification purposes.",
+            "side": "added"
+          }
+        ],
+        "text": "Stripe added that it may use automated dialing and AI tools, such as AI voice agents, to contact you, including for sales and marketing."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h26",
+            "quote": "We may use Personal Data, including call recordings and transcripts of interactions facilitated by automated systems for staff training, quality assurance, and other operational purposes, as well as to train, test, and improve the artificial intelligence and machine learning models.",
+            "side": "added"
+          }
+        ],
+        "text": "Stripe added that it may use recordings and transcripts of calls handled by its automated systems to train its AI. You can opt out of recording at the start of a call."
+      },
       {
         "citations": [
           {
@@ -1427,21 +1487,6 @@
       {
         "citations": [
           {
-            "hunk": "h5",
-            "quote": "websites (“Sites”) such as Stripe.com",
-            "side": "added"
-          },
-          {
-            "hunk": "h5",
-            "quote": "websites (“Sites”) like Stripe.com and Link.com",
-            "side": "removed"
-          }
-        ],
-        "text": "The definition of “Sites” no longer includes Link.com as an example; it now refers to websites such as Stripe.com."
-      },
-      {
-        "citations": [
-          {
             "hunk": "h6",
             "quote": "\"Service Provider\" means any third party who processes Personal Data on behalf of Stripe to assist us in providing the Services, including cloud infrastructure providers, analytics providers to evaluate the performance, accuracy, and security of our Services, identity verification, fraud and sanctions screening, and customer support and audit functions.",
             "side": "added"
@@ -1468,21 +1513,6 @@
           }
         ],
         "text": "End User definitions and examples are revised to refer to Stripe’s consumer products and Financial Connections rather than using Link as the example End User Service."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h49",
-            "quote": "information about your creditworthiness | No | We don’t share",
-            "side": "removed"
-          },
-          {
-            "hunk": "h49",
-            "quote": "information about your creditworthiness | Yes | Yes",
-            "side": "added"
-          }
-        ],
-        "text": "In its U.S. consumer notice, Stripe now shares information about your creditworthiness with its affiliates. Before, it said it did not. You can limit this sharing."
       },
       {
         "citations": [
@@ -1582,31 +1612,6 @@
       {
         "citations": [
           {
-            "hunk": "h14",
-            "quote": "When BNPL options are displayed in Payment Element, Stripe may share limited Personal Data (such as your name, email address, and transaction amount) with BNPL providers to enable those providers to assess whether to display a pre-qualified offer. BNPL providers are independent data controllers for data they receive, and they process it under their own privacy policies.",
-            "side": "added"
-          }
-        ],
-        "text": "When BNPL options appear in Payment Element, Stripe may share limited data such as name, email and transaction amount with BNPL providers to enable pre-qualified offers; those providers are independent data controllers under their own privacy policies."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h15",
-            "quote": "Stripe offers services to enable our Business Users, on behalf of an Issuing Bank, to provide credit or debit cards to consumers.",
-            "side": "added"
-          },
-          {
-            "hunk": "h15",
-            "quote": "Stripe will collect your Personal Data, which may include your name, address, email address, and identity documents, social security number, tax ID, and self-reported income.",
-            "side": "added"
-          }
-        ],
-        "text": "End Customer card services now cover credit or debit cards rather than only credit cards, and the data Stripe may collect expressly includes a Social Security number."
-      },
-      {
-        "citations": [
-          {
             "hunk": "h16",
             "quote": "To ensure accurate tax calculation, Stripe Tax may leverage location signals (such as IP address or card issuer country) originally collected for security and fraud prevention.",
             "side": "added"
@@ -1677,21 +1682,6 @@
       {
         "citations": [
           {
-            "hunk": "h50",
-            "quote": "For nonaffiliates to market to you (for data collected through Financial Connections) | No | We don’t share",
-            "side": "removed"
-          },
-          {
-            "hunk": "h50",
-            "quote": "For nonaffiliates to market to you | Yes | Yes",
-            "side": "added"
-          }
-        ],
-        "text": "The U.S. consumer notice no longer says that data collected through Financial Connections is not shared for outside companies to market to you. It now has one line for all data, and says it is shared and that you can limit it."
-      },
-      {
-        "citations": [
-          {
             "hunk": "h24",
             "quote": "Information collected through tracking pixels embedded in some of our emails, which allows us to identify whether an email has been opened and which links within the email have been clicked.",
             "side": "added"
@@ -1712,22 +1702,32 @@
       {
         "citations": [
           {
-            "hunk": "h26",
-            "quote": "We may leverage automated dialing systems and AI technologies, such as AI-powered voice agents and AI transcription, chat, and email tools, to initiate and conduct communications with you for operational, support, sales, marketing, and lead qualification purposes.",
+            "hunk": "h5",
+            "quote": "websites (“Sites”) such as Stripe.com",
             "side": "added"
+          },
+          {
+            "hunk": "h5",
+            "quote": "websites (“Sites”) like Stripe.com and Link.com",
+            "side": "removed"
           }
         ],
-        "text": "Stripe added that it may use automated dialing and AI tools, such as AI voice agents, to contact you, including for sales and marketing."
+        "text": "The definition of “Sites” no longer includes Link.com as an example; it now refers to websites such as Stripe.com."
       },
       {
         "citations": [
           {
-            "hunk": "h26",
-            "quote": "We may use Personal Data, including call recordings and transcripts of interactions facilitated by automated systems for staff training, quality assurance, and other operational purposes, as well as to train, test, and improve the artificial intelligence and machine learning models.",
+            "hunk": "h15",
+            "quote": "Stripe offers services to enable our Business Users, on behalf of an Issuing Bank, to provide credit or debit cards to consumers.",
+            "side": "added"
+          },
+          {
+            "hunk": "h15",
+            "quote": "Stripe will collect your Personal Data, which may include your name, address, email address, and identity documents, social security number, tax ID, and self-reported income.",
             "side": "added"
           }
         ],
-        "text": "Stripe added that it may use recordings and transcripts of calls handled by its automated systems to train its AI. You can opt out of recording at the start of a call."
+        "text": "End Customer card services now cover credit or debit cards rather than only credit cards, and the data Stripe may collect expressly includes a Social Security number."
       }
     ],
     "coverage": {

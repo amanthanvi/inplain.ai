@@ -159,7 +159,7 @@ def short_date(iso: str, this_year: str = "") -> str:
 
 CLAUSE_MAX = 300  # characters of one sentence between two parts of it that are shown
 MORE_MIN = 20  # characters that "Show more" has to add
-PARAGRAPH_MAX = 1500  # characters, before only the sentences around a quote are shown
+PARAGRAPH_MAX = 1000  # characters, before only the sentences around a quote are shown
 FULL_MAX = 5000  # characters of an edit nothing quotes, before GitHub is the place to read it
 OPEN_ROWS = 10  # in the list of all changes, before older months are closed
 EDITS_SHOWN = 8  # on a page without a Summary, before "more edits"
@@ -734,8 +734,12 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
     date = record["detected_at"][:10]
     points, cited = _points(record)
     brief = (record.get("summary") or {}).get("brief") or {}
-    # Spacing is not an edit.
-    worded = [h for h in record["hunks"] if not spacing_only(h["removed"], h["added"])]
+    # Spacing is not an edit, nor is an address our copy once had masked.
+    worded = [
+        h
+        for h in record["hunks"]
+        if not spacing_only(h["removed"], h["added"]) and not schema.same_but_for_masking(h)
+    ]
     others = [h for h in worded if h["id"] not in cited and any(kind for kind, _ in segments(h))]
     if points:  # a retitled section or a new date says nothing beside them
         others = [hunk for hunk in others if not _slight(hunk)]

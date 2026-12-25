@@ -431,7 +431,7 @@ def load_records(changes_dir: Path) -> list[dict[str, Any]]:
 _EMAIL = re.compile(r"\[email\s*protected\]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+", re.IGNORECASE)
 
 
-def _same_but_for_masking(hunk: dict[str, Any]) -> bool:
+def same_but_for_masking(hunk: dict[str, Any]) -> bool:
     """Whether the Sides differ only in an address being shown or masked as
     "[email protected]". One address replaced by another is a real change."""
     removed, added = (" ".join(hunk[side]) for side in ("removed", "added"))
@@ -454,7 +454,7 @@ def published(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = [
         r
         for r in records
-        if r["materiality"]["material"] and not all(map(_same_but_for_masking, r["hunks"]))
+        if r["materiality"]["material"] and not all(map(same_but_for_masking, r["hunks"]))
     ]
     out.sort(key=lambda r: r["id"])
     out.sort(key=lambda r: r["detected_at"], reverse=True)

@@ -157,23 +157,11 @@
       "overview": "Fees now follow the rules of JAMS, the new arbitration company. You also give up jury trials, even if a case goes to court, and the new rules apply to arbitrations already filed.",
       "points": [
         {
-          "line": "The \"last updated\" date is now September 14, 2026, instead of June 29, 2026",
-          "new": false
+          "line": "PayPal no longer promises to pay arbitration fees on claims up to $10,000",
+          "new": true
         },
         {
           "line": "You now give up jury trials, even if a case goes to court",
-          "new": true
-        },
-        {
-          "line": "You must now \"acknowledge and agree\" to follow PayPal's other terms that apply",
-          "new": false
-        },
-        {
-          "line": "Businesses can pay by Send Money; recipients with PayPal accounts pay the fees",
-          "new": true
-        },
-        {
-          "line": "PayPal no longer promises to pay arbitration fees on claims up to $10,000",
           "new": true
         },
         {
@@ -187,6 +175,18 @@
         {
           "line": "A different company, JAMS, now runs the arbitration",
           "new": true
+        },
+        {
+          "line": "The \"last updated\" date is now September 14, 2026, instead of June 29, 2026",
+          "new": false
+        },
+        {
+          "line": "You must now \"acknowledge and agree\" to follow PayPal's other terms that apply",
+          "new": false
+        },
+        {
+          "line": "Businesses can pay by Send Money; recipients with PayPal accounts pay the fees",
+          "new": true
         }
       ]
     },
@@ -194,17 +194,17 @@
       {
         "citations": [
           {
-            "hunk": "h1",
-            "quote": "Last updated on June 29, 2026",
+            "hunk": "h4",
+            "quote": "If the value of the relief sought is $10,000 or less, at your request, PayPal will pay all AAA or arbitrator fees associated with the arbitration.",
             "side": "removed"
           },
           {
-            "hunk": "h1",
-            "quote": "Last updated on September 14, 2026",
+            "hunk": "h4",
+            "quote": "Payment of arbitration fees will be governed by the JAMS Rules and fee schedule.",
             "side": "added"
           }
         ],
-        "text": "The user agreement’s “last updated” date changed from June 29, 2026 to September 14, 2026."
+        "text": "PayPal removed its promise to pay all arbitration fees, at your request, when your claim is for $10,000 or less. Fees now follow the rules and fee schedule of JAMS, the new arbitration company."
       },
       {
         "citations": [
@@ -230,56 +230,6 @@
           }
         ],
         "text": "You and PayPal now waive jury trials, and the opening of the terms names that waiver and the class action waiver. Class actions were already barred."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h2",
-            "quote": "You also agree to comply with each of the other terms or agreements on the Legal Agreements page that apply to you",
-            "side": "removed"
-          },
-          {
-            "hunk": "h2",
-            "quote": "You also acknowledge and agree to comply with each of the other terms or agreements on the Legal Agreements page that apply to you",
-            "side": "added"
-          }
-        ],
-        "text": "Users must now “acknowledge and agree” to comply with the other applicable terms on the Legal Agreements page, rather than only agreeing to comply."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "Business accounts may use the Send Money feature to send payments for goods or services to recipients with or without PayPal accounts. Different terms, conditions, and fees apply depending on whether the recipient has a PayPal account.",
-            "side": "added"
-          },
-          {
-            "hunk": "h3",
-            "quote": "the recipient will pay the fees applicable to commercial transactions.",
-            "side": "added"
-          },
-          {
-            "hunk": "h3",
-            "quote": "the payment will be processed as a Bill Pay for Business Accounts transaction. In that case, you will pay the applicable Bill Pay for Business Accounts fees.",
-            "side": "added"
-          }
-        ],
-        "text": "New language lets business accounts use Send Money to pay for goods or services to recipients with or without PayPal accounts, with different terms and fees. If the recipient has a PayPal account, the recipient pays commercial-transaction fees; if not, the payment is treated as Bill Pay for Business Accounts and the sender pays those fees."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h4",
-            "quote": "If the value of the relief sought is $10,000 or less, at your request, PayPal will pay all AAA or arbitrator fees associated with the arbitration.",
-            "side": "removed"
-          },
-          {
-            "hunk": "h4",
-            "quote": "Payment of arbitration fees will be governed by the JAMS Rules and fee schedule.",
-            "side": "added"
-          }
-        ],
-        "text": "PayPal removed its promise to pay all arbitration fees, at your request, when your claim is for $10,000 or less. Fees now follow the rules and fee schedule of JAMS, the new arbitration company."
       },
       {
         "citations": [
@@ -320,6 +270,56 @@
           }
         ],
         "text": "Arbitration is now run by JAMS instead of the American Arbitration Association."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Last updated on June 29, 2026",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Last updated on September 14, 2026",
+            "side": "added"
+          }
+        ],
+        "text": "The user agreement’s “last updated” date changed from June 29, 2026 to September 14, 2026."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "You also agree to comply with each of the other terms or agreements on the Legal Agreements page that apply to you",
+            "side": "removed"
+          },
+          {
+            "hunk": "h2",
+            "quote": "You also acknowledge and agree to comply with each of the other terms or agreements on the Legal Agreements page that apply to you",
+            "side": "added"
+          }
+        ],
+        "text": "Users must now “acknowledge and agree” to comply with the other applicable terms on the Legal Agreements page, rather than only agreeing to comply."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Business accounts may use the Send Money feature to send payments for goods or services to recipients with or without PayPal accounts. Different terms, conditions, and fees apply depending on whether the recipient has a PayPal account.",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "the recipient will pay the fees applicable to commercial transactions.",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "the payment will be processed as a Bill Pay for Business Accounts transaction. In that case, you will pay the applicable Bill Pay for Business Accounts fees.",
+            "side": "added"
+          }
+        ],
+        "text": "New language lets business accounts use Send Money to pay for goods or services to recipients with or without PayPal accounts, with different terms and fees. If the recipient has a PayPal account, the recipient pays commercial-transaction fees; if not, the payment is treated as Bill Pay for Business Accounts and the sender pays those fees."
       }
     ],
     "coverage": {

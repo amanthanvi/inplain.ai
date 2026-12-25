@@ -115,94 +115,12 @@
       "overview": "People in the UK would now send a complaint to the Information Commissioner's Office in Manchester instead of Wilmslow.",
       "points": [
         {
-          "line": "Same as before: the email address for Brazil's data protection officer",
-          "new": false
-        },
-        {
-          "line": "Same as before: the email address for privacy questions in South Korea",
-          "new": false
-        },
-        {
-          "line": "Same as before: the email address for Nevada's consumer protection office",
-          "new": false
-        },
-        {
           "line": "UK complaints to the data regulator now go to a new address in Manchester",
           "new": true
         }
       ]
     },
     "bullets": [
-      {
-        "citations": [
-          {
-            "hunk": "h1",
-            "quote": "DPO contact e-mail: latamdpo@paypal.com",
-            "side": "removed"
-          },
-          {
-            "hunk": "h1",
-            "quote": "Deputy DPO contact e-mail: latamdpo@paypal.com",
-            "side": "removed"
-          },
-          {
-            "hunk": "h1",
-            "quote": "DPO contact e-mail: [email protected]",
-            "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "Deputy DPO contact e-mail: [email protected]",
-            "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "Contact Online for Privacy queries",
-            "side": "added"
-          }
-        ],
-        "text": "In the Brazil contact row, the LGPD Data Protection Officer and Deputy DPO emails that were listed as latamdpo@paypal.com now appear as [email protected], so those addresses are no longer readable; the row still directs readers to Contact Online for Privacy queries."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h2",
-            "quote": "skrprivacy@paypal.com",
-            "side": "removed"
-          },
-          {
-            "hunk": "h2",
-            "quote": "[email protected]",
-            "side": "added"
-          },
-          {
-            "hunk": "h2",
-            "quote": "(+82) 02 737 5775",
-            "side": "added"
-          }
-        ],
-        "text": "For South Korea, the domestic-agent privacy email skrprivacy@paypal.com is now shown as [email protected]. The same contact line still gives the telephone (+82) 02 737 5775."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "email: Aginfo@ag.nv.gov.",
-            "side": "removed"
-          },
-          {
-            "hunk": "h3",
-            "quote": "email: [email protected].",
-            "side": "added"
-          },
-          {
-            "hunk": "h3",
-            "quote": "telephone number: 1-702-486-3132",
-            "side": "added"
-          }
-        ],
-        "text": "In the Nevada notice, the Bureau of Consumer Protection email Aginfo@ag.nv.gov is now written as [email protected]. The notice still lists telephone number: 1-702-486-3132."
-      },
       {
         "citations": [
           {
