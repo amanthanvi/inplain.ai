@@ -2,7 +2,7 @@
 
 No network: the HTTP call is injected into ``call_model``/``run_model`` as
 ``post`` and returns real ``requests.Response`` objects, the way
-tests/test_summarize.py drives OpenRouterClient.
+tests/test_summarize.py drives ModelClient.
 """
 
 from __future__ import annotations
@@ -88,8 +88,8 @@ def test_the_shipped_models_are_measured_with_exactly_the_request_production_sen
         calls.append((url, headers, json, timeout))
         return http_response(completion())
 
-    run_eval.call_model("openrouter", "test-key", model, "the user turn", post)
-    summarize.OpenRouterClient("test-key", post=post).complete(
+    run_eval.call_model("opencode", "test-key", model, "the user turn", post)
+    summarize.ModelClient("test-key", post=post).complete(
         model, summarize.SYSTEM_PROMPT, "the user turn"
     )
     measured, shipped = calls
@@ -162,6 +162,23 @@ def test_each_call_records_served_provider_and_usage():
     assert result["served_provider"] == "alibaba"
     assert result["finish_reason"] == "stop"
     assert run_eval.usage_figures(result["usage"]) == (900, 400, 250)
+
+
+def test_the_accounts_plan_details_never_reach_the_public_results():
+    body = completion()
+    body["usage"]["opencode"] = {"billing_source": "plan", "allowance": {"usd": 1}}
+    result = run_eval.call_model(
+        "opencode", "test-key", summarize.DEFAULT_MODEL, "prompt", scripted(http_response(body))
+    )
+    assert "opencode" not in result["usage"]
+    assert result["usage"]["prompt_tokens"] == 900
+    del body["choices"]  # the error path records the start of the body
+    body["usage"]["opencode"] = {"billing_source": "plan"}
+    with pytest.raises(run_eval.CallFailed) as caught:
+        run_eval.call_model(
+            "opencode", "test-key", summarize.DEFAULT_MODEL, "prompt", scripted(http_response(body))
+        )
+    assert "billing_source" not in str(caught.value)
 
 
 def test_each_pass_gets_its_own_file_and_the_aggregate_spans_them(tmp_path):

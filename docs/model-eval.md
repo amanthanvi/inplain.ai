@@ -8,6 +8,64 @@ publishes through.
 
 Raw per-model results: `eval/results/openrouter-bakeoff-2026-08-21.json`.
 
+## 2026-12-25: `gpt-6-luna`, fallback `deepseek-v4.1-flash`, on OpenCode Go
+
+The brief was free or nearly free models without losing quality. Both run on a
+flat-rate OpenCode Go plan, so a summary has no marginal cost. At list price
+they cost about $0.10 and $0.23 a year at the current rate (about 235 distinct
+changes), against about $5.40 for `x-ai/grok-4.7`, whose price rose to
+$2/$6 per million tokens.
+
+**A valid Citation does not make a claim true.** The rubric below ranks by
+Citation validity, which cannot see an invented consequence or a moved sentence
+reported as new. `qwen/qwen3.7-flash` scores 99.4% on it, and blind readers
+would have published only 17 of its 34 summaries. So this pick adds a blind
+read: the source diff and unlabelled summaries, shuffled per entry, scored for
+accuracy, completeness, clarity and "would you publish this unedited".
+
+| Model | Gate: valid, lost replies | Would publish: pass 1 | Pass 2 | Pass 2, second judge | List $/yr |
+|---|---|---|---|---|---|
+| **`gpt-6-luna`** | 228/228, 0/51 | 16/17 | 15/17 | 17/17 | $0.10 |
+| **`deepseek-v4.1-flash`, effort low** | 271/271, 0/51 | 15/17 | 14/17 | 16/17 | $0.23 |
+| `x-ai/grok-4.7` (was primary) | 502/502, 0/51 | 27/34 (read twice) | 17/17 | 17/17 | $5.40 |
+| `google/gemini-3.8-flash` (was fallback) | 187/187, 0/51 | 16/17 | 15/17 | 14/17 | $0.93, double from 2027 |
+| `kimi-k3.1-pro` | 101/101, 0/17 | 16/17 | | | $6.40 |
+| `glm-5.3-flash`, effort low | 103/103, 0/17 | 13/17 | | | $0.11 |
+| `qwen3.8-flash` | 128/128, 0/17 | 13/17 | | | $0.38 |
+| `kimi-k3.2-flash`, effort low | 157/157, 0/34 | 13/17 | | | $0.22 |
+| `claude-haiku-5-5` | 168/168, 0/34 | 12/17 | | | $0.17 |
+
+- **What is given up:** Grok is more complete (4.9 of 5 against 4.6) and won
+  25 of the 51 direct comparisons with Luna, losing 15 and tying 11. Luna's
+  misses are mostly small imprecisions.
+- **Lost before the read:** `hy4-flash` and `glm-5.3` ran out of output tokens
+  while thinking (5/17 and 4/17 replies), `muse-ember-1.1` lost 1/17,
+  `mimo-v2.6-flash` had 3 invalid Citations in 280, and `minimax-m3.1-flash`
+  timed out. DeepSeek and Kimi Flash each lost 1/17 at default effort and none
+  at `low`, which is why production sends DeepSeek `reasoning_effort: low`.
+- **Real backlog:** the shipped code summarized 30 waiting Change records on a
+  scratch copy with 30 written and 0 failed.
+- **Limits:** 17 entries, 12 of them constructed. The judges are models, not
+  people: `claude-opus-5-6` throughout, and `qwen4-max` as a second vendor on
+  pass 2. Verdicts vary between passes (Grok: 27/34, then 17/17), so a
+  difference of one or two summaries means nothing.
+
+**Free endpoints considered and not used** (providers' own pages, 2026-12-25):
+OpenCode's free chat models may only be called from OpenCode itself. NVIDIA's
+free endpoints forbid production use. `z-ai/glm-5.3:free` on OpenRouter is
+withdrawn on 2026-12-31. GitHub Models closed in July. Google's free tier and
+OpenRouter's other free models (Gemma 4, Flint 1.1) were not measured, for want
+of a key.
+
+**If Go stops being an option** (its docs ask for "typical coding agent
+traffic", and this is about one small request a day): the same two models are
+sold per token at `https://opencode.ai/inference/openai/v1` and on OpenRouter,
+at about the list prices above.
+
+Raw results: `eval/results/opencode-go-2026-12/` (`pass1`-`3` for the shipped
+pair, `blind-judging.json` for every verdict). Passes 1 and 2 were sent by a
+screening script with the same request body, pass 3 by this harness.
+
 ## 2026-10-24 re-measure on the production prompt: the pick stands
 
 Audit #40 item 4, accepted by the owner. The harness no longer has its own

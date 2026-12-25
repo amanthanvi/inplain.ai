@@ -11,8 +11,8 @@ Run it: ``python -m inplain.summarize [--root PATH] [--changes PATH]
 
 Exit codes: ``0`` everything attempted was summarised (or there was nothing to
 do), ``1`` at least one record was left unsummarised (retryable, or at the
-retry cap and named in the report), ``2`` no API key: the run was refused
-before any state changed.
+retry cap and named in the report) or the primary model was withdrawn, ``2`` no
+API key: the run was refused before any state changed.
 
 The one thing that must be true (SPEC §3)
 -----------------------------------------
@@ -60,9 +60,16 @@ Other decisions, each traceable to a verified v0.2.0 defect:
   sent, so one that can never produce a Valid citation stops being billed. The
   cap never hides a failure: a run with a capped record exits non-zero and
   names it. Deleting the key re-queues it.
+* **An identical change is never sent twice.** Some pages flip between two
+  versions, so the same diff is detected again and again. When a published
+  summary was written from exactly the same prompt, it is copied, model and
+  date included, after its citations pass the gate against the new record. That
+  needs no model, so it still happens when the model is down or refusing us.
 * **Transport errors are caught by class, never bare.** The one fallback model
-  (:data:`FALLBACK_MODEL`) is used **only** on outage-class failures — timeout,
-  connection error, 5xx, 429 — and **never** on malformed output. v0.2.0's
+  (:data:`FALLBACK_MODEL`) is used **only** when the primary is unavailable —
+  timeout, connection error, 5xx, 429, or a model the plan no longer offers —
+  and **never** on malformed output. The report names
+  every use of it, and a withdrawn model fails the run so someone replaces it. v0.2.0's
   seven-model chain walked to the next model on bad JSON, which made quality
   nondeterministic per event.
 * **Partial coverage is recorded, not hidden.** The hunks payload is capped at
@@ -78,13 +85,14 @@ Other decisions, each traceable to a verified v0.2.0 defect:
   truncated or invalid record behind.
 
 Keys come from the environment only — ``MODEL_API_KEY``, falling back to
-``OPENROUTER_API_KEY`` — never from files, and their absence is refused before
+``OPENCODE_GO_API_KEY`` — never from files, and their absence is refused before
 anything is read or written.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -104,33 +112,21 @@ from . import REPO_ROOT, schema, setup_cli_logging
 log = logging.getLogger("inplain.summarize")
 
 # -- model -----------------------------------------------------------------
-# Measured on 2026-09-27 (docs/model-eval.md, issue #36; provisional under the
-# owner's delegation until the cutover):
-# over three passes of the 17-entry golden set, grok-4.7 returned 528/528
-# Valid citations with 0 parse failures and the highest Hunk coverage (99.6%);
-# gemini-3.8-flash was also clean (198/198) and is the fastest, from a
-# different vendor. The single fallback is used ONLY when the primary is
-# unavailable (outage class), never on malformed output.
-DEFAULT_MODEL = "x-ai/grok-4.7"
-FALLBACK_MODEL = "google/gemini-3.8-flash"
+# Measured on 2026-12-25 (docs/model-eval.md): a valid Citation does not make a
+# claim true, so the pick also rests on blind reading of the summaries. Both
+# models draw on a flat-rate OpenCode Go plan and list at under a dollar per
+# million tokens, so no failure can start an expensive one. The single fallback
+# comes from a different vendor and is used ONLY when the primary is
+# unavailable, never on malformed output.
+DEFAULT_MODEL = "gpt-6-luna"
+FALLBACK_MODEL = "deepseek-v4.1-flash"
 
-# The one OpenRouter provider each model is served by, with fallbacks off, so
-# production runs on the endpoint that was measured. Unpinned, OpenRouter
-# load-balances by price across backends and quantizations. A model with no
-# pin is refused before any call.
-PROVIDER_PINS = {
-    DEFAULT_MODEL: "xai",
-    FALLBACK_MODEL: "google-ai-studio",
-}
+# At its default effort DeepSeek can think until MAX_OUTPUT_TOKENS and return
+# nothing; at "low" it never did in the measurement.
+REASONING_EFFORT = {FALLBACK_MODEL: "low"}
 
-# Models that get no `temperature` (Anthropic returns 400 for non-default
-# sampling on Sonnet 5), exactly as eval/run_eval.py measured them.
-# `require_parameters` is never sent: paired with `temperature` it leaves these
-# models no endpoint.
-NO_TEMPERATURE = frozenset({"openai/gpt-6-luna", "anthropic/claude-sonnet-5"})
-
-API_URL = "https://openrouter.ai/api/v1/chat/completions"
-REQUEST_TIMEOUT = 300  # seconds; grok-4.7's slowest measured call took 136 s
+API_URL = "https://opencode.ai/inference/go/openai/v1/chat/completions"
+REQUEST_TIMEOUT = 300  # seconds
 # The cap the bake-off measured at (eval/run_eval.py). Reasoning tokens count
 # toward it, so a lower cap here could truncate replies the measurement
 # counted as clean.
@@ -488,9 +484,15 @@ class ModelOutage(ModelError):
     5xx, 429. The ONE fallback model may be tried; the run is retryable."""
 
 
+class ModelWithdrawn(ModelOutage):
+    """The plan no longer offers this model (OpenCode Go says so with HTTP 400).
+    The fallback may be tried, but unlike an outage this does not heal, so the
+    run also fails until the model is replaced."""
+
+
 class ModelRequestError(ModelError):
-    """The request itself was refused (4xx other than 429): bad key, bad
-    model id, oversized request. A fallback would fail identically."""
+    """The request itself was refused (any other 4xx): bad key, malformed
+    or oversized request. A fallback would fail identically."""
 
     def __init__(self, message: str, status: int | None = None) -> None:
         super().__init__(message)
@@ -509,8 +511,33 @@ class ModelReplyError(ModelError):
     chat-completions payload. Malformed output NEVER triggers the fallback."""
 
 
-class OpenRouterClient:
-    """OpenRouter chat completions, with the HTTP call injected.
+def build_request(
+    api_key: str, model: str, system: str, user: str
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """(headers, payload) for one call. eval/run_eval.py measures with it too."""
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        # Go asks clients to name themselves and each conversation.
+        "User-Agent": "policy-diff-summarizer/1.0",
+        "x-opencode-session": hashlib.sha256(user.encode("utf-8")).hexdigest()[:32],
+    }
+    payload: dict[str, Any] = {
+        "model": model,
+        "max_tokens": MAX_OUTPUT_TOKENS,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "temperature": 0,
+    }
+    if model in REASONING_EFFORT:
+        payload["reasoning_effort"] = REASONING_EFFORT[model]
+    return headers, payload
+
+
+class ModelClient:
+    """OpenCode Go's chat-completions endpoint, with the HTTP call injected.
 
     ``post`` is the seam: production passes ``requests.post``, tests pass a
     fake that returns real ``requests.Response`` objects, so error
@@ -531,27 +558,7 @@ class OpenRouterClient:
         self.url = url
 
     def complete(self, model: str, system: str, user: str) -> str:
-        if model not in PROVIDER_PINS:
-            raise ModelRequestError(f"no provider pin for {model}; add it to PROVIDER_PINS")
-        headers = {
-            "Authorization": f"Bearer {self._api_key}",
-            "Content-Type": "application/json",
-        }
-        payload: dict[str, Any] = {
-            "model": model,
-            "max_tokens": MAX_OUTPUT_TOKENS,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            "provider": {
-                "order": [PROVIDER_PINS[model]],
-                "allow_fallbacks": False,
-                "data_collection": "deny",
-            },
-        }
-        if model not in NO_TEMPERATURE:
-            payload["temperature"] = 0
+        headers, payload = build_request(self._api_key, model, system, user)
         try:
             response = self._post(
                 self.url, headers=headers, json=payload, timeout=self.timeout
@@ -564,7 +571,8 @@ class OpenRouterClient:
             # An unclassified transport fault. Treated as a request error, not
             # an outage: we do not spend on a fallback for a failure mode we
             # have not understood.
-            raise ModelRequestError(f"request failed: {exc}", status=None) from exc
+            # Its text can repeat a malformed Authorization header, key included.
+            raise ModelRequestError(f"request failed: {type(exc).__name__}") from exc
 
         status = getattr(response, "status_code", None)
         try:
@@ -572,6 +580,9 @@ class OpenRouterClient:
         except requests.exceptions.HTTPError as exc:
             if status in OUTAGE_STATUSES or (isinstance(status, int) and status >= 500):
                 raise ModelOutage(f"model API is unavailable (HTTP {status}): {exc}") from exc
+            gone = f"Model {model} isn't included"  # OpenCode Go's wording
+            if status == 404 or (status == 400 and gone in response.text):
+                raise ModelWithdrawn(f"{model} is no longer offered (HTTP {status})") from exc
             raise ModelRequestError(
                 f"model API refused the request (HTTP {status})", status=status
             ) from exc
@@ -593,7 +604,7 @@ class OpenRouterClient:
 def resolve_api_key(env: dict[str, str] | None = None) -> str | None:
     """The key, from the environment ONLY. Never from a file, never a default."""
     source = os.environ if env is None else env
-    for name in ("MODEL_API_KEY", "OPENROUTER_API_KEY"):
+    for name in ("MODEL_API_KEY", "OPENCODE_GO_API_KEY"):
         value = (source.get(name) or "").strip()
         if value:
             return value
@@ -605,6 +616,7 @@ def resolve_api_key(env: dict[str, str] | None = None) -> str | None:
 # ---------------------------------------------------------------------------
 
 WRITTEN = "written"
+REUSED = "reused"
 NO_VALID_BULLETS = "no_valid_bullets"
 PARSE_FAILURE = "parse_failure"
 MODEL_ERROR = "model_error"
@@ -638,7 +650,7 @@ class Outcome:
 
     @property
     def ok(self) -> bool:
-        return self.status == WRITTEN
+        return self.status in (WRITTEN, REUSED)
 
 
 @dataclass
@@ -647,10 +659,18 @@ class SummarizeReport:
     eligible: int = 0  # material, unsummarised
     aborted: str = ""  # set when the run stopped early (outage / bad config)
     capped: list[str] = field(default_factory=list)  # ids at MAX_SUMMARY_ATTEMPTS
+    fallback: int = 0  # calls made to the fallback model
+    withdrawn: str = ""  # the primary model, once the plan drops it
 
     @property
     def written(self) -> int:
-        return sum(1 for o in self.outcomes if o.ok)
+        """Summaries a model wrote in this run. Reused ones are not counted:
+        ``written`` above 0 is the evidence that the model works."""
+        return sum(1 for o in self.outcomes if o.status == WRITTEN)
+
+    @property
+    def reused(self) -> int:
+        return sum(1 for o in self.outcomes if o.status == REUSED)
 
     @property
     def failed(self) -> int:
@@ -667,7 +687,7 @@ class Summarizer:
         root: Path,
         *,
         changes_dir: Path | None = None,
-        client: OpenRouterClient | None = None,
+        client: ModelClient | None = None,
         model: str = DEFAULT_MODEL,
         fallback_model: str | None = FALLBACK_MODEL,
         budget: int = HUNK_CHAR_BUDGET,
@@ -682,6 +702,8 @@ class Summarizer:
         self.budget = budget
         self.now = now
         self.dry_run = dry_run
+        self.withdrawn = ""
+        self.fallback_calls = 0
 
     # -- selection ---------------------------------------------------------
 
@@ -714,6 +736,64 @@ class Summarizer:
                 continue
             out.append(path)
         return out
+
+    # -- reuse -------------------------------------------------------------
+
+    def _prompt_key(self, record: dict[str, Any]) -> str:
+        """All the model would be told about this record, nonce aside."""
+        sent = select_hunks(record["hunks"], self.budget)
+        return build_prompt(record, sent, total_hunks=len(record["hunks"]), nonce="key")
+
+    def published(self) -> dict[str, dict[str, Any]]:
+        """Every published summary, by the prompt it answers; newest wins."""
+        out: dict[str, dict[str, Any]] = {}
+        for path in sorted(self.changes_dir.glob("*.json")):
+            try:
+                record = schema.load_record(path)
+            except (OSError, json.JSONDecodeError, schema.SchemaError):
+                continue  # pending() and the site build report these
+            summary = record.get("summary")
+            if summary is None:
+                continue
+            key = self._prompt_key(record)
+            written = str(summary.get("generated_at"))
+            if key not in out or written > str(out[key].get("generated_at")):
+                out[key] = summary
+        return out
+
+    def reuse(self, path: Path, published: dict[str, dict[str, Any]]) -> Outcome | None:
+        """Copy the summary of an identical change into this record, or None
+        if there is none and the model has to be asked."""
+        try:
+            record = schema.load_record(path)
+        except (OSError, json.JSONDecodeError, schema.SchemaError):
+            return None  # summarize_record reports it
+        summary = published.get(self._prompt_key(record))
+        if summary is None:
+            return None
+        sent = select_hunks(record["hunks"], self.budget)
+        kept, drops = review_bullets(summary["bullets"], sent)
+        if drops or not kept:
+            return None
+        outcome = Outcome(
+            record_id=record["id"],
+            status=REUSED,
+            model=summary.get("model"),
+            kept=len(kept),
+            covered_hunks=len(sent),
+            total_hunks=len(record["hunks"]),
+        )
+        if not self.dry_run:
+            candidate = {**record, "summary": {**summary, "bullets": kept}}
+            candidate.pop("summary_attempts", None)
+            try:
+                schema.dump_record(candidate, path)
+            except (OSError, schema.SchemaError) as exc:
+                outcome.status, outcome.detail = WRITE_FAILURE, str(exc)
+                log.warning("%s: reused summary was not written: %s", path.stem, exc)
+                return outcome
+        log.info("%s: reused the summary of an identical change", record["id"])
+        return outcome
 
     # -- one record --------------------------------------------------------
 
@@ -899,21 +979,28 @@ class Summarizer:
         reason to spend again on another model.
         """
         assert self.client is not None
+        if self.fallback_calls:
+            # The primary was unavailable earlier in this run. Asking it again
+            # could cost REQUEST_TIMEOUT per record and outlast the CI job.
+            return self._call_fallback(prompt)
         try:
             return self.client.complete(self.model, SYSTEM_PROMPT, prompt), self.model
         except ModelOutage as exc:
+            if isinstance(exc, ModelWithdrawn):
+                self.withdrawn = self.model
             if not self.fallback_model or self.fallback_model == self.model:
                 raise
             log.warning(
-                "%s unavailable (%s) — trying the outage fallback %s once",
+                "%s unavailable (%s) — using the fallback %s for the rest of this run",
                 self.model,
                 exc,
                 self.fallback_model,
             )
-        return (
-            self.client.complete(self.fallback_model, SYSTEM_PROMPT, prompt),
-            self.fallback_model,
-        )
+        return self._call_fallback(prompt)
+
+    def _call_fallback(self, prompt: str) -> tuple[str, str]:
+        self.fallback_calls += 1
+        return self.client.complete(self.fallback_model, SYSTEM_PROMPT, prompt), self.fallback_model
 
     # -- the run -----------------------------------------------------------
 
@@ -922,16 +1009,34 @@ class Summarizer:
         report = SummarizeReport()
         paths = self.pending(report.capped)
         report.eligible = len(paths)
+        published = self.published() if paths or report.capped else {}
+        for stem in list(report.capped):
+            # A capped record is never sent again, but it may be a repeat.
+            outcome = self.reuse(self.changes_dir / f"{stem}.json", published)
+            if outcome is not None:
+                report.outcomes.append(outcome)
+                report.capped.remove(stem)
         for path in paths[: limit if limit is not None else None]:
+            outcome = self.reuse(path, published)
+            if outcome is not None:
+                report.outcomes.append(outcome)
+                continue
+            if report.aborted:
+                continue  # no more model calls, but a later record may be a repeat
             outcome = self.summarize_record(path)
             report.outcomes.append(outcome)
+            report.withdrawn = self.withdrawn
+            report.fallback = self.fallback_calls
             if outcome.halt:
                 # The model itself is unavailable or refusing us: every
                 # remaining record would fail the same way and cost the same
-                # time. Stop, leave them untouched, and let CI retry.
+                # time. Ask no more, leave them untouched, and let CI retry.
                 report.aborted = outcome.detail
-                log.warning("stopping this run: %s", outcome.detail)
-                break
+                log.warning("no more model calls in this run: %s", outcome.detail)
+                continue
+            if outcome.ok and not self.dry_run:
+                record = schema.load_record(path)
+                published[self._prompt_key(record)] = record["summary"]
             if outcome.answered and not outcome.ok:
                 if _count_attempt(path) >= MAX_SUMMARY_ATTEMPTS:
                     report.capped.append(path.stem)
@@ -964,7 +1069,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Write a cited summary into every material change record that does "
             "not have one. Every citation is validated against the named side "
             "of the named hunk; a claim that fails is dropped, never repaired. "
-            "The API key is read from MODEL_API_KEY or OPENROUTER_API_KEY and "
+            "The API key is read from MODEL_API_KEY or OPENCODE_GO_API_KEY and "
             "from nowhere else."
         ),
     )
@@ -1000,13 +1105,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         api_key = resolve_api_key()
         if not api_key:
             print(
-                "No API key found. Set MODEL_API_KEY (or OPENROUTER_API_KEY) in the "
+                "No API key found. Set MODEL_API_KEY (or OPENCODE_GO_API_KEY) in the "
                 "environment; keys are never read from files. Use --dry-run to see "
                 "what would be summarized without a key.",
                 file=sys.stderr,
             )
             return 2
-        client = OpenRouterClient(api_key)
+        client = ModelClient(api_key)
 
     root = args.root or REPO_ROOT
     summarizer = Summarizer(
@@ -1019,11 +1124,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     report = summarizer.run(limit=args.limit)
     print(
         f"eligible={report.eligible} written={report.written} failed={report.failed}"
+        + (f" reused={report.reused}" if report.reused else "")
+        + (f" fallback={report.fallback}" if report.fallback else "")
+        + (f" withdrawn={report.withdrawn}" if report.withdrawn else "")
         + (f" aborted={report.aborted}" if report.aborted else "")
         + (f" capped={','.join(report.capped)}" if report.capped else "")
     )
-    # A capped record is a failure that stopped being retried, not a success.
-    return 1 if report.failed or report.capped else 0
+    # A capped record is a failure that stopped being retried, not a success. A
+    # withdrawn model is one too, even while the fallback covers for it.
+    return 1 if report.failed or report.capped or report.withdrawn else 0
 
 
 if __name__ == "__main__":  # pragma: no cover
