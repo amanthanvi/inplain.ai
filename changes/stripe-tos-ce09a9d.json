@@ -39,5 +39,30 @@
   },
   "parent_commit": "816631cc5f7959d0906aa72e6ac7a23a7926a268",
   "schema_version": 1,
-  "source_url": "https://stripe.com/legal/ssa"
+  "source_url": "https://stripe.com/legal/ssa",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Please read the arbitration provision in Section 11.4 (Dispute Resolution; Agreement to Arbitrate) carefully, as it requires User to arbitrate certain disputes with Stripe, limits how User may seek relief from Stripe, and affects User's rights under this Agreement.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Please read the arbitration provision in Section 11.4 (Dispute Resolution; Agreement to Arbitrate) as it affects User’s rights under this Agreement.",
+            "side": "removed"
+          }
+        ],
+        "text": "Stripe expanded the arbitration notice at the start of the General Terms, telling readers to read Section 11.4 (Dispute Resolution; Agreement to Arbitrate) \"carefully\" and warning that it requires arbitration of certain disputes and limits how users may seek relief. This makes the class action waiver and individual arbitration terms more prominent and explicit—a reader-should-know change because it signals that users are giving up court-based and class relief options."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 1,
+      "total_hunks": 1
+    },
+    "generated_at": "2026-12-25T05:06:07Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

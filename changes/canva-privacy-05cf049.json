@@ -63,5 +63,45 @@
   },
   "parent_commit": "29756c78d4257a53726dbf42c78ed7f1f9c58179",
   "schema_version": 1,
-  "source_url": "https://www.canva.com/policies/privacy-policy/"
+  "source_url": "https://www.canva.com/policies/privacy-policy/",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "This Privacy Policy was last updated on August 25, 2026.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "This Privacy Policy was last updated on November 02, 2026.",
+            "side": "added"
+          }
+        ],
+        "text": "The policy's last-updated date was moved forward from August 25, 2026 to November 02, 2026."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "Our local representative in the EEA is European Data Protection Office (EDPO) with registered address at Ground Floor, 71 Lower Baggot Street, Dublin, D02 P593, Ireland.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h2",
+            "quote": "Our local representative in the EEA is European Data Protection Office (EDPO) with registered address at 60 Merrion Square South, Dublin 2, D02 HE24, Ireland.",
+            "side": "added"
+          }
+        ],
+        "text": "The listed address for Canva's EEA local representative, the European Data Protection Office (EDPO), changed to 60 Merrion Square South, Dublin 2, D02 HE24, Ireland."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 2,
+      "total_hunks": 2
+    },
+    "generated_at": "2026-12-25T04:58:42Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

@@ -223,5 +223,65 @@
   },
   "parent_commit": "0f508a8fc41723c0dd938df869aef6ce1ad2ff86",
   "schema_version": 1,
-  "source_url": "https://www.atlassian.com/legal/privacy-policy"
+  "source_url": "https://www.atlassian.com/legal/privacy-policy",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "|   | Legitimate interests (Article 6(1)(f) GDPR) | ",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "Protect our rights, privacy, safety, or property, and/or that of our affiliated companies, you, or other parties, including to enforce this privacy policy and any other agreements or policies;",
+            "side": "removed"
+          }
+        ],
+        "text": "The GDPR legal-basis chart now leaves the purpose column blank for each legal-basis row, so the table no longer identifies which processing purposes correspond to legitimate interests, contractual necessity, consent, or legal obligation."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h6",
+            "quote": "| Identifiers, such as name, email address, unique identifiers associated with user or user account, IP Address |   |   | Third Party Advertising Providers | ",
+            "side": "added"
+          },
+          {
+            "hunk": "h6",
+            "quote": "Atlassian Companies Atlassian Partners Service Providers Third-Party Apps",
+            "side": "removed"
+          }
+        ],
+        "text": "In the U.S. state privacy disclosures table, the purpose and business-purpose recipient columns are now blank in the listed rows, while the categories and sales/sharing recipient entries remain."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h8",
+            "quote": "Recommended for you",
+            "side": "removed"
+          },
+          {
+            "hunk": "h8",
+            "quote": "Related content",
+            "side": "added"
+          },
+          {
+            "hunk": "h8",
+            "quote": "Former Workplace Privacy Notice",
+            "side": "removed"
+          }
+        ],
+        "text": "The related-content section was changed from “Recommended for you” to “Related content,” and the named privacy notices previously listed there were removed."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 8,
+      "total_hunks": 8
+    },
+    "generated_at": "2026-12-25T04:58:12Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

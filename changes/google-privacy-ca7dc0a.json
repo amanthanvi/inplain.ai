@@ -174,5 +174,100 @@
   },
   "parent_commit": "80164da83d94d9390a2800ef4312cfbd09528a5d",
   "schema_version": 1,
-  "source_url": "https://policies.google.com/privacy"
+  "source_url": "https://policies.google.com/privacy",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "And across our services, you can adjust your privacy settings (like history and personalization settings) to make choices about whether we save some types of data to your Google Account and how we use it.",
+            "side": "added"
+          }
+        ],
+        "text": "Minor terminology standardization in the privacy-controls overview: \"Google account\" becomes \"Google Account\" and \"history and personalization controls\" becomes \"history and personalization settings.\""
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "- Activity on Google services, such as from your searches",
+            "side": "added"
+          },
+          {
+            "hunk": "h2",
+            "quote": "- Places you label like home or work",
+            "side": "added"
+          }
+        ],
+        "text": "The list of location-related data types is split so that search activity and manually labeled places (home or work) appear as separate items rather than one combined bullet."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "When Search Services Personalization is on, these services can provide results, curated feeds, and AI responses that are personalized to you based on info in your Google Account, including Search Services History.",
+            "side": "added"
+          }
+        ],
+        "text": "The personalization control is renamed from \"Personalized Recommendations in Search services\" to \"Search Services Personalization,\" and is described as delivering results, curated feeds, and AI responses based on account info."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "such as visits to websites that partner with Google to run ads, is saved with Web & App Activity in your Google Account and used to improve Google services.",
+            "side": "added"
+          }
+        ],
+        "text": "The Web & App Activity subsetting description now gives an explicit example of the off-site activity it can cover: visits to websites that partner with Google to run ads."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h5",
+            "quote": "Location data saved in your history will be an area of at least 3 sq km, or expand until the area represents the locations of at least 1,000 people.",
+            "side": "added"
+          }
+        ],
+        "text": "The explanation of location granularity is reworded so the 3 sq km / 1,000-people minimum explicitly applies to location data saved in a user's history."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h5",
+            "quote": "In some cases, depending on your personalization settings like Search Services Personalization, areas that you have searched from in the past may be used to estimate a relevant location for your search.",
+            "side": "added"
+          }
+        ],
+        "text": "Location estimation based on past searched areas now references the renamed \"Search Services Personalization\" setting."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h6",
+            "quote": "For example, when you’re signed in to your Google Account and have the Search Services Personalization control enabled, you can get more relevant search results that are based on your previous searches and activity from other Google services.",
+            "side": "added"
+          }
+        ],
+        "text": "The search-results section now refers to the \"Search Services Personalization control\" and replaces the old \"Learn more about Personalized Recommendations in Search services\" pointer with \"You can learn more here.\""
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h7",
+            "quote": "- The Google app can use data that you have saved in other Google products to personalize your experience, depending on your settings.",
+            "side": "added"
+          }
+        ],
+        "text": "For the Google app, wording shifts from data \"stored\" in other products used to \"show you personalized content\" to data \"saved\" used to \"personalize your experience,\" tied to the renamed Search Services Personalization setting."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 7,
+      "total_hunks": 7
+    },
+    "generated_at": "2026-12-25T05:03:27Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

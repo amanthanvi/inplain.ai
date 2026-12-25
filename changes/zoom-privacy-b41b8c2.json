@@ -85,5 +85,85 @@
   },
   "parent_commit": "80578a54b3f61524ac0bfdb805cfa375af480c44",
   "schema_version": 1,
-  "source_url": "https://explore.zoom.us/en/privacy/"
+  "source_url": "https://explore.zoom.us/en/privacy/",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Last updated: December 7, 2026",
+            "side": "added"
+          }
+        ],
+        "text": "The privacy policy’s “Last updated” date was changed from September 17, 2026 to December 7, 2026."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "Zoom does not use any of your audio, video, chat, screen sharing, attachments or other communications-like Customer Content (such as poll results, whiteboard and reactions) to train Zoom’s or its third-party artificial intelligence models.",
+            "side": "removed"
+          }
+        ],
+        "text": "The main body no longer includes the broad sentence stating that Zoom does not use customers’ audio, video, chat, screen-sharing, attachments, or similar communications content to train its or third parties’ AI models."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Introduces a forthcoming setting that governs optional model training related to Zoom Virtual Agent (ZVA) and Zoom Contact Center (ZCC).",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "Customers will then receive a training setting in their administrative portal, which they can turn off or back on at any time.",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "Data will only be used to improve Zoom AI models, not third-party models.",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "Personal data will be redacted before training.",
+            "side": "added"
+          }
+        ],
+        "text": "A new update note describes a forthcoming optional training setting for Zoom Virtual Agent and Zoom Contact Center, which customers can turn off at any time; it says data would be used only for Zoom AI models, not third-party models, and redacted before training."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Zoom is not training on Zoom Workplace (including Meetings) data or data from Zoom for Government (ZfG), or Zoom for Defense (ZfD) platforms.",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "it remains the case that Zoom does not use any customer audio, video, chat, screen sharing, attachments or other communications-like Customer Content (such as poll results, whiteboard and reactions) to train Zoom’s or its third-party artificial intelligence models.",
+            "side": "added"
+          }
+        ],
+        "text": "The update note also states that Zoom is not training on Zoom Workplace, Zoom for Government, or Zoom for Defense data, and that the existing no-training commitment remains for those products."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Updates product usage data examples to include activity logs and AI credits",
+            "side": "added"
+          }
+        ],
+        "text": "Other listed changes include updating product usage data examples to include activity logs and AI credits."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 3,
+      "total_hunks": 3
+    },
+    "generated_at": "2026-12-25T05:06:19Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }
