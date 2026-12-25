@@ -891,16 +891,16 @@
           "new": false
         },
         {
-          "line": "Still covers anyone who accesses Reddit, with or without an account",
-          "new": false
+          "line": "The terms now say they apply to automated tools and AI agents too",
+          "new": true
         },
         {
           "line": "You may now use Reddit only through the features and tools it provides",
           "new": true
         },
         {
-          "line": "Same as before: you can't build a similar or competing service",
-          "new": false
+          "line": "The ban on competing services now covers copies or summaries that replace Reddit",
+          "new": true
         },
         {
           "line": "Reddit's rights to your posts now name other AI uses, not only AI training",

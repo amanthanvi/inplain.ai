@@ -500,8 +500,8 @@
           "new": true
         },
         {
-          "line": "Still says it may offer features to create and share short recordings",
-          "new": false
+          "line": "Other users may be able to save or share clips of your live streams",
+          "new": true
         },
         {
           "line": "Discord may collect device and ad IDs if you interact with sponsored content",
@@ -528,8 +528,8 @@
           "new": true
         },
         {
-          "line": "Still says it may share your data to enforce its policies and protect safety",
-          "new": false
+          "line": "To enforce its rules, Discord may share info with gaming platforms or police",
+          "new": true
         },
         {
           "line": "Discord now restricts recipients from trying to re-identify anonymized data",

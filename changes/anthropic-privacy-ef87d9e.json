@@ -127,7 +127,7 @@
   "summary": {
     "brief": {
       "generated_at": "2026-12-25T04:56:55Z",
-      "headline": "Anthropic may train AI on your chats if your account is flagged",
+      "headline": "Anthropic may train AI on your chats if your account is flagged for safety",
       "important": true,
       "model": "claude-fable-5-2",
       "overview": "This applies even if you opted out. Before, it covered only the chats that were flagged. Its systems, including AI, may also review your account for harm. Dictation audio is deleted unless you choose to share it.",

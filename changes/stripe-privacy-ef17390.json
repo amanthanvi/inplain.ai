@@ -1343,8 +1343,8 @@
           "new": true
         },
         {
-          "line": "Repeats that transaction and location data are used to calculate sales tax",
-          "new": false
+          "line": "Stripe may reuse your location, such as from your IP address, to work out sales tax",
+          "new": true
         },
         {
           "line": "For SEPA debits in the EEA, Stripe uses AI to predict failed payments",
@@ -1359,8 +1359,8 @@
           "new": false
         },
         {
-          "line": "Repeats that merchants may market to you after an unfinished checkout",
-          "new": false
+          "line": "Leave a checkout after typing your email, and the store can have Stripe remind you",
+          "new": true
         },
         {
           "line": "Repeats that data is shared with apps a business chooses to use",
