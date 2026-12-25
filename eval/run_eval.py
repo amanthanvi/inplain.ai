@@ -369,7 +369,7 @@ def call_model(provider: str, api_key: str, model: str, prompt: str,
 def read_response(provider: str, resp: Any, latency: float) -> dict[str, Any]:
     try:
         body = resp.json()
-    except ValueError as exc:  # json.JSONDecodeError and requests' both subclass it
+    except (ValueError, RecursionError) as exc:
         raise CallFailed(f"non-JSON response body: {exc}") from exc
     if isinstance(body, dict) and isinstance(body.get("usage"), dict):
         body["usage"].pop("opencode", None)  # the account's plan and allowance; results are public

@@ -245,6 +245,17 @@ def test_a_reply_the_gate_raises_on_loses_every_claim_not_the_run(monkeypatch):
     assert record["malformed"] == "unwalkable"
 
 
+@pytest.mark.parametrize("where", ["reply", "body"])
+def test_json_the_parser_refuses_fails_its_entry_not_the_pass(where):
+    too_deep = '{"bullets": %s}' % ("[" * 100_000)
+    response = http_response(completion(too_deep))
+    if where == "body":
+        response._content = too_deep.encode()
+    entries = run_eval.load_golden(limit=1)
+    (record,) = run_eval.run_model(entries, "openrouter", "k", "x-ai/grok-4.7", scripted(response))
+    assert record["score"]["parse_failure"]
+
+
 def test_a_non_object_bullet_drops_alone_as_in_production():
     entries = run_eval.load_golden(limit=1)
     post = scripted(http_response(completion('{"bullets": ["not an object"]}')))

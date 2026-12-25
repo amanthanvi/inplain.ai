@@ -341,6 +341,11 @@ class TestParseBullets:
         for raw in ("COMPLIANT", "", '{"not_bullets": 1}', '{"bullets": "nope"}', None, 7):
             assert parse_bullets(raw) is None
 
+    def test_json_the_parser_refuses_returns_none(self):
+        # neither is a JSONDecodeError
+        assert parse_bullets('{"bullets": [%s]}' % ("1" * 5000)) is None
+        assert parse_bullets('{"bullets": %s}' % ("[" * 100_000)) is None
+
 
 # ---------------------------------------------------------------------------
 # prompt and the input cap
@@ -539,9 +544,12 @@ class TestModelClient:
         with pytest.raises(error):
             self._client(post).complete(MODEL, "s", "u")
 
-    def test_non_json_body_is_a_reply_error(self):
+    @pytest.mark.parametrize(
+        "text", ["<html>gateway</html>", "[" * 100_000], ids=["html", "deep nesting"]
+    )
+    def test_non_json_body_is_a_reply_error(self, text):
         def post(*args, **kwargs):
-            return http_response(text="<html>gateway</html>")
+            return http_response(text=text)
 
         with pytest.raises(ModelReplyError):
             self._client(post).complete(MODEL, "s", "u")

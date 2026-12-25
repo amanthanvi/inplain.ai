@@ -463,7 +463,7 @@ def parse_bullets(raw: Any) -> list[Any] | None:
     for candidate in candidates:
         try:
             data = json.loads(candidate)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):  # also a huge number, deep nesting
             continue
         if isinstance(data, dict) and isinstance(data.get("bullets"), list):
             return data["bullets"]
@@ -543,7 +543,7 @@ def answer_status(response: requests.Response) -> int:
         try:
             body = response.json()
             code = body["error"]["code"]
-        except (ValueError, LookupError, TypeError):
+        except (ValueError, RecursionError, LookupError, TypeError):
             return response.status_code
         if type(code) is int and code >= 400 and not body.get("choices"):
             return code
@@ -602,7 +602,7 @@ class ModelClient:
 
         try:
             body = response.json()
-        except ValueError as exc:  # json.JSONDecodeError is a ValueError
+        except (ValueError, RecursionError) as exc:
             raise ModelReplyError(f"response body was not JSON: {exc}") from exc
 
         try:
