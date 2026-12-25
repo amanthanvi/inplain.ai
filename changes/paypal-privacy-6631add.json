@@ -38,5 +38,30 @@
   },
   "parent_commit": "2a54417513796d6db34b0c0363269182a4085755",
   "schema_version": 1,
-  "source_url": "https://www.paypal.com/us/legalhub/privacy-full"
+  "source_url": "https://www.paypal.com/us/legalhub/privacy-full",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Last updated on October 12, 2026",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Last updated on December 14, 2026",
+            "side": "added"
+          }
+        ],
+        "text": "The Privacy Statement's \"Last updated\" date was moved forward from October 12, 2026 to December 14, 2026; no other substantive text changed in this diff."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 1,
+      "total_hunks": 1
+    },
+    "generated_at": "2026-12-25T05:03:30Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

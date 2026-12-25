@@ -61,5 +61,45 @@
   },
   "parent_commit": "80d419efb357175c361c021b576a2a562ca348e6",
   "schema_version": 1,
-  "source_url": "https://www.figma.com/legal/privacy/"
+  "source_url": "https://www.figma.com/legal/privacy/",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "them, whether Figma disclosed that personal information for a business purpose (e.g., to a service provider)",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "them,whether Figma disclosed that personal information for a business purpose (e.g., to a service provider)",
+            "side": "removed"
+          }
+        ],
+        "text": "In the California supplemental notice, the only change is a spacing correction after “them,” in the sentence about whether Figma disclosed personal information for a business purpose; the described CCPA rights are unchanged."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "To the general public, if link sharing or posting to Figma Community is turned on.",
+            "side": "added"
+          },
+          {
+            "hunk": "h2",
+            "quote": "To the general public., if link sharing or posting to Figma Community is turned on .",
+            "side": "removed"
+          }
+        ],
+        "text": "In the children’s personal information disclosure section, punctuation was cleaned up: an extra period after “general public” and a space before the period after “turned on” were removed, with no change to the disclosure practice described."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 2,
+      "total_hunks": 2
+    },
+    "generated_at": "2026-12-25T05:02:09Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

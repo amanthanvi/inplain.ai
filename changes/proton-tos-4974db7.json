@@ -39,5 +39,40 @@
   },
   "parent_commit": "dbceefaba0fdcb39ee119cd2e8b6e2128978eb09",
   "schema_version": 1,
-  "source_url": "https://proton.me/legal/terms"
+  "source_url": "https://proton.me/legal/terms",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "The Company offers the Proton Scribe feature as part of the Services.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "The Company offers the Scribe writing assistant feature as part of the Services.",
+            "side": "added"
+          }
+        ],
+        "text": "The writing-assistant clause is renamed: the feature called \"Proton Scribe\" is now called \"Scribe writing assistant\" throughout the paragraph, while the description of it as a drafting aid that may not be factually correct and carries no warranty remains otherwise unchanged."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "The content provided byScribe writing assistant should not be relied upon for any specific purpose without verification of its accuracy or completeness.",
+            "side": "added"
+          }
+        ],
+        "text": "The rename introduced a spacing error in the disclaimer sentence, where the words run together as \"byScribe\"; the legal meaning (content should not be relied on without verification) is unaffected."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 1,
+      "total_hunks": 1
+    },
+    "generated_at": "2026-12-25T05:03:45Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

@@ -37,5 +37,30 @@
   },
   "parent_commit": "b37bbae26273f5576fe94c9e18e79e274811d4bc",
   "schema_version": 1,
-  "source_url": "https://www.shopify.com/legal/privacy"
+  "source_url": "https://www.shopify.com/legal/privacy",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Updated July 7, 2026",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Privacy Policy",
+            "side": "removed"
+          }
+        ],
+        "text": "The policy no longer opens with the “Privacy Policy” title and the “Updated July 7, 2026” date line; both were removed from the top of the document, so readers lose the visible last-updated date in this diff."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 1,
+      "total_hunks": 1
+    },
+    "generated_at": "2026-12-25T05:05:10Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

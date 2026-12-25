@@ -193,5 +193,150 @@
   },
   "parent_commit": "3dc76c080c60528a27610c57c44ed1f5bb2e29c9",
   "schema_version": 1,
-  "source_url": "https://www.coursera.org/about/terms"
+  "source_url": "https://www.coursera.org/about/terms",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "As a result of the Coursera and Udemy merger we are simplifying our legal entity structure.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Effective January 1, 2027, Udemy, Inc. will change its name to Coursera Learning Group Inc.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Coursera, Inc. will remain the parent company.",
+            "side": "added"
+          }
+        ],
+        "text": "The summary says the change follows the Coursera–Udemy merger and simplifies the legal entity structure: Udemy, Inc. will rename to Coursera Learning Group Inc. effective January 1, 2027, while Coursera, Inc. remains the parent company."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "Effective: January 1, 2026.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h2",
+            "quote": "Effective: January 1, 2027.",
+            "side": "added"
+          }
+        ],
+        "text": "The Terms' effective date is moved from January 1, 2026 to January 1, 2027."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h3",
+            "quote": "Coursera offers products and services provided by Coursera Learning Group Inc., our subsidiaries and affiliates (including Coursera, Inc.), and our international branches",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "Your contracting entity is set out in Section 14.",
+            "side": "added"
+          }
+        ],
+        "text": "The Terms now describe Coursera products and services as provided by Coursera Learning Group Inc. and its subsidiaries and affiliates, including Coursera, Inc., and direct readers to Section 14 for their contracting entity."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h4",
+            "quote": "Any commercial use must be subject to a separate agreement with Coursera Learning Group Inc. or one of its affiliates.",
+            "side": "added"
+          }
+        ],
+        "text": "Commercial use must now be covered by a separate agreement with Coursera Learning Group Inc. or one of its affiliates, rather than Coursera, Inc."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "We’ve combined the Coursera and Udemy privacy notices into a single Privacy Notice and updated it to reflect our new company structure.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "The restructuring does not significantly change how we handle your personal information. Your privacy rights and choices stay the same.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "You don’t need to take any action.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Your price, plan, renewal date, refund rights, and dispute resolution terms stay the same.",
+            "side": "added"
+          }
+        ],
+        "text": "The summary says the Coursera and Udemy privacy notices were combined and that personal-information handling, privacy rights, and privacy choices are not significantly changed; it also says users need take no action and their price, plan, renewal date, refund rights, and dispute-resolution terms stay the same."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h7",
+            "quote": "the Services are managed by Coursera, Inc. which is located in Santa Clara County, California.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h7",
+            "quote": "The Services are managed by Coursera Learning Group Inc. which is located in San Francisco, California.",
+            "side": "added"
+          },
+          {
+            "hunk": "h7",
+            "quote": "Except as provided below, Coursera Learning Group Inc. is your contracting entity, and you agree that these Terms will be governed by the laws of the State of California, excluding its conflicts of law provisions.",
+            "side": "added"
+          }
+        ],
+        "text": "Section 14 is retitled to include contracting entity and changes the default manager and contracting entity from Coursera, Inc. in Santa Clara County to Coursera Learning Group Inc. in San Francisco, still governed by California law."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h8",
+            "quote": "To the extent you are located in the European Union, or the United Kingdom, and your agreement was with Coursera, Inc., Coursera Learning Group Inc. is your contracting entity from January 1, 2027. Otherwise Coursera Europe B.V. is your contracting entity, and you agree that these Terms will be governed by the laws of the Netherlands, excluding its conflicts of law provisions.",
+            "side": "added"
+          }
+        ],
+        "text": "For users in the EU or UK whose agreement was with Coursera, Inc., Coursera Learning Group Inc. becomes the contracting entity from January 1, 2027; otherwise Coursera Europe B.V. remains the contracting entity and Netherlands law applies."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h8",
+            "quote": "To the extent you are located in Canada and your agreement was with Coursera, Inc., Coursera Learning Group Inc. is your contracting entity from January 1, 2027. Otherwise, Coursera Europe B.V. is your contracting entity.",
+            "side": "added"
+          }
+        ],
+        "text": "For users in Canada whose agreement was with Coursera, Inc., Coursera Learning Group Inc. becomes the contracting entity from January 1, 2027; otherwise Coursera Europe B.V. is the contracting entity."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h8",
+            "quote": "To the extent you are located in India, South Korea or Taiwan, your contracting entity is Coursera, Inc.",
+            "side": "added"
+          }
+        ],
+        "text": "For users in India, South Korea, or Taiwan, the contracting entity is Coursera, Inc."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 8,
+      "total_hunks": 8
+    },
+    "generated_at": "2026-12-25T05:00:58Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }

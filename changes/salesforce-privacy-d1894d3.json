@@ -61,5 +61,70 @@
   },
   "parent_commit": "921053d0bad677568e127009ea10efa8350edd14",
   "schema_version": 1,
-  "source_url": "https://www.salesforce.com/company/privacy/"
+  "source_url": "https://www.salesforce.com/company/privacy/",
+  "summary": {
+    "bullets": [
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Your Personal Data may be transferred to, and stored by us, in the United States and by our affiliates and third parties (as disclosed in the full Privacy Statement).",
+            "side": "removed"
+          },
+          {
+            "hunk": "h1",
+            "quote": "Your Personal Data may be transferred to and stored by us and by our affiliates and third parties (as disclosed in the full Privacy Statement).",
+            "side": "added"
+          }
+        ],
+        "text": "In the international-transfers paragraph, the policy no longer names the United States as the destination where personal data is transferred to and stored; the sentence now reads only that data may be transferred to and stored by Salesforce and its affiliates and third parties."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h2",
+            "quote": "Your Personal Data may be transferred to and stored by us in the United States and by our affiliates and third-parties listed in Section 6 above.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h2",
+            "quote": "Your Personal Data may be transferred to and stored by us and by our affiliates and third-parties listed in Section 6 above.",
+            "side": "added"
+          }
+        ],
+        "text": "A parallel change in the second transfers clause removes the explicit reference to storage in the United States, keeping the reference to Section 6."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Therefore, your Personal Data may be processed and stored outside your country or jurisdiction, including in places that may not provide the same level of protection.",
+            "side": "added"
+          },
+          {
+            "hunk": "h1",
+            "quote": "we have implemented safeguards to ensure an adequate level of protection where your Personal Data is transferred, including, where required, standard contractual clauses or an alternative mechanism for the transfer of Personal Data as approved by the European Commission.",
+            "side": "added"
+          }
+        ],
+        "text": "The surrounding commitments are unchanged: the policy still warns data may be processed and stored outside the reader's jurisdiction where protection may differ, and still cites standard contractual clauses as the safeguard."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h1",
+            "quote": "Salesforce also commits to comply with the EU-U.S. Data Privacy Framework, the Swiss-U.S. Data Privacy Framework, and the UK Extension to the EU-U.S. Data Privacy Framework (collectively, the “DPF”) and certifies its adherence to the DPF Principles as set forth by the U.S. Department of Commerce.",
+            "side": "added"
+          }
+        ],
+        "text": "Salesforce's stated adherence to the EU-U.S., Swiss-U.S. and UK Extension Data Privacy Framework (DPF) Principles is retained."
+      }
+    ],
+    "coverage": {
+      "covered_hunks": 2,
+      "total_hunks": 2
+    },
+    "generated_at": "2026-12-25T05:05:06Z",
+    "model": "deepseek-v4.1-flash"
+  }
 }
