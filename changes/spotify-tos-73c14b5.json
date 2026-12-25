@@ -338,7 +338,7 @@
       "headline": "Spotify's arbitration terms now cover claims from before you agreed",
       "important": true,
       "model": "claude-fable-5-2",
-      "overview": "To start arbitration you must now also say who is paying for your case. In mass arbitration, the second round now has 25 cases a side, not 50.",
+      "overview": "To start arbitration you must now also say who is paying for your case. When many people bring similar claims, the second round now takes 50 cases, not 100.",
       "points": [
         {
           "line": "The \"last updated\" date is now September 4, 2026, instead of August 26, 2025",

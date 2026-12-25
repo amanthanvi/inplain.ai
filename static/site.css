@@ -245,6 +245,7 @@ main .wrap {
 h1 + .rows,
 h1 + .month,
 h1 + .sr + .rows,
+.title + p,
 .title + .sr + .rows {
   margin-top: var(--space-3);
 }
@@ -513,6 +514,11 @@ mark {
 
 article > .meta {
   margin-top: var(--space-5);
+}
+
+.see {
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
 }
 
 .prose {

@@ -9,13 +9,13 @@
 {%- endif %}
 <div class="points">
 {%- for p in change.points %}
-{{ m.point(p, open=change.points | length == 1) }}
+{{ m.point(p, open=change.points | length == 1, compare=change.compare_url) }}
 {%- endfor %}
 {%- if change.rest %}
 <details class="rest">
 <summary>{{ change.rest | length }} other edit{{ "s" if change.rest | length != 1 else "" }}</summary>
 {%- for p in change.rest %}
-{{ m.point(p) }}
+{{ m.point(p, compare=change.compare_url) }}
 {%- endfor %}
 </details>
 {%- endif %}

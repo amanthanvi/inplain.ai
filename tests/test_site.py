@@ -509,7 +509,8 @@ def test_a_point_opens_the_paragraph_it_quotes_not_the_whole_policy() -> None:
         hunk([*other, old], [new, *(line.upper() + " Rewritten." for line in other)]),
         [("removed", "no later than 2 years after collection")],
     )
-    assert letters(view["full"]["before"]) == plain(old) and letters(view["full"]["now"]) == plain(new)
+    whole = view["full"] or view
+    assert letters(whole["before"]) == plain(old) and letters(whole["now"]) == plain(new)
 
 
 def test_a_table_row_is_matched_whole() -> None:
@@ -530,7 +531,18 @@ def test_a_paragraph_as_long_as_a_page_is_cut_to_the_sentences_quoted() -> None:
     new = " ".join([*filler, "Arbitration is run by JAMS.", *filler])
     view = site.passage(hunk([old], [new]), [("removed", "run by the AAA"), ("added", "run by JAMS")])
     shown = str((view["full"] or view)["now"])
-    assert "run by <mark>JAMS</mark>" in shown and len(shown) < 600
+    assert "run by <mark>JAMS</mark>" in shown and len(shown) < 1000
+    # A sentence put into it replaced nothing, so there is no Before.
+    view = site.passage(hunk([" ".join(filler * 2)], [new]), [("added", "Arbitration is run by JAMS.")])
+    assert view["before"] is None and "<mark>Arbitration is run by JAMS.</mark>" in view["now"]
+
+
+def test_text_that_only_moved_is_not_an_edit() -> None:
+    moved = "Australia has its own rules on how personal information is used here."
+    hunks = [{"id": "h1", "removed": [f"8. {moved}"], "added": []},
+             {"id": "h2", "removed": [], "added": [f"9. {moved}"]},
+             {"id": "h3", "removed": [], "added": ["We may now sell your personal information to anyone."]}]
+    assert [h["id"] for h in site._unexplained(hunks, set())] == ["h3"]
 
 
 def test_a_sentence_added_after_a_full_stop_keeps_its_space() -> None:

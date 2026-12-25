@@ -47,7 +47,7 @@
 {%- endmacro %}
 
 {#- One point, closed: a line. Open: the detail, then the policy's words. -#}
-{% macro point(p, open=false) -%}
+{% macro point(p, open=false, compare=none) -%}
 <details class="point"{% if p.id %} id="{{ p.id }}"{% endif %}{% if open %} open{% endif %}>
 <summary{% if p.quoted %} class="words"{% endif %}>{{ p.title }}</summary>
 {%- if p.text and p.text.rstrip(".") != p.title %}
@@ -61,6 +61,8 @@
 <summary><span class="shut">Show more</span><span class="open">Show less</span></summary>
 {{ sides(passage.full.before, passage.full.now) }}
 </details>
+{%- elif passage.long %}
+<p class="see"><a href="{{ compare }}" rel="external">The rest is on GitHub</a></p>
 {%- endif %}
 </div>
 {%- endfor %}

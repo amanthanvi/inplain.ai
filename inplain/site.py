@@ -157,9 +157,11 @@ def short_date(iso: str, this_year: str = "") -> str:
 # untouched stretches cut to an ellipsis, and the uncut paragraphs sit behind a
 # <details> whenever anything was cut.
 
+EDGE_MAX = 100  # characters to the start or end of a sentence, to show it whole
 CLAUSE_MAX = 300  # characters of one sentence between two parts of it that are shown
 MORE_MIN = 20  # characters that "Show more" has to add
-PARAGRAPH_MAX = 1000  # characters, before only the sentences around a quote are shown
+PARAGRAPH_MAX = 1000  # characters, before "Show more" stops short of all of it
+WIDER = 350  # characters it then adds on each side
 FULL_MAX = 5000  # characters of an edit nothing quotes, before GitHub is the place to read it
 OPEN_ROWS = 10  # in the list of all changes, before older months are closed
 EDITS_SHOWN = 8  # on a page without a Summary, before "more edits"
@@ -292,7 +294,11 @@ def _middle(old: str, new: str) -> list[Segment]:
         end += 1
     parts = [("", a[:start]), ("del", a[start : len(a) - end]), ("ins", b[start : len(b) - end]), ("", a[len(a) - end :])]
     out = [(kind, " ".join(words)) for kind, words in parts if words]
-    return [(kind, text if i == len(out) - 1 or kind == "del" else text + " ") for i, (kind, text) in enumerate(out)]
+    replaced = ["del", "ins"] == [kind for kind, _ in out][-2:]  # nothing follows either
+    return [
+        (kind, text if i == len(out) - 1 or (replaced and kind == "del") else text + " ")
+        for i, (kind, text) in enumerate(out)
+    ]
 
 
 def _align_lines(old: list[str], new: list[str], token: re.Pattern[str]) -> list[Segment] | None:
@@ -354,11 +360,11 @@ def _settle(parts: list[Segment]) -> list[Segment]:
 
 def _find(text: str, quote: str) -> tuple[int, int] | None:
     """Where a Citation's quote sits: its words, whatever punctuation the
-    cleaning moved between them, with the punctuation that closes it."""
+    cleaning moved between them, with the marks that open and close it."""
     words = re.findall(r"\w+", _LINK_NOTE.sub("", quote))
     if not words:
         return None
-    match = re.search(r"\W+".join(map(re.escape, words)) + r"[.,;:)]*", text, re.IGNORECASE)
+    match = re.search(r"[\[(“‘\"]*" + r"\W+".join(map(re.escape, words)) + r"[.,;:)\]”’\"]*", text, re.IGNORECASE)
     return match.span() if match else None
 
 
@@ -419,7 +425,7 @@ def _show(parts: list[Segment], chosen: list[list[tuple[int, int]]], side: str) 
     here = [(kind, text, spans) for (kind, text), spans in zip(parts, chosen) if kind in ("", mine)]
     if not any(kind and spans for kind, _, spans in here):
         return None
-    plain = any(not kind and spans for kind, _, spans in here)
+    plain = any(not kind and spans and text.strip() for kind, text, spans in here)
     whole = "".join(text for _, text, _ in here)
     picked: list[tuple[int, int]] = []
     at = 0
@@ -434,6 +440,13 @@ def _show(parts: list[Segment], chosen: list[list[tuple[int, int]]], side: str) 
             shown[-1] = (shown[-1][0], end)
         else:
             shown.append((start, end))
+    # Nor stop a few words short of where one starts or ends.
+    for number, (start, end) in enumerate(shown):
+        floor = shown[number - 1][1] if number else 0
+        before = [floor + m.end() for m in re.finditer(_SENTENCE_END, whole[floor:start])] or [floor]
+        after = re.search(_SENTENCE_END + "|$", whole[end:])
+        starts = before[-1] if start - before[-1] <= EDGE_MAX else start
+        shown[number] = (starts, end + after.start() if after.start() <= EDGE_MAX else end)
     out: list[str] = []
     for number, (start, end) in enumerate(shown):
         if number or whole[:start].strip():
@@ -442,7 +455,7 @@ def _show(parts: list[Segment], chosen: list[list[tuple[int, int]]], side: str) 
         for kind, text, _ in here:
             piece = text[max(start - at, 0) : max(end - at, 0)]
             at += len(text)
-            core = piece.strip()
+            core = piece.strip("… \n")
             marked = str(escape(piece))
             if kind and plain and core:  # nothing to mark when all of it is new
                 marked = marked.replace(str(escape(core)), f"<mark>{escape(core)}</mark>", 1)
@@ -485,11 +498,11 @@ _SMALL_WORDS = frozenset(
 def _headline_point(headline: str, company: str, lines: Sequence[dict[str, Any]]) -> int:
     """Which new point the headline is about: the one with most of its words."""
     skip = _SMALL_WORDS | set(re.findall(r"\w+", company.casefold()))
-    wanted = set(re.findall(r"\w+", headline.casefold())) - skip
-    shared = [
-        len(wanted & set(re.findall(r"\w+", line["line"].casefold()))) if line["new"] else -1
-        for line in lines
-    ]
+
+    def stems(text: str) -> set[str]:  # "train" and "training" are one word
+        return {word[:5] for word in re.findall(r"\w+", text.casefold()) if word not in skip}
+
+    shared = [len(stems(headline) & stems(line["line"])) if line["new"] else -1 for line in lines]
     return shared.index(max(shared))
 
 
@@ -511,12 +524,12 @@ _SENTENCE_END = r"(?<=[.;:?!])\s+"
 Spans = list[tuple[int, int]]
 
 
-def _counterparts(text: str, spans: Spans, other: str, end: str) -> Spans:
-    """For each stretch of ``text`` that a quote touches, the one on the other
-    Side it was or became."""
+def _counterparts(text: str, spans: Spans, other: str) -> Spans:
+    """For each paragraph of ``text`` that a quote touches, the one on the
+    other Side it was or became."""
     found = []
-    theirs = list(_pieces(other, end))
-    for a, b in _pieces(text, end):
+    theirs = list(_pieces(other, "\n"))
+    for a, b in _pieces(text, "\n"):
         if any(a < stop and start < b for start, stop in spans):
             alike = [_alike(text[a:b], other[c:d]) for c, d in theirs]
             if max(alike) >= WORD_MARK_MIN_SIMILARITY:
@@ -524,21 +537,17 @@ def _counterparts(text: str, spans: Spans, other: str, end: str) -> Spans:
     return found
 
 
-def _around(paragraph: str, spans: Spans) -> str:
-    """A paragraph, or from one as long as a page the sentences the spans
-    touch, with their neighbours and an ellipsis for each gap."""
-    if len(paragraph) <= PARAGRAPH_MAX:
-        return paragraph
-    sentences = list(_pieces(paragraph, _SENTENCE_END))
-    touched = [n for n, (a, b) in enumerate(sentences) if any(a < stop and start < b for start, stop in spans)]
-    near = {n + step for n in touched for step in (-1, 0, 1)}
-    out: list[str] = []
-    for n, (a, b) in enumerate(sentences):
-        if n in near:
-            out.append(paragraph[a:b])
-        elif not out or out[-1] != "…":
-            out.append("…")
-    return " ".join(out)
+def _wider(parts: list[Segment], chosen: list[Spans]) -> list[Spans]:
+    """The chosen stretches with more of what surrounds them."""
+    at, spans, starts = 0, [], []
+    for (_, text), picked in zip(parts, chosen):
+        spans += [(at + a - WIDER, at + b + WIDER) for a, b in picked]
+        starts.append(at)
+        at += len(text)
+    return [
+        [(max(a - start, 0), min(b - start, len(text))) for a, b in spans if a < start + len(text) and start < b]
+        for start, (_, text) in zip(starts, parts)
+    ]
 
 
 def _quoted_lines(hunk: dict[str, Any], quotes: Sequence[Quote]) -> dict[str, Any]:
@@ -554,12 +563,9 @@ def _quoted_lines(hunk: dict[str, Any], quotes: Sequence[Quote]) -> dict[str, An
         return hunk
     out = {}
     for side, other in (("removed", "added"), ("added", "removed")):
-        rows = said[side] + _counterparts(text[other], said[other], text[side], "\n")
-        words = said[side] + _counterparts(text[other], said[other], text[side], _SENTENCE_END)
+        near = said[side] + _counterparts(text[other], said[other], text[side])
         out[side] = [
-            _around(text[side][a:b], [(start - a, stop - a) for start, stop in words])
-            for a, b in _pieces(text[side], "\n")
-            if any(a < stop and start < b for start, stop in rows)
+            text[side][a:b] for a, b in _pieces(text[side], "\n") if any(a < stop and start < b for start, stop in near)
         ]
     return {**hunk, **out}
 
@@ -579,9 +585,12 @@ def passage(hunk: dict[str, Any], quotes: Sequence[Quote] = (), *, fresh: bool =
         now = escape(" ".join(_clean(hunk["added"] or hunk["removed"])))
     view = {"id": hunk["id"] if fresh else None, "before": before, "now": now, "full": None}
     if not quotes and sum(len(text) for _, text in whole) > FULL_MAX:
-        return view
-    everything = [[(0, len(text))] for _, text in whole]
-    full = [_show(whole, everything, side) for side in ("removed", "added")]
+        return {**view, "long": True}
+    if quotes and any(len(line) > PARAGRAPH_MAX for side in ("removed", "added") for line in hunk[side]):
+        full = [_show(parts, _wider(parts, chosen), side) for side in ("removed", "added")]
+    else:
+        everything = [[(0, len(text))] for _, text in whole]
+        full = [_show(whole, everything, side) for side in ("removed", "added")]
     size = [sum(len(Markup(text or "").striptags()) for text in pair) for pair in (full, (before, now))]
     if size[0] > size[1] + MORE_MIN:
         view["full"] = {"before": full[0], "now": full[1]}
@@ -591,7 +600,7 @@ def passage(hunk: dict[str, Any], quotes: Sequence[Quote] = (), *, fresh: bool =
 def _first_sentence(text: str) -> str:
     """A line from text that has no brief: its first sentence, or as much of
     it as fits."""
-    end = re.compile(r"(?<=[a-z0-9)”\"])[.!?](?=\s+[A-Z“])").search(text, 20)  # not "1. Title"
+    end = re.compile(r"(?<=[a-z0-9)”\"])(?<!\s\d)(?<!\s\d\d)[.!?](?=\s+[A-Z“])").search(text, 20)  # not "1. Title"
     text = text[: end.start()] if end else text.rstrip(".")
     if len(text) <= TITLE_MAX:
         return text
@@ -729,6 +738,34 @@ def _points(record: dict[str, Any]) -> tuple[list[dict[str, Any]], set[str]]:
     return points, cited
 
 
+def _unexplained(hunks: list[dict[str, Any]], cited: set[str]) -> list[dict[str, Any]]:
+    """The Hunks no Claim quotes, without lines that only moved to or from
+    another passage and without an edit a quoted Hunk also makes."""
+
+    def words(line: str) -> str:  # a moved section gets a new number
+        return _letters(re.sub(r"\d+", "", line))
+
+    def edits(hunk: dict[str, Any]) -> set[str]:
+        return {_letters(text) for kind, text in segments(hunk) if kind and len(text) > 15}
+
+    everywhere = {side: {words(line) for hunk in hunks for line in _clean(hunk[side])} for side in ("removed", "added")}
+    known = {edit for hunk in hunks if hunk["id"] in cited for edit in edits(hunk)}
+    left = []
+    for hunk in hunks:
+        if hunk["id"] in cited or (edits(hunk) and edits(hunk) <= known):
+            continue
+        kept = {
+            side: [
+                line for line in hunk[side]
+                if not (texts := _clean([line])) or not all(words(text) in everywhere[other] for text in texts)
+            ]
+            for side, other in (("removed", "added"), ("added", "removed"))
+        }
+        if any(map(_clean, kept.values())):
+            left.append({**hunk, **kept})
+    return left
+
+
 def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
     title = doc_title(record["doc"])
     date = record["detected_at"][:10]
@@ -742,7 +779,7 @@ def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
     ]
     others = [h for h in worded if h["id"] not in cited and any(kind for kind, _ in segments(h))]
     if points:  # a retitled section or a new date says nothing beside them
-        others = [hunk for hunk in others if not _slight(hunk)]
+        others = [hunk for hunk in _unexplained(worded, cited) if not _slight(hunk)]
     edits = [
         {"id": None, "title": _edit_title(hunk), "quoted": True, "text": None, "passages": [passage(hunk)]}
         for hunk in ranked(others or ([] if points else record["hunks"]))
