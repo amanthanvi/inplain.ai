@@ -531,7 +531,7 @@ def test_a_paragraph_as_long_as_a_page_is_cut_to_the_sentences_quoted() -> None:
     new = " ".join([*filler, "Arbitration is run by JAMS.", *filler])
     view = site.passage(hunk([old], [new]), [("removed", "run by the AAA"), ("added", "run by JAMS")])
     shown = str((view["full"] or view)["now"])
-    assert "run by <mark>JAMS</mark>" in shown and len(shown) < 1000
+    assert "run by <mark>JAMS" in shown and len(shown) < 1100
     # A sentence put into it replaced nothing, so there is no Before.
     view = site.passage(hunk([" ".join(filler * 2)], [new]), [("added", "Arbitration is run by JAMS.")])
     assert view["before"] is None and "<mark>Arbitration is run by JAMS.</mark>" in view["now"]

@@ -328,7 +328,7 @@ def _align_lines(old: list[str], new: list[str], token: re.Pattern[str]) -> list
                 out += [(kind, "\n".join(lines)), ("", "\n")]
         if to_i < len(old):
             was, now = old[to_i], new[to_j]
-            out += _align(was, now, token) or [("del", was), ("ins", now)]
+            out += _align(was, now, token) or _middle(was, now)
             out.append(("", "\n"))
         i, j = to_i + 1, to_j + 1
     return out
