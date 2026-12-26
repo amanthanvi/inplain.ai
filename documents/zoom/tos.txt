@@ -1,3 +1,4 @@
+ZOOM TERMS OF SERVICE
 Effective Date: December 7, 2026
 Please read these terms of service (“Terms of Service”) and the Zoom Services Description (collectively, this “Agreement”) carefully. This Agreement is between you and Zoom Communications, Inc. and its affiliates (“Zoom,” “we,” “us,” or “our”) and governs your access to and use of our Services and Software, unless you and Zoom have entered into a written Master Subscription Agreement (MSA), in which case such MSA will govern your access to and use of the Services and Software and not these Terms of Service. You may enter into this Agreement on behalf of yourself or on behalf of a legal entity. If you enter into this Agreement on behalf of a legal entity, you represent that you are a duly authorized representative with the authority to bind that legal entity to this Agreement. All references to “you” and “your” in this Agreement mean the person accepting this Agreement as an individual or the legal entity for which the representative is acting. Capitalized terms in this Agreement will have definitions as set forth in the applicable section where they are defined, in the Zoom Services Description, or in Section 34 below.
 We may provide the Services and Software through Zoom Communications, Inc., our affiliate(s), or both. You may only use the Services and Software in accordance with the terms and subject to the conditions of this Agreement.
@@ -95,6 +96,14 @@ To the extent not prohibited by applicable Law, you agree to indemnify, defend, 
 26. LIMITATION ON LIABILITY
 READ THIS SECTION CAREFULLY AS IT LIMITS OUR LIABILITY TO YOU.
 ZOOM AND ITS AFFILIATES AND EACH OF THEIR LICENSORS, AND SUPPLIERS WILL NOT BE LIABLE FOR ANY:
+- SPECIAL, INCIDENTAL, INDIRECT, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES;
+- LOSS OF BUSINESS PROFITS, BUSINESS INTERRUPTION, LOSS OF BUSINESS INFORMATION, LOSS OF BUSINESS OPPORTUNITY;
+- UNAUTHORIZED ACCESS TO, LOSS OF, DELETION OF, OR ALTERATION OF SYSTEM DATA, CUSTOMER CONTENT, OR CUSTOMER DATA;
+- COSTS RELATED TO THE PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+- TERMINATION, SUSPENSION, DISCONTINUANCE, OR DISCONNECTION OF THE SERVICES;
+- A FAILURE OF YOUR INTERNET SERVICES, DOWNTIME, OR MAINTENANCE;
+- OUR FAILURE TO PROVIDE TECHNICAL OR OTHER SUPPORT SERVICES; OR
+- DAMAGES, IN THE AGGREGATE FOR ALL CLAIMS ARISING OUT OF OR RELATED TO THIS AGREEMENT, EXCEEDING THE AMOUNT ACTUALLY PAID BY YOU FOR THE SERVICES (IF ANY) IN THE TWELVE (12) MONTHS PRECEDING THE EVENT OR CIRCUMSTANCES GIVING RISE TO SUCH CLAIMS.
 THESE EXCLUSION OF DAMAGES AND LIMITATIONS ON AVAILABLE DAMAGES APPLY TO ALL CLAIMS, OBLIGATIONS, AND LIABILITIES ARISING OUT OF OR RELATED TO THIS AGREEMENT, AND WHETHER ARISING IN TORT (INCLUDING NEGLIGENCE OR STRICT LIABILITY), STATUTE, CONTRACT, OR ANY OTHER LEGAL THEORY, EVEN IF ZOOM, ITS AFFILIATES, OR OUR LICENSORS OR SUPPLIERS HAVE BEEN ADVISED OF THE POSSIBILITY THAT SUCH DAMAGES MAY BE INCURRED BY YOU AND EVEN IF YOUR REMEDIES FAIL OF THEIR ESSENTIAL PURPOSE.
 BECAUSE SOME STATES AND JURISDICTIONS DO NOT ALLOW CERTAIN EXCLUSIONS OF DAMAGES OR LIMITATIONS ON LIABILITY, THE ABOVE LIMITATION ONLY APPLIES TO YOU TO THE EXTENT THAT THE EXCLUSIONS OF DAMAGES OR LIMITATIONS ON LIABILITY ARE NOT PROHIBITED UNDER APPLICABLE LAW.
 27. DISPUTE RESOLUTION, ARBITRATION AGREEMENT, AND CLASS ACTION WAIVER

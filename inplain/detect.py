@@ -27,7 +27,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from . import REPO_ROOT, schema, setup_cli_logging
-from .git import Git, GitError, message_identity
+from .git import Git, GitError, is_crawl_commit, message_identity
 from .schema import ChangeRecord, Hunk, Materiality
 
 log = logging.getLogger("inplain.detect")
@@ -52,6 +52,7 @@ REASON_BELOW_THRESHOLD = "below_sentence_threshold"
 REASON_COSMETIC = "known_cosmetic_only"
 REASON_SPACING = "whitespace_only"
 REASON_RETURN = "returns_to_recent_version"
+REASON_RECAPTURE = "recaptured_not_changed"
 
 # "© 2026 Example", "(c) 2025", "Copyright © 2019-2026 Acme Inc."
 _COPYRIGHT_NOTICE = re.compile(
@@ -256,12 +257,16 @@ def diff_lines(old_lines: Sequence[str], new_lines: Sequence[str]) -> Diff:
     return Diff(hunks, round(similarity, 4), date_change)
 
 
-def assess_materiality(diff: Diff, *, returned: bool = False) -> Materiality:
+def assess_materiality(
+    diff: Diff, *, returned: bool = False, recaptured: bool = False
+) -> Materiality:
     """The gate, in absolute normalized characters of changed prose.
 
     Cosmetic lines, spacing-only Hunks and a yearly bump of a copyright notice
     add and remove nothing. A changed effective date is material on its own
-    (AC-5). A return to a recent version (``returned``) never is.
+    (AC-5). A return to a recent version (``returned``) never is, nor is a
+    Snapshot committed by hand (``recaptured``): the way we copy the page
+    changed, not the page.
     ``added_chars`` and ``removed_chars`` record what was measured, whatever
     the verdict.
     """
@@ -286,7 +291,9 @@ def assess_materiality(diff: Diff, *, returned: bool = False) -> Materiality:
     # line without changing its date does not.
     effective_touched = _effective_dates(removed_lines) != _effective_dates(added_lines)
 
-    if returned:
+    if recaptured:
+        material, reason = False, REASON_RECAPTURE
+    elif returned:
         material, reason = False, REASON_RETURN
     elif not changed:
         material, reason = False, REASON_SPACING
@@ -385,7 +392,9 @@ class Detector:
             commit=sha,
             parent_commit=parent_sha,
             detected_at=self._detected_at(author_date_iso),
-            materiality=assess_materiality(diff, returned=returned),
+            materiality=assess_materiality(
+                diff, returned=returned, recaptured=not is_crawl_commit(message)
+            ),
             hunks=diff.hunks,
         )
 

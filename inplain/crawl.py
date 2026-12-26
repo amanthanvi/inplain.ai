@@ -35,6 +35,7 @@ import argparse
 import hashlib
 import json
 import logging
+import re
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -46,6 +47,7 @@ from urllib.parse import urljoin
 import trafilatura
 
 from . import REPO_ROOT, schema, setup_cli_logging
+from .extract import policy_page
 from .git import Git, GitError, commit_message
 from .net import (
     DEFAULT_TIMEOUT,
@@ -298,18 +300,51 @@ class CrawlState:
 # extraction
 
 
+_MASKED_EMAIL = re.compile(
+    rb"""<(a|span)\b[^>]*\bdata-cfemail=["']([0-9a-fA-F]{4,512})["'][^>]*>.*?</\1>""",
+    re.DOTALL | re.IGNORECASE,
+)
+
+
+def unmask_emails(payload: bytes) -> bytes:
+    """Put back the addresses Cloudflare swaps for "[email protected]".
+
+    It masks a page on some requests and not on others, so the same policy
+    kept reading as changed. The attribute holds the address XORed with its
+    own first byte. Anything that doesn't decode to an address is left alone.
+    """
+
+    def restore(match: re.Match[bytes]) -> bytes:
+        try:
+            key, *rest = bytes.fromhex(match[2].decode("ascii"))
+        except ValueError:
+            return match[0]
+        address = bytes(byte ^ key for byte in rest)
+        return address if re.fullmatch(rb"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", address) else match[0]
+
+    return _MASKED_EMAIL.sub(restore, payload)
+
+
 def extract_text(payload: bytes, url: str) -> str | None:
     """trafilatura, and only trafilatura.
 
     ``fast=True`` disables trafilatura's own fallback algorithms: one
     extractor means a diff reflects the policy changing, not the extractor
     changing its mind between runs. Bytes go in undecoded so trafilatura does
-    the encoding detection.
+    the encoding detection. ``favor_recall=True`` keeps lists in table cells.
+
+    A change here, or to trafilatura, changes the Snapshots without any policy
+    changing. Commit fresh ones with it (``python -m inplain.crawl
+    --no-commit``): detect records a hand-made Snapshot but never publishes it.
     """
+    page = policy_page(unmask_emails(payload))
+    if page is None:
+        return None
     return trafilatura.extract(
-        payload,
+        page,
         url=url,
         fast=True,
+        favor_recall=True,
         include_comments=False,
         include_tables=True,
         output_format="txt",

@@ -91,7 +91,10 @@ Advertising Choices
  If your Behavioral Advertisements setting is off, you will still see advertisements, but they will be non-behavioral advertisements.
 An option to opt out is not provided in a Kids profile because we do not engage in Behavioral Advertising on Kids profiles.
 - Digital Advertising Alliance Opt Out Control 
-Netflix supports the following self-regulatory programs, which provide additional privacy choices for Behavioral Advertising:
+ Netflix supports the following self-regulatory programs, which provide additional privacy choices for Behavioral Advertising:
+  - In Europe: European Interactive Digital Advertising Alliance (EDAA)
+  - In Canada: AdChoices: Digital Advertising Alliance of Canada (DAAC) / Choix de Pub: l'Alliance de la publicité numérique du Canada (DAAC)
+  - In the US: Digital Advertising Alliance (DAA)
 To learn more about your personal information choices, please see help.netflix.com/node/100637.
 Cookie Choices
 Your choices in connection with our use of cookies and similar technologies are described in the “Cookies and other Technologies” section below.

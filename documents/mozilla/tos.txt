@@ -16,7 +16,13 @@ Services(a) Mozilla VPN is a Virtual Private Network in partnership with Mullvad
   - Safety Tips: This sends you occasional online safety tips from Mozilla.
  It is your responsibility to protect your online accounts using strong and different passwords, security questions, two-factor authentication, password managers, and other safety measures. Although Firefox Monitor and Have I Been Pwned? strive to have current data, there is no guarantee that either will have complete or timely records of all public data breaches. (d) Firefox Notes lets you take notes in Firefox. A Mozilla account is required to view, edit, and delete your Notes across devices. (e) Firefox sync lets you access information stored in Firefox across devices, including your tabs, awesome bar, passwords, bookmarks, and browser preferences. You can enable and disable Firefox sync through the Settings section of Firefox. A Mozilla account is required. (f) Pocket helps you discover great content that’s personalized to your interests and save this content so you can return to it later – on any device, at any time.
 - 
-Privacy PolicyWe use the information we receive through the Services as described in our Mozilla accounts Privacy Notice. Our Privacy Notices describe in more detail the data we receive from each service:
+Privacy PolicyWe use the information we receive through the Services as described in our Mozilla accounts Privacy Notice. Our Privacy Notices describe in more detail the data we receive from each service: 
+  - Firefox Monitor
+  - Firefox Notes
+  - Firefox sync
+  - Firefox Relay
+  - Mozilla VPN
+  - MDN Plus
 - 
 CommunicationsWe send periodic messages to help you get the most from your Mozilla account. You may receive these in-product or to the address you signed-up with; they cover onboarding, different Mozilla account services, and related offers and surveys. You may also choose to receive other types of email messages. You can change your email subscriptions with Mozilla from our emails (click the link at the bottom) or from the browser (visit Firefox / Preferences / Sync / Manage account / Email Preferences). We may also send you important account information such as updates to legal or privacy terms, or security messages like password resets, email verification, and linked devices. These are necessary to our services and cannot be unsubscribed from. You can contact Mozilla at Mozilla Corporation Attn: Mozilla – Legal Notices 1875 Mission Street, Suite 103, San Francisco, CA 94103 or legal-notices@mozilla.com Please note that we do not accept information requests from government agencies at the above address. See our Transparency Page for details about how to submit such requests.
 - 

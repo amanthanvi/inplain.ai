@@ -395,15 +395,34 @@ def load_records(changes_dir: Path) -> list[dict[str, Any]]:
     return records
 
 
+_EMAIL = re.compile(r"\[email\s*protected\]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+", re.IGNORECASE)
+
+
+def _same_but_for_masking(hunk: dict[str, Any]) -> bool:
+    """Whether the Sides differ only in an address being shown or masked as
+    "[email protected]". One address replaced by another is a real change."""
+    removed, added = (" ".join(hunk[side]) for side in ("removed", "added"))
+    if ("[email" in removed.casefold()) == ("[email" in added.casefold()):
+        return False
+    return "".join(_EMAIL.sub("@", removed).split()) == "".join(_EMAIL.sub("@", added).split())
+
+
 def published(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The publishable records, newest first: ``material: true`` only.
+    """The publishable records, newest first: ``material: true`` only, and not
+    one whose every Hunk is an email address being masked or unmasked. The
+    crawler undoes the masking now (:func:`inplain.crawl.unmask_emails`);
+    records from before that stay in ``changes/`` but were never changes.
     Suppressed records never leave this function — the site (T4) and the
     feeds (T5) both publish exactly this list and nothing else.
 
     Order: ``detected_at`` descending, then id ascending — deterministic for
     byte-identical rebuilds.
     """
-    out = [r for r in records if r["materiality"]["material"]]
+    out = [
+        r
+        for r in records
+        if r["materiality"]["material"] and not all(map(_same_but_for_masking, r["hunks"]))
+    ]
     out.sort(key=lambda r: r["id"])
     out.sort(key=lambda r: r["detected_at"], reverse=True)
     return out

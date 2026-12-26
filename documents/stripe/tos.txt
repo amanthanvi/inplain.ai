@@ -220,7 +220,7 @@ Stripe may use subcontractors or its Affiliates in the performance of its obliga
 Americas
 | Country / Region | Stripe Contracting Entity | 
 |---|---|
-| United States | Stripe, LLC Stripe Payments Company* | 
+| United States | Stripe, LLC; Stripe Payments Company* | 
 | Canada | Stripe Payments Canada, Ltd.** | 
 | Mexico | Stripe Payments Mexico, S. de R.L. de C.V.** | 
 | Brazil | Stripe Brasil Soluções de Pagamento - Instituição de Pagamento Ltda** | 
@@ -230,8 +230,8 @@ Americas
 Europe, Middle East and Africa
 | Country / Region | Stripe Contracting Entity | 
 |---|---|
-| Countries in the European Economic Area: Austria, Belgium, Bulgaria, Croatia, Cyprus, Czech Republic, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Ireland, Italy, Latvia, Liechtenstein, Lithuania, Luxembourg, Malta, Netherlands, Norway, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden | Stripe Payments Europe, Limited Stripe Technology Europe, Limited* | 
-| Gibraltar, Switzerland, United Kingdom | Stripe Payments Europe, Limited Stripe Payments UK Ltd* | 
+| Countries in the European Economic Area: Austria, Belgium, Bulgaria, Croatia, Cyprus, Czech Republic, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Ireland, Italy, Latvia, Liechtenstein, Lithuania, Luxembourg, Malta, Netherlands, Norway, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden | Stripe Payments Europe, Limited; Stripe Technology Europe, Limited* | 
+| Gibraltar, Switzerland, United Kingdom | Stripe Payments Europe, Limited; Stripe Payments UK Ltd* | 
 | United Arab Emirates | Stripe Payments Europe, Limited | 
 | Other countries in Europe, Middle East and Africa, to the extent Stripe offers Services in these countries | Stripe Payments Europe, Limited | 
 *This Stripe entity is an additional party to the Agreement if stated in the applicable Stripe Financial Services Terms, or in other applicable Service Terms.

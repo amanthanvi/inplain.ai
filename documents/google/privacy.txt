@@ -1,6 +1,7 @@
 Google Privacy Policy
 When you use our services, you’re trusting us with your information. We understand this is a big responsibility and work hard to protect your information and put you in control.
 This Privacy Policy is meant to help you understand what information we collect, why we collect it, and how you can update, manage, export, and delete your information.
+Effective December 10, 2026 | Archived versions | Download PDF
 We build a range of services that help millions of people daily to explore and interact with the world in new ways. Our services include:
 - Google apps, sites, and devices, like Search, YouTube, and Google Home
 - Platforms like the Chrome browser and Android operating system
@@ -225,6 +226,9 @@ The following links highlight useful resources for you to learn more about our p
 - Google’s Teen Privacy Guide provides answers to some of the top questions we get asked about privacy
 - Privacy & Terms provides more context regarding this Privacy Policy and our Terms of Service
 - Technologies includes more information about:
+  - How Google uses cookies
+  - Technologies used for Advertising
+  - How Google uses information from sites or apps that use our services
 Key terms
 Affiliates
 An affiliate is an entity that belongs to the Google group of companies, including the following companies that provide consumer services in the EU: Google Ireland Limited, Google Commerce Ltd, Google Payment Corp, and Google Dialer Inc. Learn more about the companies providing business services in the EU.
@@ -408,3 +412,4 @@ This includes identifying and addressing illegal activity, such as activity invo
 your activity on other sites and apps
 This activity might come from your use of Google services, like from syncing your account with Chrome or your visits to sites and apps that partner with Google. Many websites and apps partner with Google to improve their content and services. For example, a website might use our advertising services (like AdSense) or analytics tools (like Google Analytics), or it might embed other content (such as videos from YouTube). These services may share information about your activity with Google and, depending on your account settings and the products in use (for instance, when a partner uses Google Analytics in conjunction with our advertising services), this data may be associated with your personal information.
 Learn more about how Google uses data when you use our partners' sites or apps.
+Opens in a new tab(opens a footnote)
