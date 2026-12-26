@@ -57,8 +57,12 @@ jobs:
         run: python -m inplain.site
       - name: Serve the built site
         run: |
-          (cd _site && python -m http.server 8000 --bind 127.0.0.1 &)
-          curl -sSf -o /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/
+          # Don't leave the step's output pipes open for the runner's five-second timeout.
+          python -m http.server 8000 --bind 127.0.0.1 --directory _site >"$RUNNER_TEMP/site.log" 2>&1 &
+          curl -sSf -o /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/ || {
+            cat "$RUNNER_TEMP/site.log"
+            exit 1
+          }
       - name: axe (WCAG 2.0 A and AA on the built pages)
         run: |
           # The fixed pages, then a sample of the two page classes with many
@@ -70,8 +74,19 @@ jobs:
             $(cd _site && printf '/%s\n' companies/*/ | head -3)
             ${changes:?/changes/ links no change page}
           )
-          npx axe "${pages[@]/#/http://127.0.0.1:8000}" --tags wcag2a,wcag2aa --exit \
-            --chromedriver-path "${CHROMEWEBDRIVER:?not set by the runner image}/chromedriver"
+          # Two browsers on this runner. Keep each report together and fail on either batch.
+          check_pages() {
+            npx axe "${@/#/http://127.0.0.1:8000}" --tags wcag2a,wcag2aa --exit \
+              --chromedriver-path "${CHROMEWEBDRIVER:?not set by the runner image}/chromedriver"
+          }
+          split=$(( (${#pages[@]} + 1) / 2 ))
+          check_pages "${pages[@]:0:split}" >"$RUNNER_TEMP/axe-first.log" 2>&1 &
+          first=$!
+          status=0
+          check_pages "${pages[@]:split}" || status=$?
+          wait "$first" || status=$?
+          cat "$RUNNER_TEMP/axe-first.log"
+          exit "$status"
       # On a push to main with Pages enabled, the checked site ships (the
       # "occasional CI deploy" of hosting.md §3 — template/CSS changes go
       # live without waiting for the next crawl).
