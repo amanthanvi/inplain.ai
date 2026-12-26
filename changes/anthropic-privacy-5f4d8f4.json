@@ -59,8 +59,8 @@
   "materiality": {
     "added_chars": 0,
     "effective_date_change": null,
-    "material": true,
-    "reason": "removed_prose_exceeds_sentence_threshold",
+    "material": false,
+    "reason": "incomplete_capture",
     "removed_chars": 1580,
     "similarity_badge": 0.9767
   },
@@ -68,6 +68,31 @@
   "schema_version": 1,
   "source_url": "https://www.anthropic.com/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Anthropic still lists the same uses of your data; nothing real changed",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "A table that repeated these uses is missing from this copy of the page, though its heading is still there. The uses are all still listed earlier in the policy.",
+      "points": [
+        {
+          "line": "The heading \"Privacy Policy\" no longer appears at the start of the document",
+          "new": false
+        },
+        {
+          "line": "Still lists running your account, payments and tailored tips as uses",
+          "new": false
+        },
+        {
+          "line": "Still lists fighting fraud and abuse, safety and fixing errors as uses",
+          "new": false
+        },
+        {
+          "line": "Still lists research, improving services and model training as uses",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

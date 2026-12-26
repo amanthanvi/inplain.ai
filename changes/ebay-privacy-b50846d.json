@@ -605,6 +605,55 @@
   "schema_version": 1,
   "source_url": "https://www.ebay.com/help/policies/member-behavior-policies/user-privacy-notice-privacy-policy?id=4260",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "eBay drops its promise to notify you of major privacy changes",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "It can now change the notice just by posting a new version. It also says AI training relies mainly on public data, but may still use what you list, sell, view or buy.",
+      "points": [
+        {
+          "line": "Still covers eBay's site, apps, tools and payments, even via partner links",
+          "new": false
+        },
+        {
+          "line": "eBay no longer promises to tell you when the notice changes",
+          "new": true
+        },
+        {
+          "line": "eBay still may collect sellers' IDs, selfies, bank details and past convictions",
+          "new": false
+        },
+        {
+          "line": "eBay may record livestreams and show others some of your comments or reactions",
+          "new": true
+        },
+        {
+          "line": "Location data, precise with permission, may now be used for fraud checks and ads",
+          "new": true
+        },
+        {
+          "line": "Personalized ads still rely on consent only in the EEA, Switzerland and the UK",
+          "new": false
+        },
+        {
+          "line": "Biometric checks, with consent, now cover age and are no longer only for sellers",
+          "new": true
+        },
+        {
+          "line": "Automatic scanning now covers listings, images, videos and livestreams too",
+          "new": true
+        },
+        {
+          "line": "AI training relies mainly on public data, but may still use your activity",
+          "new": true
+        },
+        {
+          "line": "Europe data is still usually kept 6 to 10 years; blockchain data can't be erased",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -626,11 +675,6 @@
           {
             "hunk": "h1",
             "quote": "We may change this User Privacy Notice at any time by posting the revised User Privacy Notice on this website and indicating its effective date.",
-            "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "Previous User Privacy Notice (effective April 21, 2025 to November 25, 2026)",
             "side": "added"
           }
         ],
@@ -665,12 +709,7 @@
         "citations": [
           {
             "hunk": "h1",
-            "quote": "with your permission, the precise location data from your mobile device",
-            "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "The user segment or category into which you as a user fall, for example: female, 20-49 years old, interested in sneakers.",
+            "quote": "with your permission, the precise location data from your mobile device. We use this data for the purposes described in Section 3, such as providing location-based services, radius search and locally relevant content, supporting transactions, fraud prevention and security, and advertising or measurement where permitted by applicable law.",
             "side": "added"
           }
         ],
@@ -697,16 +736,6 @@
             "hunk": "h1",
             "quote": "Provision of identity verification options involving processing of your biometric data to identify you or verify your age",
             "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "For users within the European Economic Area (EEA): Storing your financial information (e.g. credit card and account numbers) for future transactions.",
-            "side": "added"
-          },
-          {
-            "hunk": "h1",
-            "quote": "including in cases of terminated, failed or subsequently voided transactions, e.g. by sharing your return address so a buyer may return an item",
-            "side": "added"
           }
         ],
         "text": "With consent, the added notice covers biometric identity or age checks, and, for EEA users, storing credit card and account numbers for future transactions. It also says personal data may be shared with other users when needed to complete a transaction, including a return address after a failed or voided sale."
@@ -715,12 +744,12 @@
         "citations": [
           {
             "hunk": "h1",
-            "quote": "All messages sent via our messaging tools (including chat messages and emails sent to eBay alias email addresses) are first received by us and then forwarded to the recipient.",
+            "quote": "We use automated systems and, where appropriate, human review to detect, prevent, and address content and behavior that may violate our User Agreement, policies, or applicable law.",
             "side": "added"
           },
           {
             "hunk": "h1",
-            "quote": "we may limit the level of detail we provide about our detection, moderation, and enforcement systems, including where disclosure could enable circumvention",
+            "quote": "This may also apply to messages, listings, images, videos, livestreams, comments, reactions, transcripts, captions, reports, and other user-generated content shared through our Services.",
             "side": "added"
           }
         ],

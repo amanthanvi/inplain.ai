@@ -41,28 +41,41 @@
   "schema_version": 1,
   "source_url": "https://discord.com/terms",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:57:04Z",
+      "headline": "Discord adds a form link to its EU dispute section",
+      "important": false,
+      "model": "deepseek-v4.1-flash",
+      "overview": "The EU dispute paragraph now links to the same form address already given earlier in the terms, and the deadline warning is unchanged.",
+      "points": [
+        {
+          "line": "Same as before: EU complaints have to use the same dispute form",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
           {
             "hunk": "h1",
-            "quote": "Discord's Dispute Resolution Form available at dis.gd/disputes completely and accurately, will not toll the applicable statutes of limitations or other deadlines.",
+            "quote": "available at dis.gd/disputes completely and accurately, will not toll the applicable statutes of limitations or other deadlines.",
             "side": "added"
           },
           {
             "hunk": "h1",
-            "quote": "Discord's Dispute Resolution Form available at [URL] completely and accurately, will not toll the applicable statutes of limitations or other deadlines.",
+            "quote": "available at [URL] completely and accurately, will not toll the applicable statutes of limitations or other deadlines.",
             "side": "removed"
           }
         ],
-        "text": "Discord filled in the placeholder link for its Dispute Resolution Form in the EU out-of-court dispute settlement (DSA Article 21) paragraph: the form's address is now given as dis.gd/disputes instead of a blank \"[URL]\" placeholder. For EU residents, this makes the required precondition form actionable, since submitting an OCDS complaint alone still does not toll limitation periods or deadlines."
+        "text": "For EU readers, the policy now links to the actual Discord Dispute Resolution Form at dis.gd/disputes instead of a placeholder URL, while keeping the warning that using the DSA out-of-court dispute mechanism alone does not pause limitation periods or other deadlines unless the form is also submitted."
       }
     ],
     "coverage": {
       "covered_hunks": 1,
       "total_hunks": 1
     },
-    "generated_at": "2026-12-25T05:02:03Z",
+    "generated_at": "2026-12-25T04:52:13Z",
     "model": "deepseek-v4.1-flash"
   }
 }

@@ -65,6 +65,27 @@
   "schema_version": 1,
   "source_url": "https://stripe.com/legal/ssa",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Stripe fixes two missing spaces and a heading number in its terms",
+      "important": false,
+      "model": "claude-opus-5-6",
+      "overview": "The rules on preview services and confidential information stay the same.",
+      "points": [
+        {
+          "line": "A missing space was fixed in the preview services rules, which stay the same",
+          "new": false
+        },
+        {
+          "line": "A missing space was fixed in the rules on sharing confidential information",
+          "new": false
+        },
+        {
+          "line": "The Exclusions heading has a new number, with no change to the rules",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

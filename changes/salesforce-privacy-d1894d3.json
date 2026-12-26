@@ -63,6 +63,27 @@
   "schema_version": 1,
   "source_url": "https://www.salesforce.com/company/privacy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:57:20Z",
+      "headline": "Salesforce no longer names the U.S. as where your data is stored",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "It still says your data may be stored outside your country, including places with weaker protection, with legal safeguards in place.",
+      "points": [
+        {
+          "line": "Salesforce no longer names the United States as where it stores your data",
+          "new": true
+        },
+        {
+          "line": "The section on who gets your data also no longer names the United States",
+          "new": true
+        },
+        {
+          "line": "Still says data may go to countries with weaker protection, with safeguards",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -77,7 +98,7 @@
             "side": "added"
           }
         ],
-        "text": "In the international-transfers paragraph, the policy no longer names the United States as the destination where personal data is transferred to and stored; the sentence now reads only that data may be transferred to and stored by Salesforce and its affiliates and third parties."
+        "text": "The policy no longer names the United States as the place where your personal data is stored; the transfer and storage clause now refers only to \"us\" and Salesforce's affiliates and third parties."
       },
       {
         "citations": [
@@ -92,39 +113,29 @@
             "side": "added"
           }
         ],
-        "text": "A parallel change in the second transfers clause removes the explicit reference to storage in the United States, keeping the reference to Section 6."
+        "text": "The same edit removes the U.S. reference from the location clause in the sharing section, so the policy no longer identifies the United States by name as a storage destination."
       },
       {
         "citations": [
-          {
-            "hunk": "h1",
-            "quote": "Therefore, your Personal Data may be processed and stored outside your country or jurisdiction, including in places that may not provide the same level of protection.",
-            "side": "added"
-          },
           {
             "hunk": "h1",
             "quote": "we have implemented safeguards to ensure an adequate level of protection where your Personal Data is transferred, including, where required, standard contractual clauses or an alternative mechanism for the transfer of Personal Data as approved by the European Commission.",
             "side": "added"
-          }
-        ],
-        "text": "The surrounding commitments are unchanged: the policy still warns data may be processed and stored outside the reader's jurisdiction where protection may differ, and still cites standard contractual clauses as the safeguard."
-      },
-      {
-        "citations": [
+          },
           {
             "hunk": "h1",
             "quote": "Salesforce also commits to comply with the EU-U.S. Data Privacy Framework, the Swiss-U.S. Data Privacy Framework, and the UK Extension to the EU-U.S. Data Privacy Framework (collectively, the “DPF”) and certifies its adherence to the DPF Principles as set forth by the U.S. Department of Commerce.",
             "side": "added"
           }
         ],
-        "text": "Salesforce's stated adherence to the EU-U.S., Swiss-U.S. and UK Extension Data Privacy Framework (DPF) Principles is retained."
+        "text": "The surrounding safeguards are unchanged: the policy still says data may be transferred outside your country, including places without the same level of protection, and still cites standard contractual clauses and the Data Privacy Framework."
       }
     ],
     "coverage": {
       "covered_hunks": 2,
       "total_hunks": 2
     },
-    "generated_at": "2026-12-25T05:05:06Z",
+    "generated_at": "2026-12-25T04:52:19Z",
     "model": "deepseek-v4.1-flash"
   }
 }

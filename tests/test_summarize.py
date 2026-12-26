@@ -364,6 +364,11 @@ class TestSelectHunks:
         sent = select_hunks(hunks, budget=100)
         assert [h["id"] for h in sent] == ["h1"]
 
+    def test_a_real_wholesale_rewrite_is_read_whole(self):
+        entry = next(e for e in load_golden() if e["id"].startswith("stripe-"))
+        assert select_hunks(entry["hunks"]) == entry["hunks"]
+        assert 0 < len(select_hunks(entry["hunks"], 45_000)) < len(entry["hunks"])
+
     def test_partial_payload_tells_the_model_what_it_is_missing(self):
         record = make_record(hunks=[dict(HUNK, id=f"h{i}") for i in (1, 2, 3)])
         prompt = build_prompt(record, record["hunks"][:1], nonce="x")
@@ -582,11 +587,12 @@ class TestSummariesWritten:
 
 
 class TestPartialCoverage:
-    def test_capped_input_records_what_the_model_saw(self, changes):
+    def test_capped_input_records_what_the_model_saw(self, changes, monkeypatch):
         entry = next(e for e in load_golden() if e["id"].startswith("stripe-"))
         record = record_from_golden(entry)
         path = write_record(changes, record)
-        sent = select_hunks(record["hunks"])
+        monkeypatch.setattr(summarize, "select_hunks", lambda hunks: select_hunks(hunks, 45_000))
+        sent = select_hunks(record["hunks"], 45_000)
         client = FakeClient(reply(entry["expected"]["bullets"]))
         summarizer(changes, client).run()
         ((_, system, user),) = client.calls

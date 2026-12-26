@@ -85,6 +85,23 @@
   "schema_version": 1,
   "source_url": "https://www.airbnb.com/help/article/2908",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Airbnb points hosts to different policies on fees and outside requests",
+      "important": false,
+      "model": "claude-opus-5-6",
+      "overview": "The bans themselves stay. Hosts still can't charge you outside Airbnb unless expressly allowed, or push you to open accounts, leave reviews or share contact details elsewhere.",
+      "points": [
+        {
+          "line": "Hosts still can't charge outside Airbnb unless allowed; the policy cited changed",
+          "new": true
+        },
+        {
+          "line": "Hosts still can't push guests to act outside Airbnb; the policy cited changed",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

@@ -176,98 +176,112 @@
   "schema_version": 1,
   "source_url": "https://policies.google.com/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:53:42Z",
+      "headline": "Google renames its search personalization setting",
+      "important": false,
+      "model": "deepseek-v4.1-flash",
+      "overview": "No practice changes. The search personalization setting has a new name, a location list item was split out and some text was reworded.",
+      "points": [
+        {
+          "line": "Google's search personalization setting has a new name and works the same",
+          "new": false
+        },
+        {
+          "line": "Still lists saved home and work places among the location data Google collects",
+          "new": false
+        },
+        {
+          "line": "Same as before: your activity on sites that run Google ads was already covered",
+          "new": false
+        },
+        {
+          "line": "Still keeps saved location history to areas of at least 3 sq km or 1,000 people",
+          "new": false
+        },
+        {
+          "line": "Capital letters and wording were tidied up",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
           {
-            "hunk": "h1",
-            "quote": "And across our services, you can adjust your privacy settings (like history and personalization settings) to make choices about whether we save some types of data to your Google Account and how we use it.",
+            "hunk": "h4",
+            "quote": "When Personalized Recommendations in Search services is on",
+            "side": "removed"
+          },
+          {
+            "hunk": "h4",
+            "quote": "When Search Services Personalization is on",
             "side": "added"
           }
         ],
-        "text": "Minor terminology standardization in the privacy-controls overview: \"Google account\" becomes \"Google Account\" and \"history and personalization controls\" becomes \"history and personalization settings.\""
+        "text": "Google renames the Search personalization control from “Personalized Recommendations in Search services” to “Search Services Personalization,” so readers looking for the old setting should look for the new name."
       },
       {
         "citations": [
           {
             "hunk": "h2",
-            "quote": "- Activity on Google services, such as from your searches",
-            "side": "added"
+            "quote": "Activity on Google services, such as from your searches or places you label like home or work",
+            "side": "removed"
           },
           {
             "hunk": "h2",
-            "quote": "- Places you label like home or work",
+            "quote": "Places you label like home or work",
             "side": "added"
           }
         ],
-        "text": "The list of location-related data types is split so that search activity and manually labeled places (home or work) appear as separate items rather than one combined bullet."
+        "text": "The location-data list now treats “Places you label like home or work” as a separate listed source, rather than folding it into an example of Google-services activity alongside searches."
       },
       {
         "citations": [
           {
             "hunk": "h4",
-            "quote": "When Search Services Personalization is on, these services can provide results, curated feeds, and AI responses that are personalized to you based on info in your Google Account, including Search Services History.",
+            "quote": "such as visits to websites that partner with Google to run ads",
             "side": "added"
           }
         ],
-        "text": "The personalization control is renamed from \"Personalized Recommendations in Search services\" to \"Search Services Personalization,\" and is described as delivering results, curated feeds, and AI responses based on account info."
+        "text": "The Web & App Activity subsetting description now explicitly gives visits to websites that partner with Google to run ads as an example of the activity it can cover."
       },
       {
         "citations": [
           {
-            "hunk": "h4",
-            "quote": "such as visits to websites that partner with Google to run ads, is saved with Web & App Activity in your Google Account and used to improve Google services.",
-            "side": "added"
-          }
-        ],
-        "text": "The Web & App Activity subsetting description now gives an explicit example of the off-site activity it can cover: visits to websites that partner with Google to run ads."
-      },
-      {
-        "citations": [
+            "hunk": "h5",
+            "quote": "When you search for something using a general area, your search will use an area of at least 3 sq km, or expand until the area represents the locations of at least 1,000 people.",
+            "side": "removed"
+          },
           {
             "hunk": "h5",
             "quote": "Location data saved in your history will be an area of at least 3 sq km, or expand until the area represents the locations of at least 1,000 people.",
             "side": "added"
           }
         ],
-        "text": "The explanation of location granularity is reworded so the 3 sq km / 1,000-people minimum explicitly applies to location data saved in a user's history."
+        "text": "The location-granularity promise is reworded: the old text said a search made using a general area would use an area of at least 3 sq km or 1,000 people, while the new text says location data saved in history will use that area."
       },
       {
         "citations": [
           {
-            "hunk": "h5",
-            "quote": "In some cases, depending on your personalization settings like Search Services Personalization, areas that you have searched from in the past may be used to estimate a relevant location for your search.",
-            "side": "added"
-          }
-        ],
-        "text": "Location estimation based on past searched areas now references the renamed \"Search Services Personalization\" setting."
-      },
-      {
-        "citations": [
+            "hunk": "h1",
+            "quote": "(like history and personalization controls)",
+            "side": "removed"
+          },
           {
-            "hunk": "h6",
-            "quote": "For example, when you’re signed in to your Google Account and have the Search Services Personalization control enabled, you can get more relevant search results that are based on your previous searches and activity from other Google services.",
+            "hunk": "h1",
+            "quote": "(like history and personalization settings)",
             "side": "added"
           }
         ],
-        "text": "The search-results section now refers to the \"Search Services Personalization control\" and replaces the old \"Learn more about Personalized Recommendations in Search services\" pointer with \"You can learn more here.\""
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h7",
-            "quote": "- The Google app can use data that you have saved in other Google products to personalize your experience, depending on your settings.",
-            "side": "added"
-          }
-        ],
-        "text": "For the Google app, wording shifts from data \"stored\" in other products used to \"show you personalized content\" to data \"saved\" used to \"personalize your experience,\" tied to the renamed Search Services Personalization setting."
+        "text": "Minor terminology and capitalization are standardized: “personalization controls” becomes “personalization settings,” and “Google account” becomes “Google Account.”"
       }
     ],
     "coverage": {
       "covered_hunks": 7,
       "total_hunks": 7
     },
-    "generated_at": "2026-12-25T05:03:27Z",
+    "generated_at": "2026-12-25T04:51:43Z",
     "model": "deepseek-v4.1-flash"
   }
 }

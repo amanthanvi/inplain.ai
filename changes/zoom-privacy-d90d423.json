@@ -64,6 +64,23 @@
   "schema_version": 1,
   "source_url": "https://explore.zoom.us/en/privacy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Zoom removes its July privacy notes and adds a September heading",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "The removed notes only listed July's edits. The policy still says Zoom won't share data from text messaging campaigns except with your consent or to send you service messages.",
+      "points": [
+        {
+          "line": "The \"last updated\" date is now September 17, 2026, instead of July 27, 2026",
+          "new": false
+        },
+        {
+          "line": "July's list of edits is gone; the limit on sharing messaging data remains",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

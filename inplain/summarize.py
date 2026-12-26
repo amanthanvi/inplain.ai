@@ -70,10 +70,12 @@ REQUEST_TIMEOUT = 300  # seconds
 # counted as clean.
 MAX_OUTPUT_TOKENS = 12000
 
-# Characters of serialized hunk payload sent in one call, about 12-16k tokens.
-# An outsized diff gets an honest partial summary, with the shortfall recorded
-# in its coverage, instead of one cut off in transit.
-HUNK_CHAR_BUDGET = 45_000
+# Characters of serialized hunk payload sent to the model in one call. At 45,000
+# it cut 10 of 110 changes short, and the unread part of one held PayPal's
+# dropped promise to pay arbitration fees. The largest so far is 168,000, about
+# 42,000 tokens; the model read it in 96 seconds with no bad citation. Past the
+# cap, coverage records the shortfall.
+HUNK_CHAR_BUDGET = 200_000
 
 VALID_SIDES = ("added", "removed")
 

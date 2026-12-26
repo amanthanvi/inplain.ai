@@ -128,6 +128,27 @@
   "schema_version": 1,
   "source_url": "https://www.atlassian.com/legal/software-license-agreement",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Atlassian adds separate terms for usage-based cloud offerings",
+      "important": false,
+      "model": "claude-opus-5-6",
+      "overview": "The agreement now takes effect on October 1, 2026, instead of August 17. The limits on what you can use now cover these offerings too.",
+      "points": [
+        {
+          "line": "The agreement now takes effect on October 1, 2026, instead of August 17, 2026",
+          "new": true
+        },
+        {
+          "line": "Cloud products may include usage-based offerings, which have their own terms",
+          "new": true
+        },
+        {
+          "line": "The limits on what you can use now cover usage-based offerings too",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

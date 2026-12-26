@@ -205,6 +205,47 @@
   "schema_version": 1,
   "source_url": "https://www.coursera.org/about/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Coursera can use your data to market Udemy products if you consent",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "It may also collect work contact details from you, your employer, other companies or public sources, and use them to market business products.",
+      "points": [
+        {
+          "line": "The \"last updated\" date is now October 12, 2026, instead of September 3, 2026",
+          "new": false
+        },
+        {
+          "line": "The notice now also covers business contacts, such as partners and instructors",
+          "new": true
+        },
+        {
+          "line": "It may collect your work contact details if you ask for a demo or contact sales",
+          "new": true
+        },
+        {
+          "line": "It may get work contact details from employers, other firms or public sources",
+          "new": true
+        },
+        {
+          "line": "Recording how you learn now relies on your consent where the law requires it",
+          "new": true
+        },
+        {
+          "line": "If you consent, it can market products from companies it works with, like Udemy",
+          "new": true
+        },
+        {
+          "line": "It can use work contact details to market its own and Udemy's business products",
+          "new": true
+        },
+        {
+          "line": "Marketing opt-out now also works by unsubscribe link or privacy@coursera.org",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

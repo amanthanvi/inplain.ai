@@ -334,6 +334,27 @@
   "schema_version": 1,
   "source_url": "https://www.canva.com/policies/privacy-policy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Canva replaces its privacy email address with a contact link",
+      "important": false,
+      "model": "claude-opus-5-6",
+      "overview": "Use the link to opt out, ask for your data to be deleted, withdraw consent or complain. Schools asking about student data are sent there too.",
+      "points": [
+        {
+          "line": "The \"last updated\" date is now August 25, 2026, instead of April 15, 2026",
+          "new": false
+        },
+        {
+          "line": "Privacy requests, opt-outs and complaints now go through a link, not an email",
+          "new": true
+        },
+        {
+          "line": "Schools asking about student data now use the link or the listed contact details",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

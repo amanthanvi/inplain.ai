@@ -1,17 +1,14 @@
 {% extends "base.html" %}
+{% import "macros.html" as m %}
 {% block main %}
 <h1>Companies</h1>
-<p class="lede">Every company whose policy documents this site watches, with
-the number of material changes on record. Watching {{ site.documents }}
-documents from {{ site.catalog_companies }} companies since
-<time datetime="{{ site.watch_since }}">{{ site.watch_since }}</time>.</p>
 <table>
-<caption class="sr">Watched companies, their documents and changes on record</caption>
-<thead><tr><th scope="col">Company</th><th scope="col">Watched documents</th><th scope="col" class="num">Changes</th></tr></thead>
+<thead><tr><th scope="col">Company</th><th scope="col" class="docs">Documents</th><th scope="col" class="last">Last change</th><th scope="col" class="num">Changes</th></tr></thead>
 <tbody>
 {%- for company in companies %}
-<tr><th scope="row"><a href="{{ company.url }}">{{ company.name }}</a></th>
-<td>{{ company.doc_list }}</td>
+<tr><th scope="row"><div class="who">{{ m.logo(company.name, company.logo, "sm") }}<a href="{{ company.url }}">{{ company.name }}</a></div></th>
+<td class="docs">{{ company.doc_list }}</td>
+<td class="last">{% if company.latest %}<time datetime="{{ company.latest }}">{{ company.latest_short }}</time>{% else %}—{% endif %}</td>
 <td class="num">{{ company.change_count }}</td></tr>
 {%- endfor %}
 </tbody>

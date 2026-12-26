@@ -299,6 +299,37 @@ def validate_record(record: Any) -> None:
         )
 
 
+# A brief is read in a list on a phone: these are what fits, with room to spare.
+BRIEF_MAX = {"headline": 90, "overview": 260, "point": 110}
+
+
+def validate_brief(brief: Any, bullets: int) -> None:
+    """The short version of a Summary (``inplain.brief``): one line for each
+    of its ``bullets``, and nothing longer than a list row can hold."""
+    _expect(isinstance(brief, dict), "brief: must be an object")
+    points = brief.get("points")
+    _expect(
+        isinstance(points, list) and len(points) == bullets,
+        "brief: points must have one line for each bullet",
+    )
+    for point in points:
+        _expect(
+            isinstance(point, dict) and isinstance(point.get("new"), bool),
+            "brief: a point must have a line and say whether it is new",
+        )
+    lines = [("headline", brief.get("headline")), ("overview", brief.get("overview"))]
+    for name, line in [*lines, *(("point", point.get("line")) for point in points)]:
+        _expect(
+            isinstance(line, str) and 0 < len(line.strip()) <= BRIEF_MAX[name],
+            f"brief: {name} must be 1 to {BRIEF_MAX[name]} characters",
+        )
+    _expect(isinstance(brief.get("important"), bool), "brief: important must be true or false")
+    _expect(
+        not brief["important"] or any(point["new"] for point in points),
+        "brief: a change with nothing new in it can't be important",
+    )
+
+
 def _validate_summary(summary: Any, hunk_ids: set[str]) -> None:
     """Structural checks only; AC-3/AC-4 enforcement lives in T3."""
     _expect(isinstance(summary, dict), "summary: must be an object")
@@ -331,6 +362,8 @@ def _validate_summary(summary: Any, hunk_ids: set[str]) -> None:
                 isinstance(citation.get("quote"), str) and citation["quote"] != "",
                 f"{c_where}: quote must be a non-empty string",
             )
+    if "brief" in summary:
+        validate_brief(summary["brief"], len(bullets))
 
 
 # --------------------------------------------------------------------------
@@ -395,15 +428,34 @@ def load_records(changes_dir: Path) -> list[dict[str, Any]]:
     return records
 
 
+_EMAIL = re.compile(r"\[email\s*protected\]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+", re.IGNORECASE)
+
+
+def same_but_for_masking(hunk: dict[str, Any]) -> bool:
+    """Whether the Sides differ only in an address being shown or masked as
+    "[email protected]". One address replaced by another is a real change."""
+    removed, added = (" ".join(hunk[side]) for side in ("removed", "added"))
+    if ("[email" in removed.casefold()) == ("[email" in added.casefold()):
+        return False
+    return "".join(_EMAIL.sub("@", removed).split()) == "".join(_EMAIL.sub("@", added).split())
+
+
 def published(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The publishable records, newest first: ``material: true`` only.
+    """The publishable records, newest first: ``material: true`` only, and not
+    one whose every Hunk is an email address being masked or unmasked. The
+    crawler undoes the masking now (:func:`inplain.crawl.unmask_emails`);
+    records from before that stay in ``changes/`` but were never changes.
     Suppressed records never leave this function — the site (T4) and the
     feeds (T5) both publish exactly this list and nothing else.
 
     Order: ``detected_at`` descending, then id ascending — deterministic for
     byte-identical rebuilds.
     """
-    out = [r for r in records if r["materiality"]["material"]]
+    out = [
+        r
+        for r in records
+        if r["materiality"]["material"] and not all(map(same_but_for_masking, r["hunks"]))
+    ]
     out.sort(key=lambda r: r["id"])
     out.sort(key=lambda r: r["detected_at"], reverse=True)
     return out

@@ -107,63 +107,98 @@
   "schema_version": 1,
   "source_url": "https://www.canva.com/policies/privacy-policy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:27Z",
+      "headline": "Canva may use automated systems to help decide account bans",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "Those systems may also help decide sign-ups, payments, refunds, content removal and fraud checks.",
+      "points": [
+        {
+          "line": "The policy's last-updated date changed to December 7, 2026",
+          "new": false
+        },
+        {
+          "line": "Same as before: customizing and Memories still appear later in the same list",
+          "new": false
+        },
+        {
+          "line": "Same as before: Canva already analyzed your content to customize and store Memories",
+          "new": false
+        },
+        {
+          "line": "Canva may use automated systems to help decide refunds and account bans",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
           {
             "hunk": "h1",
-            "quote": "This Privacy Policy was last updated on November 02, 2026. See previous versions of the Privacy Policy in our Policy Archives.(opens in a new tab or window)",
-            "side": "removed"
-          },
-          {
-            "hunk": "h1",
-            "quote": "This Privacy Policy was last updated on December 07, 2026. See previous versions of the Privacy Policy in our Policy Archives.(opens in a new tab or window)",
+            "quote": "This Privacy Policy was last updated on December 07, 2026.",
             "side": "added"
           }
         ],
-        "text": "The policy’s stated last-updated date was changed from November 02, 2026 to December 07, 2026."
+        "text": "Canva updated the policy’s stated last-updated date from November 2, 2026 to December 7, 2026."
       },
       {
         "citations": [
           {
             "hunk": "h2",
-            "quote": "to provide and customize the Service, including generating and storing that data as Memories, and to train our algorithms, models and AI products and services using machine learning to develop, improve and provide our Service.",
+            "quote": "provide and customize the Service, including generating and storing that data as Memories",
             "side": "removed"
           },
           {
             "hunk": "h2",
-            "quote": "to improve the service and train our algorithms, models and AI products and services using machine learning to develop, improve and provide our Service.",
+            "quote": "to improve the service and train our algorithms, models and AI products and services using machine learning",
             "side": "added"
           }
         ],
-        "text": "In the service-improvement and AI clause, Canva removed wording that it may analyze account activity and uploads to provide and customize the Service, including generating and storing that data as Memories, leaving the stated purpose as improving the service and training algorithms, models, and AI products."
+        "text": "Under “Service improvement,” Canva removed the stated goals of customizing the Service and generating/storing Memories from that purpose; the clause now describes improving the service and training AI models."
       },
       {
         "citations": [
           {
             "hunk": "h3",
-            "quote": "We may also analyze your activity, content, media uploads and related data in your account, including your recent designs and prompts, to customize the Service for you. We use this information to generate and store that data as Memories that you can manage, as well as to understand your creative style, preferences, and needs to customize your own experience of the Service.",
+            "quote": "We may also analyze your activity, content, media uploads and related data in your account, including your recent designs and prompts, to customize the Service for you.",
+            "side": "added"
+          },
+          {
+            "hunk": "h3",
+            "quote": "We use this information to generate and store that data as Memories that you can manage, as well as to understand your creative style, preferences, and needs to customize your own experience of the Service.",
             "side": "added"
           }
         ],
-        "text": "A new customization paragraph says Canva may analyze recent designs and prompts to customize the Service and to generate and store account data as Memories that users can manage, and to understand their creative style, preferences, and needs."
+        "text": "In the “Customizing the Service” section, Canva added that it may analyze recent designs and prompts and use that information to generate and store Memories and understand a user’s creative style, preferences, and needs."
       },
       {
         "citations": [
           {
             "hunk": "h4",
-            "quote": "In carrying out some of the purposes described above, we and our service providers may use computer programs, including rules-based and machine learning systems, to assist with decision making. This includes decisions relating to the Service (such as decisions about sign-up and payments), for customer happiness (such as refunds and cancellations), for safety, security, fraud and abuse measures (such as restricting, suspending or terminating accounts and removing or restricting content) and where required by law (such as acting on compliance and screening checks). These programs may use your personal information, including account information, payment information, content within your account and information from verification, fraud and screening providers.",
+            "quote": "In carrying out some of the purposes described above, we and our service providers may use computer programs, including rules-based and machine learning systems, to assist with decision making.",
+            "side": "added"
+          },
+          {
+            "hunk": "h4",
+            "quote": "This includes decisions relating to the Service (such as decisions about sign-up and payments), for customer happiness (such as refunds and cancellations), for safety, security, fraud and abuse measures (such as restricting, suspending or terminating accounts and removing or restricting content) and where required by law (such as acting on compliance and screening checks).",
+            "side": "added"
+          },
+          {
+            "hunk": "h4",
+            "quote": "These programs may use your personal information, including account information, payment information, content within your account and information from verification, fraud and screening providers.",
             "side": "added"
           }
         ],
-        "text": "Canva added a disclosure that it and its service providers may use rules-based and machine learning systems to assist with decision making, including decisions about sign-up and payments, refunds and cancellations, safety/security/fraud/abuse measures, and compliance and screening checks, using personal information such as account, payment, content, and verification/fraud/screening data."
+        "text": "Canva added a disclosure that it and its service providers may use rules-based and machine-learning systems to assist with decisions such as sign-up, payments, refunds and cancellations, account restrictions or terminations, content removal, and compliance or screening checks, using account, payment, content, and verification/fraud/screening information."
       }
     ],
     "coverage": {
       "covered_hunks": 4,
       "total_hunks": 4
     },
-    "generated_at": "2026-12-25T04:58:59Z",
+    "generated_at": "2026-12-25T04:50:51Z",
     "model": "deepseek-v4.1-flash"
   }
 }

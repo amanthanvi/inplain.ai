@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>About</h1>
+<div class="prose">
+<p>inplain.ai checks {{ site.documents }} privacy policies and terms from
+{{ site.catalog_companies }} companies once a day and shows what changed. It's
+free, and our records start on <time datetime="{{ site.watch_since }}">{{ site.watch_since_long }}</time>.</p>
+<p>AI writes the summaries. Every point has to quote the policy word for word,
+or we leave it out. A point can still be wrong, so read the wording under each point.
+None of this is legal advice.</p>
+<p>Something wrong or missing? <a href="{{ site.repo_url }}/issues" rel="external">Tell us on GitHub</a>.</p>
+<p>Company logos belong to their owners. We aren't connected to any of them.</p>
+</div>
+{% endblock %}

@@ -63,6 +63,23 @@
   "schema_version": 1,
   "source_url": "https://www.figma.com/legal/privacy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T07:30:00Z",
+      "headline": "Figma fixes a missing space and a stray period",
+      "important": false,
+      "model": "claude-opus-5-6",
+      "overview": "The meaning of its privacy policy did not change.",
+      "points": [
+        {
+          "line": "A missing space is fixed in the notice for California",
+          "new": false
+        },
+        {
+          "line": "A stray period is removed from the section on children's data",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

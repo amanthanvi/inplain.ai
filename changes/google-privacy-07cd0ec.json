@@ -41,6 +41,19 @@
   "schema_version": 1,
   "source_url": "https://policies.google.com/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Google says signed-out ads may use your activity across devices",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "When you're not signed in, Google remembers choices such as whether to show ads or search results based on your activity. The policy now says that activity can be across devices.",
+      "points": [
+        {
+          "line": "Signed-out settings now refer to ads based on your activity across devices",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

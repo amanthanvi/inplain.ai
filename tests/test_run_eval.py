@@ -74,13 +74,11 @@ def test_the_shipped_models_are_measured_with_exactly_the_request_production_sen
 def test_each_entry_is_sent_as_production_sends_the_record():
     (entry,) = [e for e in run_eval.load_golden() if e["id"].startswith("stripe-")]
     prompt, shown = run_eval.production_prompt(entry, run_eval.company_names())
-    # the Hunk budget sends a prefix and says so, as Summarizer does
-    assert shown == summarize.select_hunks(entry["hunks"])
-    assert 0 < len(shown) < len(entry["hunks"])
-    assert f"you have been given the first {len(shown)}" in prompt
+    # the longest entry fits the Hunk budget, as it does in Summarizer
+    assert shown == summarize.select_hunks(entry["hunks"]) == entry["hunks"]
+    assert "you have been given the first" not in prompt
     assert "Company: Stripe\n" in prompt
     assert "-----BEGIN QUOTED DOCUMENT DATA " in prompt
-    assert entry["hunks"][len(shown)]["added"][0] not in prompt
 
 
 @pytest.mark.parametrize("model", ["openai/gpt-6-luna", "anthropic/claude-sonnet-5"])

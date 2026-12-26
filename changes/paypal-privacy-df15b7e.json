@@ -85,6 +85,19 @@
   "schema_version": 1,
   "source_url": "https://www.paypal.com/us/legalhub/privacy-full",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "PayPal names its data protection officer and deputy for Brazil",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "Daniel Douglas Diniz and Fabiana Moreira Chaves are both listed at latamdpo@paypal.com.",
+      "points": [
+        {
+          "line": "Brazil now has a named data protection officer and deputy you can email",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -95,36 +108,6 @@
           }
         ],
         "text": "The Brazil contact entry now identifies a Data Protection Officer and a deputy under LGPD article 41, both listed at latamdpo@paypal.com: Daniel Douglas Diniz and Fabiana Moreira Chaves."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h2",
-            "quote": "[email protected]",
-            "side": "removed"
-          },
-          {
-            "hunk": "h2",
-            "quote": "skrprivacy@paypal.com",
-            "side": "added"
-          }
-        ],
-        "text": "For South Korea, the domestic agent and Data Protection Office email in the contact details changed from [email protected] to skrprivacy@paypal.com."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "[email protected]",
-            "side": "removed"
-          },
-          {
-            "hunk": "h3",
-            "quote": "Aginfo@ag.nv.gov",
-            "side": "added"
-          }
-        ],
-        "text": "In the Nevada notice, the Bureau of Consumer Protection email changed from [email protected] to Aginfo@ag.nv.gov."
       }
     ],
     "coverage": {

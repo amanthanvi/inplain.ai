@@ -72,6 +72,23 @@
   "schema_version": 1,
   "source_url": "https://www.atlassian.com/legal/software-license-agreement",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Atlassian's customer agreement did not change; the page layout did",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "The wording is the same. A label also changed from \"Recommended for you\" to \"Related content\".",
+      "points": [
+        {
+          "line": "The agreement's introduction moved above the heading, with the same wording",
+          "new": false
+        },
+        {
+          "line": "The label \"Recommended for you\" now says \"Related content\"",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

@@ -141,10 +141,12 @@ history of that file.
 
 ## 9. Design
 
-Direction is chosen from prototypes in `prototypes/` — see `prototypes/README.md`.
+The current direction is "a tool, not a tour": `docs/decisions/G2-tool-not-tour.md`. The
+earlier prototypes are in `prototypes/`.
 Non-negotiable floor, from measured failures in v0.2.0:
 
-- Colour is never the only cue on a diff. `+`/`−` gutter and text labels always.
+- Colour is never the only cue on a diff. Old and new text sit under "Before"
+  and "Now", and removed words are struck.
 - Visible `:focus-visible` on every interactive element, ≥3:1.
 - Citation controls meet AA. In v0.2.0 the primary summary→evidence control was
   the smallest, lowest-contrast element on the page at 3.08:1.
@@ -184,12 +186,13 @@ Non-negotiable floor, from measured failures in v0.2.0:
 - ~~Design direction~~ — **re-decided 2026-09-27: direction D, "register"**,
   with Literata self-hosted as the one typeface (`prototypes/README.md`,
   issue #37). Provisional decision of 2026-09-27 (#37), unvetoed; confirmed
-  by the lead under the owner's delegation of 2026-10-24.
+  by the lead under the owner's delegation of 2026-10-24. **Replaced
+  2026-12-24** at the owner's request by "a tool, not a tour"
+  (`docs/decisions/G2-tool-not-tour.md`).
 - ~~Whether word-level intra-line highlighting ships in v1~~ — **re-decided
   2026-09-27: yes, at launch.** Spans are computed at build time in
   `inplain/site.py` from a Hunk's removed and added text and rendered as
-  `<del>`/`<ins>` inside the stacked lines (strike and underline, never colour
-  alone); records are untouched, `word_spans` stays `null` at
+  marks inside the separate Before and Now texts (G2); records are untouched, `word_spans` stays `null` at
   `schema_version` 1, and Citations still validate against whole lines on
   their Side. Provisional under the owner's delegation; see issue #38 and
   `docs/decisions/G1-word-level-highlighting.md`.

@@ -152,6 +152,39 @@
   "schema_version": 1,
   "source_url": "https://www.coursera.org/about/privacy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Coursera fixes capital letters and punctuation in its privacy notice",
+      "important": false,
+      "model": "claude-opus-5-6",
+      "overview": "What it collects and how it uses your data stay the same. The notice is now dated October 14, 2026.",
+      "points": [
+        {
+          "line": "The \"last updated\" date is now October 14, 2026, instead of October 12, 2026",
+          "new": false
+        },
+        {
+          "line": "A label about recording emails and chats has new punctuation but means the same",
+          "new": false
+        },
+        {
+          "line": "The heading \"Business Contact Data\" is now capitalized, with the same sources",
+          "new": false
+        },
+        {
+          "line": "A missing period was added to the text on why it's allowed to use your data",
+          "new": false
+        },
+        {
+          "line": "\"Services\" is now capitalized in the line on marketing with your consent",
+          "new": false
+        },
+        {
+          "line": "\"Services\" is now capitalized in the line on marketing to business contacts",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

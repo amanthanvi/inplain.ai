@@ -972,6 +972,79 @@
   "schema_version": 1,
   "source_url": "https://stripe.com/legal/ssa",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Stripe holds you responsible for what your AI agents do on Stripe",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "Data incidents likely to affect Stripe must be reported within 48 hours, where it used to say immediately. The 30 days' notice of higher fees is not new. The terms are dated September 28, 2026.",
+      "points": [
+        {
+          "line": "The terms are now dated September 28, 2026, with a note on what changed",
+          "new": true
+        },
+        {
+          "line": "The agreement now ends only when you or Stripe end it under its stated rules",
+          "new": true
+        },
+        {
+          "line": "The opening now says where to find the meaning of capitalized terms",
+          "new": false
+        },
+        {
+          "line": "Included support is now \"standard technical support\"; paid plans may be faster",
+          "new": true
+        },
+        {
+          "line": "For previews, Stripe owes at most $1,000 or a year of your fees, if that is less",
+          "new": true
+        },
+        {
+          "line": "Stripe can now skip notice of service cuts over security risks to others too",
+          "new": true
+        },
+        {
+          "line": "You are responsible for, and legally bound by, what your AI agents do on Stripe",
+          "new": true
+        },
+        {
+          "line": "You now can't let others tamper with or reverse engineer Stripe",
+          "new": true
+        },
+        {
+          "line": "Data incident reports to Stripe are due within 48 hours, no longer immediately",
+          "new": true
+        },
+        {
+          "line": "You can't sell data Stripe gives you or use it to decide on credit or jobs",
+          "new": true
+        },
+        {
+          "line": "Still says feedback is voluntary and Stripe can use it for any purpose",
+          "new": false
+        },
+        {
+          "line": "Each side must protect the other's secrets as carefully as its own",
+          "new": true
+        },
+        {
+          "line": "Still 30 days' notice of higher fees; no longer says longer if the law requires",
+          "new": false
+        },
+        {
+          "line": "Trial rules now also cover promotions, which may be free or discounted",
+          "new": true
+        },
+        {
+          "line": "Where the law requires it, Stripe can charge you taxes as well as deduct them",
+          "new": true
+        },
+        {
+          "line": "The 12-month fee cap on liability no longer mentions data incident losses",
+          "new": true
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

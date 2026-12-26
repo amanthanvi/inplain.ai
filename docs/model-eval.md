@@ -62,6 +62,32 @@ accuracy, completeness, clarity and "would you publish this unedited".
   (Grok: 27/34, then 17/17), so a difference of one or two summaries means
   nothing.
 
+**Headlines: `deepseek-v4.1-flash` alone, no fallback.** `inplain.brief` marks
+each point as news or not. It was measured on 35 published changes whose points
+had been checked by hand against both full versions.
+
+| Who decides | Real news kept | Old points called new |
+|---|---|---|
+| DeepSeek, first instructions | 42/55 | 7/60 |
+| DeepSeek, and a new "last updated" date never counts | 42/55 | 1/60 |
+| Luna, with the same rule | 46/55 | 9/60 |
+| News only if both say so, same rule | 40/55 | 1/60 |
+| **DeepSeek, current instructions and rule** | **50/59** | **1/60** |
+
+The last row ran after two of the changes gained points the first summaries had
+missed. Its one mistake is a table our copy of the page had garbled. It agreed
+with the checked answer on whether a change is important in 31 of 35.
+
+A second look didn't help: asked to disprove DeepSeek's points by quoting the
+policy, Luna missed the one real mistake and rejected two true points. The
+instructions were written with some of these changes in view, so expect new ones
+to score a little lower.
+
+**The whole change is read.** The Hunk budget was 45,000 characters and cut 10 of
+110 changes short. At 200,000 every change so far fits. DeepSeek read the four
+longest it was tried on (50,000 to 168,000 characters) in 32 to 96 seconds with
+no invalid citation, and found most of what the short read had missed.
+
 **Free endpoints considered and not used** (providers' own pages, 2026-12-25):
 OpenCode's free chat models may only be called from OpenCode itself. NVIDIA's
 free endpoints forbid production use. `z-ai/glm-5.3:free` on OpenRouter is
@@ -82,7 +108,7 @@ screening script with the same request body, pass 3 by this harness.
 
 Audit #40 item 4, accepted by the owner. The harness no longer has its own
 prompt or gate: `eval/run_eval.py` imports `SYSTEM_PROMPT`, `build_prompt`,
-`select_hunks` (the 45,000-character Hunk budget), `parse_bullets`,
+`select_hunks` (the Hunk budget, 45,000 characters then), `parse_bullets`,
 `review_bullets` and `MAX_OUTPUT_TOKENS` from `inplain/summarize.py`. Each
 golden entry is sent as production would send that record: the system prompt, the
 Company's display name, the nonce fence, and the budgeted Hunk prefix with its

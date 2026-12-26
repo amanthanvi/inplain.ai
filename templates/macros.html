@@ -1,48 +1,70 @@
-{#- Shared markup for direction D, "register" (#37).
+{#- Shared markup. The sans is ours; the serif is the policy's own words. -#}
 
-    Diff floor (SPEC §9): colour is never the only cue — every changed line
-    carries a `+`/`−` gutter mark (aria-hidden) AND a visually-hidden
-    "Added:"/"Removed:" text label. Word marks are <del>/<ins> (a strike and
-    an underline); a cited quote is <mark class="q"> (a background). Line
-    text arrives pre-escaped and pre-marked from site.py. Each .ln keeps its
-    spans on ONE source line because .tx is white-space: pre-wrap. -#}
-
-{% macro hunk(h) -%}
-<section class="hunk" id="{{ h.id }}">
-<p class="hh"><span><b>Passage {{ h.number }}</b> of {{ h.total }}</span> <span>{{ h.kind_label }}</span> <span>old line {{ h.old_start }} · new line {{ h.new_start }}</span>
-{%- if h.cited_by | length > 1 %} <span>cited by claims {% for n in h.cited_by %}<a href="#claim-{{ n }}">{{ n }}</a>{{ " and " if loop.revindex == 2 else ", " if not loop.last else "" }}{% endfor %}</span>{% endif %}</p>
-{%- if h.spacing_only %}
-<p class="note">Only spacing or line breaks changed.</p>
-{%- endif %}
-<div class="hb">
-{%- for line in h.context_before %}
-<div class="ln cx"><span class="mk" aria-hidden="true"></span><span class="sr">Context:</span> <span class="tx">{{ line }}</span></div>
-{%- endfor %}
-{%- for line in h.removed %}
-<div class="ln rm"><span class="mk" aria-hidden="true">−</span><span class="sr">Removed:</span> <span class="tx">{{ line }}</span></div>
-{%- endfor %}
-{%- for line in h.added %}
-<div class="ln ad"><span class="mk" aria-hidden="true">+</span><span class="sr">Added:</span> <span class="tx">{{ line }}</span></div>
-{%- endfor %}
-{%- for line in h.context_after %}
-<div class="ln cx"><span class="mk" aria-hidden="true"></span><span class="sr">Context:</span> <span class="tx">{{ line }}</span></div>
-{%- endfor %}
-</div>
-</section>
+{#- Decorative: the Company's name is always beside it in text. -#}
+{% macro logo(company_name, src, size) -%}
+{% if src %}<img class="logo logo-{{ size }}" src="{{ src }}" alt="" width="48" height="48" decoding="async">{% else %}<span class="logo logo-{{ size }}" aria-hidden="true">{{ company_name[:1] }}</span>{% endif %}
 {%- endmacro %}
 
-{#- One entry in a list of Change records (home, /changes/, a Company page):
-    when · Company · Document, the headline, the first Claim, the counts. -#}
-{% macro entry(item, level=2) -%}
-<li class="entry">
-<p class="when"><time datetime="{{ item.date }}">{{ item.date }}</time> · <a href="{{ item.company_url }}">{{ item.company_name }}</a> · {{ item.doc_title }}</p>
-<h{{ level }}><a href="{{ item.url }}">{{ item.headline }}</a></h{{ level }}>
-{%- if item.effective_date %}
-<p class="effdate">{{ item.effective_date }}</p>
+{#- A line in a list: who, then what changed. The policy's words wait on the
+    change page. -#}
+{% macro row(item, named=true, dated=true) -%}
+<li class="row">
+<p class="by">{% if named %}{{ logo(item.company_name, item.logo, "sm") }}{{ item.company_name }} {% endif %}<span>{{ item.doc_title }}</span> <time datetime="{{ item.date }}">{{ item.day if dated else item.day_of_month }}</time></p>
+<h3><a href="{{ item.url }}">{{ item.headline }}</a></h3>
+{%- if item.overview %}
+<p>{{ item.overview }}</p>
 {%- endif %}
-{%- if item.first_claim %}
-<p>{{ item.first_claim }}{% if item.claims | length > 1 %} <a href="{{ item.url }}">Read all {{ item.claims | length }} claims and the evidence</a>{% endif %}</p>
-{%- endif %}
-<p class="counts">{{ item.passages }} changed · {% if item.added_chars != "0" and item.removed_chars != "0" %}<span class="plus">+{{ item.added_chars }}</span> / <span class="minus">−{{ item.removed_chars }}</span> characters{% elif item.added_chars != "0" %}<span class="plus">+{{ item.added_chars }}</span> characters added{% else %}<span class="minus">−{{ item.removed_chars }}</span> characters removed{% endif %} · {{ item.unchanged }}</p>
 </li>
+{%- endmacro %}
+
+{% macro rows(items, named=true, dated=true) -%}
+<ol class="rows" role="list">
+{%- for item in items %}
+{{ row(item, named, dated) }}
+{%- endfor %}
+</ol>
+{%- endmacro %}
+
+{#- The newest months open, older ones a tap away. -#}
+{% macro months(groups, named=true) -%}
+{%- for month in groups %}
+<details class="month"{% if month.open %} open{% endif %}>
+<summary><h2>{{ month.name }}</h2> <span>{{ month.changes | length }}</span></summary>
+{{ rows(month.changes, named, dated=false) }}
+</details>
+{%- endfor %}
+{%- endmacro %}
+
+{% macro sides(before, now) -%}
+<dl class="sides">
+{%- if before %}
+<div class="before"><dt>{{ "Before" if now else "Removed" }}</dt><dd>{{ before }}</dd></div>
+{%- endif %}
+{%- if now %}
+<div class="now"><dt>{{ "Now" if before else "Added" }}</dt><dd>{{ now }}</dd></div>
+{%- endif %}
+</dl>
+{%- endmacro %}
+
+{#- One point, closed: a line. Open: the detail, then the policy's words. -#}
+{% macro point(p, open=false, compare=none) -%}
+<details class="point"{% if p.id %} id="{{ p.id }}"{% endif %}{% if open %} open{% endif %}>
+<summary{% if p.quoted %} class="words"{% endif %}>{{ p.title }}</summary>
+{%- if p.text and p.text.rstrip(".") != p.title %}
+<p>{{ p.text }}</p>
+{%- endif %}
+{%- for passage in p.passages %}
+<div class="passage"{% if passage.id %} id="{{ passage.id }}"{% endif %}>
+{{ sides(passage.before, passage.now) }}
+{%- if passage.full %}
+<details>
+<summary><span class="shut">Show more</span><span class="open">Show less</span></summary>
+{{ sides(passage.full.before, passage.full.now) }}
+</details>
+{%- elif passage.long %}
+<p class="see"><a href="{{ compare }}" rel="external">The rest is on GitHub</a></p>
+{%- endif %}
+</div>
+{%- endfor %}
+</details>
 {%- endmacro %}

@@ -174,6 +174,31 @@
   "schema_version": 1,
   "source_url": "https://www.paypal.com/us/legalhub/privacy-full",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "PayPal stops sharing US credit information with related companies",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "It also stops sharing data so those companies can market to you. If you have no account, PayPal may now collect your data when a PayPal user pays you through any outside wallet, not just Visa+.",
+      "points": [
+        {
+          "line": "The privacy policy and US financial notice are now dated September 28, 2026",
+          "new": false
+        },
+        {
+          "line": "No account? PayPal now collects your data via any outside wallet, not just Visa+",
+          "new": true
+        },
+        {
+          "line": "In the US, it no longer shares credit details or marketing data within its group",
+          "new": true
+        },
+        {
+          "line": "PayPal's contact address in Mexico City has changed",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
@@ -254,31 +279,6 @@
           }
         ],
         "text": "The Mexico contact entry for Operadora PayPal de México replaces the Escobedo/Mexico City 11590 address with Boulevard Manuel Ávila Camacho 137, Piso 7, Polanco I Sección, C.P. 11550, Ciudad de México."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h3",
-            "quote": "[email protected]",
-            "side": "removed"
-          },
-          {
-            "hunk": "h3",
-            "quote": "skrprivacy@paypal.com",
-            "side": "added"
-          },
-          {
-            "hunk": "h7",
-            "quote": "[email protected]",
-            "side": "removed"
-          },
-          {
-            "hunk": "h7",
-            "quote": "Aginfo@ag.nv.gov",
-            "side": "added"
-          }
-        ],
-        "text": "Published contact emails replace redacted placeholders: South Korea’s domestic agent/Data Protection Office email is now skrprivacy@paypal.com, and the Nevada Attorney General email in the financial notice is now Aginfo@ag.nv.gov."
       }
     ],
     "coverage": {

@@ -339,37 +339,72 @@
   "schema_version": 1,
   "source_url": "https://www.canva.com/policies/privacy-policy/",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T04:55:21Z",
+      "headline": "Canva's main privacy policy no longer spells out student protections",
+      "important": true,
+      "model": "claude-fable-5-2",
+      "overview": "This policy dropped lines saying Canva shows students no ads, doesn't sell their data and doesn't train AI on their work. For student privacy it now points to the Canva Education Privacy Notice.",
+      "points": [
+        {
+          "line": "Canva's Last Updated date changed to December 11, 2026",
+          "new": false
+        },
+        {
+          "line": "Student privacy is now described in a separate Canva Education notice",
+          "new": true
+        },
+        {
+          "line": "Same as before: children under 13 cannot sign up alone and need Canva Education",
+          "new": false
+        },
+        {
+          "line": "Now says Canva Campus for colleges follows this policy, not the student notice",
+          "new": true
+        },
+        {
+          "line": "This policy no longer says students see no ads or that their data isn't sold",
+          "new": true
+        },
+        {
+          "line": "This policy no longer says Canva Education work is kept out of AI training",
+          "new": true
+        },
+        {
+          "line": "For how long student data is kept, it now points to the Canva Education notice",
+          "new": true
+        },
+        {
+          "line": "This policy no longer promises to tell students and schools of privacy changes",
+          "new": true
+        },
+        {
+          "line": "Same as before: AI personalization settings let you manage service customization",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
           {
             "hunk": "h1",
-            "quote": "This Privacy Policy was last updated on December 11, 2026.",
-            "side": "added"
+            "quote": "This Privacy Policy was last updated on December 07, 2026.",
+            "side": "removed"
           },
           {
             "hunk": "h1",
-            "quote": "This Privacy Policy was last updated on December 07, 2026.",
-            "side": "removed"
+            "quote": "This Privacy Policy was last updated on December 11, 2026.",
+            "side": "added"
           }
         ],
-        "text": "The policy's last-updated date moved from December 7, 2026 to December 11, 2026."
+        "text": "The policy’s “Last Updated” date changed from December 07, 2026 to December 11, 2026."
       },
       {
         "citations": [
           {
-            "hunk": "h2",
-            "quote": "Canva Education: Please note that references to utilizing third-party information for offers and advertising in this Section 1(c) do not apply to students using Canva Education. We do not serve advertising to students using Canva Education.",
-            "side": "removed"
-          },
-          {
-            "hunk": "h3",
-            "quote": "we do not serve advertising to students using Canva Education.",
-            "side": "removed"
-          },
-          {
-            "hunk": "h4",
-            "quote": "Canva Education: Please note that references to advertising in this Section 1(i) do not apply to students using Canva Education - we do not serve advertising to students using Canva Education.",
+            "hunk": "h11",
+            "quote": "Canva Education has been certified compliant with the Children’s Online Privacy Protection Act (COPPA) and the Family Educational Rights and Privacy Act (FERPA) by iKeepSafe(opens in a new tab or window).",
             "side": "removed"
           },
           {
@@ -378,37 +413,7 @@
             "side": "added"
           }
         ],
-        "text": "Canva removed multiple Education-specific carve-outs from the main policy, including statements that advertising-related third-party information, cookies, and location provisions do not apply to Canva Education students, and now points Education student privacy to a separate notice."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h11",
-            "quote": "9. Canva Education",
-            "side": "removed"
-          },
-          {
-            "hunk": "h11",
-            "quote": "9. Children and Canva Education (K-12)",
-            "side": "added"
-          },
-          {
-            "hunk": "h11",
-            "quote": "9.1 Children under 13 and Canva's general service",
-            "side": "added"
-          },
-          {
-            "hunk": "h11",
-            "quote": "9.2 Canva Education (K-12) privacy practices",
-            "side": "added"
-          },
-          {
-            "hunk": "h11",
-            "quote": "9.3 Canva Campus (higher education)",
-            "side": "added"
-          }
-        ],
-        "text": "A new Section 9 replaces the old detailed Canva Education section and splits coverage into under-13/general service, Canva Education K-12, and Canva Campus higher education."
+        "text": "The detailed Canva Education section was replaced by a shorter section pointing to the separate Canva Education Privacy Notice; the old COPPA/FERPA certification statement was removed."
       },
       {
         "citations": [
@@ -419,47 +424,37 @@
           },
           {
             "hunk": "h11",
-            "quote": "Our privacy practices for students in Canva Education are described in the Canva Education Privacy Notice(opens in a new tab or window).",
+            "quote": "If you believe a child under 13 has provided personal information to Canva through the general service, please contact us at privacy@canva.com.",
             "side": "added"
-          },
+          }
+        ],
+        "text": "New Section 9 states that children under 13 may use the service only through Canva Education and directs reports of under-13 data in the general service to privacy@canva.com."
+      },
+      {
+        "citations": [
           {
             "hunk": "h11",
             "quote": "Canva Campus (higher education) is not covered by this Section 9 or the Canva Education Privacy Notice. Canva Campus is governed by this Privacy Policy.",
             "side": "added"
           }
         ],
-        "text": "The new Section 9 says children under 13 may not use the general Service other than through Canva Education, directs student privacy details to the Canva Education Privacy Notice, and keeps Canva Campus higher education under this Privacy Policy."
+        "text": "New Section 9 also says Canva Campus (higher education) is outside Section 9 and the Education Notice, so this Privacy Policy governs it."
       },
       {
         "citations": [
           {
-            "hunk": "h11",
-            "quote": "The following third party service providers will process student data for the sole purpose of delivering the Canva Education service.",
+            "hunk": "h2",
+            "quote": "Canva Education: Please note that references to utilizing third-party information for offers and advertising in this Section 1(c) do not apply to students using Canva Education. We do not serve advertising to students using Canva Education.",
             "side": "removed"
           },
           {
-            "hunk": "h11",
-            "quote": "we will delete all student accounts associated with that school.",
+            "hunk": "h3",
+            "quote": "Canva Education: Please note that references to utilizing cookies for advertising in this Section 1(e) do not apply to students using \"Canva Education\" - we do not serve advertising to students using Canva Education.",
             "side": "removed"
-          }
-        ],
-        "text": "The old section's operational details for Canva Education were removed, including the list of third-party service providers processing student data and the statement about deleting student accounts when a school account terminates."
-      },
-      {
-        "citations": [
+          },
           {
-            "hunk": "h10",
-            "quote": "If you use Canva Education, retention and deletion of student personal information in Canva Education are described in the Canva Education Privacy Notice(opens in a new tab or window).",
-            "side": "added"
-          }
-        ],
-        "text": "The retention section now says Canva Education retention and deletion of student personal information is described in the Canva Education Privacy Notice."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h8",
-            "quote": "Canva Education: Please note that references to advertising in this Section 2 do not apply to students using Canva Education - we do not serve advertising to students using Canva Education. We will not use User Content of Canva Education for AI training.",
+            "hunk": "h4",
+            "quote": "Canva Education: Please note that references to advertising in this Section 1(i) do not apply to students using Canva Education - we do not serve advertising to students using Canva Education.",
             "side": "removed"
           },
           {
@@ -469,11 +464,46 @@
           },
           {
             "hunk": "h9",
-            "quote": "this Section 4 does not apply to students using Canva Education",
+            "quote": "Canva Education: Please note that this Section 4 does not apply to students using Canva Education – we do not serve advertising to students using Canva Education.",
+            "side": "removed"
+          },
+          {
+            "hunk": "h12",
+            "quote": "Canva Education: We do not sell or share personal information of students using Canva Education.",
             "side": "removed"
           }
         ],
-        "text": "Education-specific advertising and AI-training statements were removed from the purposes section, including that Canva will not use Canva Education User Content for AI training and that advertising provisions do not apply to Canva Education students."
+        "text": "Removed Canva Education carve-out notes from the third-party information, cookies, location, advertising and U.S. privacy-rights sections, including statements that Canva does not serve ads to Canva Education students and does not sell or share their personal information."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h8",
+            "quote": "We will not use User Content of Canva Education for AI training.",
+            "side": "removed"
+          }
+        ],
+        "text": "Removed the Section 2 statement that Canva will not use Canva Education User Content for AI training."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h10",
+            "quote": "If you use Canva Education, retention and deletion of student personal information in Canva Education are described in the Canva Education Privacy Notice(opens in a new tab or window).",
+            "side": "added"
+          }
+        ],
+        "text": "Student retention and deletion are now cross-referenced to the Canva Education Privacy Notice."
+      },
+      {
+        "citations": [
+          {
+            "hunk": "h13",
+            "quote": "Children using Canva Education: If we make any material changes to the way we collect, use, store and/or share personal information about children using Canva Education, we will notify students and their teachers or educational institution of the updated privacy policy by email and/or notification on the Service.",
+            "side": "removed"
+          }
+        ],
+        "text": "Removed the separate commitment to notify students, teachers and educational institutions by email and/or Service notification about material privacy changes for children using Canva Education."
       },
       {
         "citations": [
@@ -488,34 +518,14 @@
             "side": "added"
           }
         ],
-        "text": "The service-improvement bullet no longer tells users they can manage Memories in AI personalization settings, while the customization bullet adds a link to manage customization in AI personalization settings."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h12",
-            "quote": "Canva Education: We do not sell or share personal information of students using Canva Education.",
-            "side": "removed"
-          }
-        ],
-        "text": "The U.S. state privacy rights section no longer includes the explicit statement that Canva does not sell or share personal information of Canva Education students."
-      },
-      {
-        "citations": [
-          {
-            "hunk": "h13",
-            "quote": "we will notify students and their teachers or educational institution of the updated privacy policy by email and/or notification on the Service.",
-            "side": "removed"
-          }
-        ],
-        "text": "The policy no longer promises email or in-Service notice to students, teachers, or educational institutions for material changes to children's Canva Education personal information."
+        "text": "AI personalization controls changed: the sentence about managing Memories in AI personalization settings was removed, while a new sentence lets users manage service customization in those settings."
       }
     ],
     "coverage": {
       "covered_hunks": 13,
       "total_hunks": 13
     },
-    "generated_at": "2026-12-25T04:59:50Z",
+    "generated_at": "2026-12-25T04:51:53Z",
     "model": "deepseek-v4.1-flash"
   }
 }

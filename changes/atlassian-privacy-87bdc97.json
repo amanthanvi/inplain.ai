@@ -235,6 +235,27 @@
   "schema_version": 1,
   "source_url": "https://www.atlassian.com/legal/privacy-policy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Atlassian's privacy policy did not change; two tables failed to load",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "Our copy of the page captured two tables with blank cells. The uses they list, including AI training, payments and marketing, are still described in the policy text.",
+      "points": [
+        {
+          "line": "The Europe table's uses of your data are blank in our copy, not removed",
+          "new": false
+        },
+        {
+          "line": "The US table's reasons and recipients are blank in our copy, not removed",
+          "new": false
+        },
+        {
+          "line": "Links to its staff, careers and survey notices are missing from our copy",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [

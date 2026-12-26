@@ -2,7 +2,7 @@
 
 Input is ``catalog.json`` and ``changes/*.json`` (validated through
 ``inplain.schema``); output is a directory of complete static HTML documents
-plus the two stylesheets. Nothing under ``documents/`` is ever read: the site
+plus ``static/`` (stylesheets, fonts, Company icons). Nothing under ``documents/`` is ever read: the site
 publishes the changed passages, the cited summary, and a link to the source —
 never the full document text (SPEC §5).
 
@@ -30,13 +30,12 @@ Load-bearing decisions:
   real ``404.html``.
 * The accessibility floor (SPEC §9) lives in the templates: one ``h1`` per
   page, a skip link, landmarks, ``lang``, per-page titles, and a diff that is
-  never colour-only (``+``/``−`` gutter marks plus visually-hidden
-  "Added:"/"Removed:" labels).
-* **Word-level marks are presentation, computed here, never stored** (#38).
-  :func:`word_spans` diffs a Hunk's removed text against its added text at
-  build time; ``word_spans`` in the record stays ``null``. Citations quote
-  and validate against the plain lines on their Side (SPEC §3); marks and the
-  cited-quote highlight exist only in the rendered markup.
+  never colour-only: old and new text sit under "Before" and "Now".
+* **A list says what changed; the page has the wording.** Lists show only the
+  brief's headline and overview (:mod:`inplain.brief`). On a change page each
+  point opens to the policy's own words, Before and Now, cut to what the point
+  quotes, with the whole passage behind one more tap. None of this cutting is
+  stored: Citations validate against the plain lines on their Side (SPEC §3).
 
 Run it: ``python -m inplain.site [--root PATH] [--changes PATH]
 [--catalog PATH] [--out PATH] [-v]``
@@ -46,12 +45,14 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import functools
+import itertools
 import logging
 import math
 import re
 import shutil
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -88,9 +89,13 @@ SITE_URL = "https://inplain.ai"
 # clock read or a git call, so rebuilds stay byte-identical.
 WATCH_SINCE = "2026-08-20"
 
-# The home feed shows the most recent material changes; the full list lives
-# at /changes/ (linked whenever the feed is truncated).
-FEED_LIMIT = 30
+# The home page shows this many stories, newest first; the full list
+# lives at /changes/.
+HOME_LIMIT = 20
+
+# Each Company's own site icon, self-hosted as static/logos/<slug>.webp so no
+# page asks a third party for an image. A Company without one shows its initial.
+LOGOS_DIR = STATIC_DIR / "logos"
 
 DOC_TITLES = {
     "privacy": "Privacy Policy",
@@ -105,320 +110,719 @@ def doc_title(doc: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# word-level marks (#38) — build-time presentation, never stored
-#
-# A token diff (words, single punctuation marks, whitespace runs) of one
-# Hunk's removed text against its added text, expressed as character offsets
-# into the plain lines in exactly the shape G1 reserved for ``word_spans``:
-# ``{"removed": [[line, [[start, end], …]], …], "added": […]}``.
+# comparing two texts word by word
 
 _TOKEN = re.compile(r"\s+|\w+|[^\w\s]")
+_WORD = re.compile(r"\s+|\S+")
+
+Quote = tuple[str, str]  # a Citation: its Side and the words it quotes
 
 # Below this token-level similarity the passage was rewritten, not edited:
-# marking "changed words" in a rewrite would mark nearly everything and
-# point the eye at noise, so the sides render unmarked.
+# marking words would mark nearly everything, so old and new are shown whole.
 WORD_MARK_MIN_SIMILARITY = 0.5
 
-# A passage this long renders unmarked: the token diff is superlinear, and
-# the build recomputes marks for every published record on every run.
+# Past this length a passage is shown as old and new: the diff is superlinear,
+# and the build recomputes it for every published record on every run.
 WORD_MARK_MAX_TOKENS = 1500
-
-
-def _tokens(text: str) -> list[tuple[int, int]]:
-    return [(m.start(), m.end()) for m in _TOKEN.finditer(text)]
-
-
-def _per_line(lines: list[str], spans: list[tuple[int, int]]) -> list[list[Any]]:
-    """Map spans over ``"\n".join(lines)`` back to per-line offsets, trimmed
-    of surrounding whitespace; whitespace-only pieces are dropped."""
-    out: list[list[Any]] = []
-    offset = 0
-    for index, line in enumerate(lines):
-        lo, hi = offset, offset + len(line)
-        local = []
-        for start, end in spans:
-            s2, e2 = max(start, lo), min(end, hi)
-            piece = line[s2 - lo : e2 - lo] if s2 < e2 else ""
-            if piece.strip():
-                lead = len(piece) - len(piece.lstrip())
-                trail = len(piece) - len(piece.rstrip())
-                local.append([s2 - lo + lead, e2 - lo - trail])
-        if local:
-            out.append([index, local])
-        offset = hi + 1
-    return out
-
-
-def word_spans(removed: list[str], added: list[str]) -> dict[str, Any] | None:
-    """G1-shaped word spans for one Hunk, or ``None`` when there is nothing to
-    align: a one-sided Hunk, a spacing-only difference, a side longer than
-    :data:`WORD_MARK_MAX_TOKENS` tokens, or sides whose token similarity is
-    below :data:`WORD_MARK_MIN_SIMILARITY`."""
-    if not removed or not added or spacing_only(removed, added):
-        return None
-    a, b = "\n".join(removed), "\n".join(added)
-    ta, tb = _tokens(a), _tokens(b)
-    if max(len(ta), len(tb)) > WORD_MARK_MAX_TOKENS:
-        return None
-    matcher = difflib.SequenceMatcher(
-        None, [a[s:e] for s, e in ta], [b[s:e] for s, e in tb], autojunk=False
-    )
-    if matcher.ratio() < WORD_MARK_MIN_SIMILARITY:
-        return None
-    rem: list[tuple[int, int]] = []
-    add: list[tuple[int, int]] = []
-    for op, i1, i2, j1, j2 in matcher.get_opcodes():
-        if op in ("replace", "delete") and i1 < i2:
-            rem.append((ta[i1][0], ta[i2 - 1][1]))
-        if op in ("replace", "insert") and j1 < j2:
-            add.append((tb[j1][0], tb[j2 - 1][1]))
-    spans = {
-        "removed": _per_line(removed, _coalesce(a, rem)),
-        "added": _per_line(added, _coalesce(b, add)),
-    }
-    return spans if spans["removed"] or spans["added"] else None
-
-
-def _coalesce(text: str, spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
-    """Join spans separated only by whitespace: "April 15" → "August 25"
-    is one changed phrase, not two words either side of a matching space."""
-    out: list[tuple[int, int]] = []
-    for start, end in spans:
-        if out and not text[out[-1][1] : start].strip():
-            out[-1] = (out[-1][0], end)
-        else:
-            out.append((start, end))
-    return out
-
-
-def _quote_spans(lines: list[str], quote: str) -> list[list[Any]]:
-    """Where a Citation's quote sits on its Side, per line: its words across any
-    whitespace, exact case first, then ``re.IGNORECASE`` — not the validator's casefold."""
-    words = quote.split()
-    if not words:
-        return []
-    pattern = r"\s+".join(re.escape(word) for word in words)
-    text = "\n".join(lines)
-    match = re.search(pattern, text) or re.search(pattern, text, re.IGNORECASE)
-    return _per_line(lines, [match.span()]) if match else []
-
-
-def _mark_line(text: str, spans: list[tuple[int, int, str]]) -> Markup:
-    """Escape one plain line and wrap its spans: ``del``/``ins`` for word
-    marks, and one ``mark.q`` around each contiguous run of cited quote,
-    outermost, so the two cues nest rather than merge. The text itself is
-    never altered, only wrapped."""
-    cuts = sorted({0, len(text), *(s for s, _, _ in spans), *(e for _, e, _ in spans)})
-    out: list[str] = []
-    in_quote = False
-    for start, end in zip(cuts, cuts[1:]):
-        kinds = {k for s, e, k in spans if s <= start and end <= e}
-        if ("q" in kinds) != in_quote:
-            out.append("</mark>" if in_quote else '<mark class="q">')
-            in_quote = not in_quote
-        piece = str(escape(text[start:end]))
-        for tag in ("del", "ins"):
-            if tag in kinds:
-                piece = f"<{tag}>{piece}</{tag}>"
-        out.append(piece)
-    if in_quote:
-        out.append("</mark>")
-    return Markup("".join(out))
 
 
 # --------------------------------------------------------------------------
 # view models — templates receive plain, pre-formatted data
 
 
-def _plural(n: int, word: str) -> str:
-    return f"{n} {word}{'' if n == 1 else 's'}"
+MONTHS = (
+    "January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December",
+)
 
 
-def _date(value: str | None) -> Markup:
-    """A date that never breaks at its hyphens."""
-    return Markup('<span class="date">{}</span>').format(value)
+def long_date(iso: str) -> str:
+    """``2026-12-23`` as a reader writes it: ``December 23, 2026``."""
+    year, month, day = iso[:10].split("-")
+    return f"{MONTHS[int(month) - 1]} {int(day)}, {year}"
 
 
-def _effective_date(change: dict[str, str | None] | None, *, fact: bool = False) -> Markup | None:
-    """The Effective-date change as an item's line, or (``fact``) worded for
-    the ``Effective date`` row of the facts."""
-    if change is None:
+def short_date(iso: str, this_year: str = "") -> str:
+    """``Dec 23, 2026``, for lists; ``Dec 23`` in ``this_year``."""
+    year, month, day = iso[:10].split("-")
+    text = f"{MONTHS[int(month) - 1][:3]} {int(day)}"
+    return text if year == this_year else f"{text}, {year}"
+
+
+# --------------------------------------------------------------------------
+# passages as a reader sees them
+#
+# A Hunk holds whole paragraphs, old and new. A reader wants the few words
+# that differ, once. So an edited paragraph renders as one redline with the
+# untouched stretches cut to an ellipsis, and the uncut paragraphs sit behind a
+# <details> whenever anything was cut.
+
+EDGE_MAX = 100  # characters to the start or end of a sentence, to show it whole
+CLAUSE_MAX = 300  # characters of one sentence between two parts of it that are shown
+MORE_MIN = 20  # characters that "Show more" has to add
+PARAGRAPH_MAX = 1000  # characters, before "Show more" stops short of all of it
+WIDER = 350  # characters it then adds on each side
+FULL_MAX = 5000  # characters of an edit nothing quotes, before GitHub is the place to read it
+OPEN_ROWS = 10  # in the list of all changes, before older months are closed
+EDITS_SHOWN = 8  # on a page without a Summary, before "more edits"
+TITLE_MAX = 110  # characters of a line that has no brief to say it better
+BETWEEN = 40  # the most untouched text that two edits read across as one
+
+Segment = tuple[str, str]  # (kind, text); kind is "", "del" or "ins"
+
+
+@dataclass(frozen=True)
+class Cut:
+    """How much of a Hunk to show."""
+
+    context: int  # untouched characters on each side of a change
+    run: int  # of one changed run
+    other: int  # of the other half of a replaced phrase
+    total: int  # of all changed runs, when no quote says where to look
+
+
+PAGE = Cut(context=60, run=280, other=120, total=700)
+
+
+_LINK_NOTE = re.compile(r"\s*(?:\(|- )opens in (?:a )?new (?:window|tab)(?: or (?:window|tab))?\)?", re.IGNORECASE)
+
+
+def _clean(lines: list[str]) -> list[str]:
+    """Extraction leaves list dashes, heading marks and table pipes in the
+    text. They are layout, not the policy's words: a table cell is a line."""
+    out = []
+    for line in lines:
+        for cell in _LINK_NOTE.sub("", line).split("|"):
+            text = re.sub(r"^\s*(?:[-*]|#+)\s+", "", cell)
+            if text.strip("-: "):
+                out.append(re.sub(r"\s+", " ", text).strip())
+    return out
+
+
+def _align(old: str, new: str, token: re.Pattern[str]) -> list[Segment] | None:
+    """Two texts as one run of segments, or ``None`` when they are too long to
+    compare or too different for word marks to help."""
+    ta, tb = ([(m.start(), m.end()) for m in token.finditer(t)] for t in (old, new))
+    if max(len(ta), len(tb)) > WORD_MARK_MAX_TOKENS:
         return None
-    date_from, date_to = change.get("from"), change.get("to")
-    if date_from and date_to:
-        line, row = "Effective date changed: {0} → {1}", "changed from {0} to {1}"
-    elif date_to:
-        line, row = "Effective date added: {1}", "added: {1} (no date stated before)"
-    else:
-        line, row = "Effective date removed (was {0})", "removed (was {0})"
-    return Markup(row if fact else line).format(_date(date_from), _date(date_to))
+    matcher = difflib.SequenceMatcher(
+        None, [old[s:e] for s, e in ta], [new[s:e] for s, e in tb], autojunk=False
+    )
+    if matcher.ratio() < WORD_MARK_MIN_SIMILARITY:
+        # A short text kept whole inside a longer one is still an edit.
+        kept = sum(b.size for b in matcher.get_matching_blocks() if b.size >= 5)
+        if kept < 0.7 * min(len(ta), len(tb)):
+            return None
+    out: list[Segment] = []
+    gone = fresh = ""
+
+    def flush() -> None:
+        nonlocal gone, fresh
+        if gone.strip() or fresh.strip():
+            out.extend((kind, text) for kind, text in (("del", gone), ("ins", fresh)) if text)
+        elif fresh:
+            out.append(("", fresh))
+        gone = fresh = ""
+
+    for op, i1, i2, j1, j2 in matcher.get_opcodes():
+        was = old[ta[i1][0] : ta[i2 - 1][1]] if i1 < i2 else ""
+        now = new[tb[j1][0] : tb[j2 - 1][1]] if j1 < j2 else ""
+        if op == "equal" and (now.strip() or not (gone or fresh)):
+            flush()
+            out.append(("", now))
+        else:  # a change, or a space between two changes: one changed phrase
+            gone, fresh = gone + was, fresh + now
+    flush()
+    return _phrases(out)
 
 
-def _unchanged_text(similarity: float) -> str:
-    """The similarity badge as prose. Rounded DOWN to one decimal so the
-    record never overstates how much stayed the same."""
-    pct = math.floor(round(similarity * 1000, 6)) / 10
-    return f"{pct:g}% of the text unchanged"
+def _phrases(parts: list[Segment]) -> list[Segment]:
+    """Edits only a few words apart as one: the old phrase, then the new. Word
+    by word they interleave into a line nobody can read. The rule is the usual
+    one for diffs: the words between must be shorter than the edits around."""
+    groups: list[list[str]] = []  # [plain, old, new], changes and plain text in turn
+    for kind, text in parts:
+        if not kind:
+            groups.append([text, "", ""])
+        elif groups and not groups[-1][0]:
+            groups[-1][1 if kind == "del" else 2] += text
+        else:
+            groups.append(["", text if kind == "del" else "", text if kind == "ins" else ""])
+    size = lambda group: max(len(group[1]), len(group[2]))  # noqa: E731
+    index = 1
+    while index < len(groups) - 1:
+        plain = groups[index][0]
+        near = plain and "\n" not in plain and len(plain) <= BETWEEN
+        if near and len(plain) <= min(size(groups[index - 1]), size(groups[index + 1])):
+            before, after = groups[index - 1], groups[index + 1]
+            merged = ["", before[1] + plain + after[1], before[2] + plain + after[2]]
+            groups[index - 1 : index + 2] = [merged]
+            index = max(1, index - 1)
+        else:
+            index += 1
+    out: list[Segment] = []
+    for plain, old, new in groups:
+        out += [(kind, text) for kind, text in (("", plain), ("del", old), ("ins", new)) if text]
+    return out
 
 
-def _kind_label(hunk: dict[str, Any]) -> str:
-    if hunk["removed"] and hunk["added"]:
-        return "replaced"
-    return "added" if hunk["added"] else "removed"
+def segments(hunk: dict[str, Any]) -> list[Segment]:
+    """A Hunk as one redline, whole. A rewrite is its old text, then its new."""
+    return _compare(tuple(hunk["removed"]), tuple(hunk["added"]))
 
 
-# Context lines locate a passage in the document (often a heading); they are
-# not evidence and not the publication, so only the line nearest the change
-# is shown on each side, clipped at a word boundary (SPEC §5).
-CONTEXT_CLIP = 160
+@functools.cache  # the comparison is the build's slow step, and is asked for often
+def _compare(removed: tuple[str, ...], added: tuple[str, ...]) -> list[Segment]:
+    hunk = {"removed": list(removed), "added": list(added)}
+    old, new = ("\n".join(_clean(hunk[side])) for side in ("removed", "added"))
+    if not old or not new:
+        return [("ins", new)] if new else [("del", old)] if old else []
+    token = _WORD if is_minor(hunk) else _TOKEN  # "public." for a lone full stop
+    aligned = _align(old, new, token)
+    if aligned is None:
+        aligned = _align_lines(_clean(hunk["removed"]), _clean(hunk["added"]), token)
+    return [s for s in aligned if s[1]] if aligned else _middle(old, new)
 
 
-def _clip_context(line: str, *, keep: str) -> str:
-    if len(line) <= CONTEXT_CLIP:
-        return line
-    if keep == "head":
-        cut = line.rfind(" ", 0, CONTEXT_CLIP)
-        return line[: cut if cut > 0 else CONTEXT_CLIP].rstrip() + " …"
-    start = line.find(" ", len(line) - CONTEXT_CLIP)
-    return "… " + line[start if start >= 0 else len(line) - CONTEXT_CLIP :].lstrip()
+def _middle(old: str, new: str) -> list[Segment]:
+    """Old then new, without the words both start or end with."""
+    a, b = old.split(" "), new.split(" ")
+    start = end = 0
+    while start < min(len(a), len(b)) and a[start] == b[start]:
+        start += 1
+    while end < min(len(a), len(b)) - start and a[-1 - end] == b[-1 - end]:
+        end += 1
+    parts = [("", a[:start]), ("del", a[start : len(a) - end]), ("ins", b[start : len(b) - end]), ("", a[len(a) - end :])]
+    out = [(kind, " ".join(words)) for kind, words in parts if words]
+    replaced = ["del", "ins"] == [kind for kind, _ in out][-2:]  # nothing follows either
+    return [
+        (kind, text if i == len(out) - 1 or (replaced and kind == "del") else text + " ")
+        for i, (kind, text) in enumerate(out)
+    ]
 
 
-def _hunk_view(
-    hunk: dict[str, Any],
-    number: int,
-    total: int,
-    quotes: dict[str, list[str]],
-) -> dict[str, Any]:
-    """One Hunk as the templates render it: each line pre-marked (escaped
-    text, word marks, cited-quote highlights) and the neighbouring context
-    clipped."""
-    marks = word_spans(hunk["removed"], hunk["added"])
-    sides: dict[str, list[Markup]] = {}
-    for side, tag in (("removed", "del"), ("added", "ins")):
-        lines = hunk[side]
-        per_line: dict[int, list[tuple[int, int, str]]] = {}
-        for index, ranges in (marks or {}).get(side, []):
-            per_line.setdefault(index, []).extend((s, e, tag) for s, e in ranges)
-        for quote in quotes.get(side, []):
-            for index, ranges in _quote_spans(lines, quote):
-                per_line.setdefault(index, []).extend((s, e, "q") for s, e in ranges)
-        sides[side] = [
-            _mark_line(line, per_line.get(index, [])) for index, line in enumerate(lines)
+def _align_lines(old: list[str], new: list[str], token: re.Pattern[str]) -> list[Segment] | None:
+    """For a passage too long or too changed to compare as a whole: pair up
+    the lines that are nearly the same, compare those word by word, and show
+    the rest as old or new. ``None`` when under a third of the shorter text
+    pairs up."""
+    words = [[set(re.findall(r"\w+", line.casefold())) for line in lines] for lines in (old, new)]
+    pairs: list[tuple[int, int]] = []
+    at = 0
+    for i, mine in enumerate(words[0]):
+        for j in range(at, len(new)):
+            shared = len(mine & words[1][j])
+            alike = len(mine) >= 4 and shared >= 0.7 * max(len(mine), len(words[1][j]))
+            if alike or _letters(old[i]) == _letters(new[j]):
+                pairs.append((i, j))
+                at = j + 1
+                break
+    paired = sum(len(old[i]) for i, _ in pairs)
+    if paired < min(sum(map(len, old)), sum(map(len, new))) / 3:
+        return None
+    out: list[Segment] = []
+    i = j = 0
+    for to_i, to_j in [*pairs, (len(old), len(new))]:
+        for kind, lines in (("del", old[i:to_i]), ("ins", new[j:to_j])):
+            if lines:
+                out += [(kind, "\n".join(lines)), ("", "\n")]
+        if to_i < len(old):
+            was, now = old[to_i], new[to_j]
+            out += _align(was, now, token) or _middle(was, now)
+            out.append(("", "\n"))
+        i, j = to_i + 1, to_j + 1
+    return out
+
+
+def _letters(text: str) -> str:
+    return "".join(re.findall(r"\w", text)).casefold()
+
+
+def _settle(parts: list[Segment]) -> list[Segment]:
+    """The redline without its small change: where old and new differ only in
+    punctuation, capitals or spacing, the new text stands unmarked."""
+    out: list[Segment] = []
+    index = 0
+    while index < len(parts):
+        kind, text = parts[index]
+        pair = parts[index : index + 2] if [k for k, _ in parts[index : index + 2]] == ["del", "ins"] else [parts[index]]
+        old = "".join(t for k, t in pair if k == "del")
+        new = "".join(t for k, t in pair if k != "del")
+        if kind and _letters(old) != _letters(new):
+            out.extend(pair)
+        elif out and not out[-1][0]:
+            out[-1] = ("", out[-1][1] + new)
+        elif new:
+            out.append(("", new))
+        index += len(pair)
+    return out
+
+
+def _find(text: str, quote: str) -> tuple[int, int] | None:
+    """Where a Citation's quote sits: its words, whatever punctuation the
+    cleaning moved between them, with the marks that open and close it."""
+    words = re.findall(r"\w+", _LINK_NOTE.sub("", quote))
+    if not words:
+        return None
+    match = re.search(r"[\[(“‘\"]*" + r"\W+".join(map(re.escape, words)) + r"[.,;:)\]”’\"]*", text, re.IGNORECASE)
+    return match.span() if match else None
+
+
+def _choose(parts: list[Segment], quotes: Sequence[Quote], cut: Cut) -> list[list[tuple[int, int]]]:
+    """Which stretches of each segment to show: the quotes, each looked up on
+    its own Side; or, with none to look for, the changes themselves."""
+    chosen: list[list[tuple[int, int]]] = [[] for _ in parts]
+    changed = [i for i, (kind, _) in enumerate(parts) if kind]
+    for side, quote in quotes:
+        mine = "del" if side == "removed" else "ins"
+        where = [
+            (i, offset)
+            for i, (kind, text) in enumerate(parts)
+            if kind in ("", mine)
+            for offset in range(len(text))
         ]
-    return {
-        "id": hunk["id"],
-        "number": number,
-        "total": total,
-        "kind_label": _kind_label(hunk),
-        "old_start": hunk["old_start"],
-        "new_start": hunk["new_start"],
-        "spacing_only": spacing_only(hunk["removed"], hunk["added"]),
-        "marked": marks is not None,
-        "context_before": [_clip_context(line, keep="tail") for line in hunk["context_before"][-1:]],
-        "context_after": [_clip_context(line, keep="head") for line in hunk["context_after"][:1]],
-        "removed": sides["removed"],
-        "added": sides["added"],
-        "cited_by": [],
+        span = _find("".join(parts[i][1][offset] for i, offset in where), quote)
+        if span is None:
+            continue
+        first, last = where[span[0]], where[span[1] - 1]
+        for i in range(first[0], last[0] + 1):
+            size = len(parts[i][1])
+            if parts[i][0] in ("", mine):
+                start = first[1] if i == first[0] else 0
+                chosen[i].append((start, last[1] + 1 if i == last[0] else size))
+            else:
+                chosen[i].append((0, min(size, cut.other)))
+        if changed and not any(first[0] <= i <= last[0] for i in changed):
+            near = min(changed, key=lambda i: min(abs(i - first[0]), abs(i - last[0])))
+            chosen[near].append((0, min(len(parts[near][1]), cut.other)))
+    if not any(chosen):
+        shown = 0
+        for i in changed:
+            if shown < cut.total:
+                chosen[i].append((0, min(len(parts[i][1]), cut.run)))
+                shown += chosen[i][0][1]
+    for i in changed:  # never one half of a replaced phrase alone
+        other = i - 1 if parts[i][0] == "ins" else i + 1
+        if chosen[i] and 0 <= other < len(parts) and parts[other][0] and not chosen[other]:
+            chosen[other].append((0, min(len(parts[other][1]), cut.other)))
+    for i, (kind, text) in enumerate(parts):
+        if kind:
+            continue
+        if chosen[i]:
+            chosen[i] = [(max(0, a - cut.context), min(len(text), b + cut.context)) for a, b in chosen[i]]
+        if i and any(b == len(parts[i - 1][1]) for _, b in chosen[i - 1]) and any(a == 0 for a, _ in chosen[i - 1]):
+            chosen[i].append((0, min(len(text), cut.context)))
+        if i + 1 < len(parts) and any(not re.search(r"\w", parts[i + 1][1][:a]) for a, _ in chosen[i + 1]):
+            chosen[i].append((max(0, len(text) - cut.context), len(text)))
+    return chosen
+
+
+def _show(parts: list[Segment], chosen: list[list[tuple[int, int]]], side: str) -> Markup | None:
+    """One Side of a passage, as a reader would have found it: the chosen
+    stretches, an ellipsis for each gap, and the words that differ from the
+    other Side marked. ``None`` when nothing on this Side changed."""
+    mine = "del" if side == "removed" else "ins"
+    here = [(kind, text, spans) for (kind, text), spans in zip(parts, chosen) if kind in ("", mine)]
+    if not any(kind and spans for kind, _, spans in here):
+        return None
+    plain = any(not kind and spans and text.strip() for kind, text, spans in here)
+    whole = "".join(text for _, text, _ in here)
+    picked: list[tuple[int, int]] = []
+    at = 0
+    for _, text, spans in here:
+        picked += [(at + start, at + end) for start, end in _whole_words(text, spans)]
+        at += len(text)
+    shown: list[tuple[int, int]] = []
+    for start, end in picked:
+        gap = whole[shown[-1][1] : start] if shown else ""
+        # Never cut the middle out of a sentence: it may hold the condition.
+        if shown and (len(gap) < 24 or len(gap) < CLAUSE_MAX and not re.search(_SENTENCE_END, gap)):
+            shown[-1] = (shown[-1][0], end)
+        else:
+            shown.append((start, end))
+    # Nor stop a few words short of where one starts or ends.
+    for number, (start, end) in enumerate(shown):
+        floor = shown[number - 1][1] if number else 0
+        before = [floor + m.end() for m in re.finditer(_SENTENCE_END, whole[floor:start])] or [floor]
+        after = re.search(_SENTENCE_END + "|$", whole[end:])
+        starts = before[-1] if start - before[-1] <= EDGE_MAX else start
+        shown[number] = (starts, end + after.start() if after.start() <= EDGE_MAX else end)
+    out: list[str] = []
+    for number, (start, end) in enumerate(shown):
+        if number or whole[:start].strip():
+            out.append(" … ")
+        at = 0
+        for kind, text, _ in here:
+            piece = text[max(start - at, 0) : max(end - at, 0)]
+            at += len(text)
+            core = piece.strip("… \n")
+            marked = str(escape(piece))
+            if kind and plain and core:  # nothing to mark when all of it is new
+                marked = marked.replace(str(escape(core)), f"<mark>{escape(core)}</mark>", 1)
+            out.append(marked)
+    if whole[shown[-1][1] :].strip():
+        out.append(" …")
+    return Markup(re.sub(r"\s*…\s*", " … ", "".join(out)).strip())
+
+
+def _whole_words(text: str, spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Spans in order, widened or trimmed to whole words."""
+    out: list[tuple[int, int]] = []
+    for start, end in sorted(spans):
+        if 0 < start < len(text) and not text[start - 1].isspace() and (
+            text[start - 1].isalnum() or not text[start].isalnum()
+        ):
+            space = text.find(" ", start, end)
+            start = space + 1 if space >= 0 else start
+        if end < len(text) and text[end - 1].isalnum():
+            end += re.match(r"\w*", text[end:]).end()
+        if out and start <= out[-1][1]:
+            out[-1] = (out[-1][0], max(end, out[-1][1]))
+        else:
+            out.append((start, end))
+    return out
+
+
+def _alike(one: str, other: str) -> float:
+    """The share of the longer line's words that both lines have."""
+    mine, yours = (set(re.findall(r"\w+", line.casefold())) for line in (one, other))
+    return len(mine & yours) / max(len(mine), len(yours), 1)
+
+
+_SMALL_WORDS = frozenset(
+    "a an and are as at be by can for from how if in is it its may more no not now of on or"
+    " s say says than that the this to was were what when who will with you your".split()
+)
+
+
+def _headline_point(headline: str, company: str, lines: Sequence[dict[str, Any]]) -> int:
+    """Which new point the headline is about: the one with most of its words."""
+    skip = _SMALL_WORDS | set(re.findall(r"\w+", company.casefold()))
+
+    def stems(text: str) -> set[str]:  # "train" and "training" are one word
+        return {word[:5] for word in re.findall(r"\w+", text.casefold()) if word not in skip}
+
+    shared = [len(stems(headline) & stems(line["line"])) if line["new"] else -1 for line in lines]
+    return shared.index(max(shared))
+
+
+def _paragraphs(lines: list[str]) -> list[str]:
+    """Whole lines, a table row as one: its cells only make sense together."""
+    return [text for line in lines if (text := " · ".join(_clean([line])))]
+
+
+def _pieces(text: str, end: str) -> Iterator[tuple[int, int]]:
+    """The spans of a text between matches of ``end``."""
+    at = 0
+    for match in re.finditer(end, text):
+        yield at, match.start()
+        at = match.end()
+    yield at, len(text)
+
+
+_SENTENCE_END = r"(?<=[.;:?!])\s+"
+Spans = list[tuple[int, int]]
+
+
+def _counterparts(text: str, spans: Spans, other: str) -> Spans:
+    """For each paragraph of ``text`` that a quote touches, the one on the
+    other Side it was or became."""
+    found = []
+    theirs = list(_pieces(other, "\n"))
+    for a, b in _pieces(text, "\n"):
+        if any(a < stop and start < b for start, stop in spans):
+            alike = [_alike(text[a:b], other[c:d]) for c, d in theirs]
+            if max(alike) >= WORD_MARK_MIN_SIMILARITY:
+                found.append(theirs[alike.index(max(alike))])
+    return found
+
+
+def _wider(parts: list[Segment], chosen: list[Spans]) -> list[Spans]:
+    """The chosen stretches with more of what surrounds them."""
+    at, spans, starts = 0, [], []
+    for (_, text), picked in zip(parts, chosen):
+        spans += [(at + a - WIDER, at + b + WIDER) for a, b in picked]
+        starts.append(at)
+        at += len(text)
+    return [
+        [(max(a - start, 0), min(b - start, len(text))) for a, b in spans if a < start + len(text) and start < b]
+        for start, (_, text) in zip(starts, parts)
+    ]
+
+
+def _quoted_lines(hunk: dict[str, Any], quotes: Sequence[Quote]) -> dict[str, Any]:
+    """A Hunk without the paragraphs a Claim doesn't quote. One Hunk can be a
+    whole policy, and a reader who opens a Claim wants the paragraph it is
+    about: the quoted one, and the one on the other Side it was or became."""
+    text = {side: "\n".join(_paragraphs(hunk[side])) for side in ("removed", "added")}
+    said = {
+        side: [span for of, quote in quotes if of == side and (span := _find(text[side], quote))]
+        for side in text
+    }
+    if not any(said.values()):
+        return hunk
+    out = {}
+    for side, other in (("removed", "added"), ("added", "removed")):
+        near = said[side] + _counterparts(text[other], said[other], text[side])
+        out[side] = [
+            text[side][a:b] for a, b in _pieces(text[side], "\n") if any(a < stop and start < b for start, stop in near)
+        ]
+    return {**hunk, **out}
+
+
+def passage(hunk: dict[str, Any], quotes: Sequence[Quote] = (), *, fresh: bool = True) -> dict[str, Any]:
+    """A Hunk as its Before and its Now, cut to what is worth reading, with
+    those paragraphs in full when anything was left out of them."""
+    hunk = _quoted_lines(hunk, quotes)
+    whole = segments(hunk)
+    parts = _settle(whole)
+    if not any(kind for kind, _ in parts):  # punctuation is all there is to show
+        parts = whole
+    chosen = _choose(parts, quotes, PAGE)
+    before = _show(parts, chosen, "removed")
+    now = _show(parts, chosen, "added")
+    if before is None and now is None:  # the same words, laid out another way
+        now = escape(" ".join(_clean(hunk["added"] or hunk["removed"])))
+    view = {"id": hunk["id"] if fresh else None, "before": before, "now": now, "full": None}
+    if not quotes and sum(len(text) for _, text in whole) > FULL_MAX:
+        return {**view, "long": True}
+    if quotes and any(len(line) > PARAGRAPH_MAX for side in ("removed", "added") for line in hunk[side]):
+        full = [_show(parts, _wider(parts, chosen), side) for side in ("removed", "added")]
+    else:
+        everything = [[(0, len(text))] for _, text in whole]
+        full = [_show(whole, everything, side) for side in ("removed", "added")]
+    size = [sum(len(Markup(text or "").striptags()) for text in pair) for pair in (full, (before, now))]
+    if size[0] > size[1] + MORE_MIN:
+        view["full"] = {"before": full[0], "now": full[1]}
+    return view
+
+
+def _first_sentence(text: str) -> str:
+    """A line from text that has no brief: its first sentence, or as much of
+    it as fits."""
+    end = re.compile(r"(?<=[a-z0-9)”\"])(?<!\s\d)(?<!\s\d\d)[.!?](?=\s+[A-Z“])").search(text, 20)  # not "1. Title"
+    text = text[: end.start()] if end else text.rstrip(".")
+    if len(text) <= TITLE_MAX:
+        return text
+    return text[: text.rfind(" ", 0, TITLE_MAX)].rstrip(" ,;:") + " …"
+
+
+def _edit_title(hunk: dict[str, Any]) -> str:
+    """The line for an edit no Claim explains: how its new text starts."""
+    side = "added" if hunk["added"] else "removed"
+    text = " ".join(_from_sentence(hunk[side])) or " ".join(hunk[side])
+    return _first_sentence(text) if side == "added" else f"Removed: {_first_sentence(text)}"
+
+
+def _slight(hunk: dict[str, Any]) -> bool:
+    """A minor edit, or a section title or number on its own."""
+    changed = "\n".join(text for kind, text in segments(hunk) if kind)
+    return is_minor(hunk) or not any(map(_is_sentence, changed.split("\n")))
+
+
+def _is_sentence(text: str) -> bool:
+    return len(text) > 60 or bool(re.search(r"[^\W\d].*[.!?;:]$", text))
+
+
+def ranked(hunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The biggest edit first, slight ones last; in the lists and on the page
+    alike, so a page opens on the words its row showed. New text outweighs
+    old; a title, or a line that only moved to another passage, has no weight."""
+    everywhere = {
+        side: {_letters(line) for hunk in hunks for line in _clean(hunk[side])}
+        for side in ("removed", "added")
     }
 
+    def size(hunk: dict[str, Any]) -> float:
+        total = sum(len(text) / (2 if kind == "del" else 1) for kind, text in segments(hunk) if kind)
+        for side, other, worth in (("removed", "added", 0.5), ("added", "removed", 1)):
+            for line in _clean(hunk[side]):
+                if _letters(line) in everywhere[other] or not _is_sentence(line):
+                    total -= len(line) * worth
+        return total
 
-def _claims(
-    bullets: list[dict[str, Any]], hunks: dict[str, dict[str, Any]]
-) -> tuple[list[dict[str, Any]], set[str]]:
-    """Direction D's reading order: each Claim, numbered, followed by the
-    Hunks it cites. A Hunk cited by several Claims renders once, under the
-    first; later Claims link back to it, and the Hunk names every Claim that
-    cites it. Returns the Claims and the ids of the Hunks placed."""
-    claims = []
-    placed: dict[str, int] = {}
-    for number, bullet in enumerate(bullets, start=1):
-        evidence, elsewhere = [], []
-        for hunk_id in dict.fromkeys(c["hunk"] for c in bullet["citations"]):
-            hunk = hunks[hunk_id]
-            hunk["cited_by"].append(number)
-            if hunk_id in placed:
-                elsewhere.append({"hunk": hunk, "claim": placed[hunk_id]})
-            else:
-                placed[hunk_id] = number
-                evidence.append(hunk)
-        claims.append(
+    return sorted(hunks, key=lambda hunk: (_slight(hunk), -size(hunk)))
+
+
+def _from_sentence(lines: list[str]) -> list[str]:
+    texts = _clean(lines)
+    for index, text in enumerate(texts):
+        if _is_sentence(text):
+            return texts[index:]
+    return texts
+
+
+_DATE = re.compile(
+    r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+    r"(?:\s+\d{1,2}(?:st|nd|rd|th)?)?,?\s+\d{4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b",
+    re.IGNORECASE,
+)
+
+
+_PART_OF_DATE = re.compile(
+    r"(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?|\d{1,4}|[\s,/-])+", re.IGNORECASE
+)
+
+
+def is_date_only(hunk: dict[str, Any]) -> bool:
+    """Whether a date line is all that changed, came or went."""
+    old, new = (_letters(_DATE.sub("", " ".join(hunk[side]))) for side in ("removed", "added"))
+    if hunk["removed"] and hunk["added"]:
+        return old == new and bool(old)
+    titles = "|".join(_letters(title) for title in set(DOC_TITLES.values()))
+    words = rf"(?:last|updated?|modified|revised|effective|date|asof|on|{titles})+"
+    return bool(re.fullmatch(words, old + new))
+
+
+def is_minor(hunk: dict[str, Any]) -> bool:
+    """A new date, or nothing but punctuation, capitals and spacing."""
+    old, new = (_letters(" ".join(hunk[side])) for side in ("removed", "added"))
+    return old == new or is_date_only(hunk)
+
+
+def says_nothing_new(record: dict[str, Any]) -> bool:
+    """Only a date or punctuation, or nothing the policy didn't already say.
+    Such a change is on its company's page, and in no list or feed."""
+    brief = (record.get("summary") or {}).get("brief") or {}
+    news = any(point["new"] for point in brief.get("points", [{"new": True}]))
+    return not news or all(map(is_minor, record["hunks"]))
+
+
+def _logo(slug: str) -> str | None:
+    return f"/static/logos/{slug}.webp" if (LOGOS_DIR / f"{slug}.webp").is_file() else None
+
+
+def _points(record: dict[str, Any]) -> tuple[list[dict[str, Any]], set[str]]:
+    """The Summary as lines to open: each Claim with the passages that prove
+    it, cut around the words it quotes. The one the headline is about comes
+    first. One the brief found was not new, or with no brief one about a minor
+    Hunk, goes last. Returns the points and the ids of the Hunks they cite."""
+    hunks = {hunk["id"]: hunk for hunk in record["hunks"]}
+    summary = record.get("summary") or {}
+    brief = summary.get("brief") or {}
+    lines = brief.get("points")
+    points: list[dict[str, Any]] = []
+    cited: set[str] = set()
+    bullets = [
+        (
+            not lines[number]["new"]
+            if lines
+            else all(is_minor(hunks[c["hunk"]]) for c in bullet["citations"]),
+            number,
+            bullet,
+        )
+        for number, bullet in enumerate(summary.get("bullets", []))
+    ]
+    if lines:
+        first = _headline_point(brief["headline"], record["company_name"], lines)
+        bullets.insert(0, bullets.pop(first))
+    for minor, number, bullet in sorted(bullets, key=lambda item: item[0]):
+        quotes: dict[str, list[Quote]] = {}
+        for citation in bullet["citations"]:
+            quotes.setdefault(citation["hunk"], []).append((citation["side"], citation["quote"]))
+        proof = []
+        for hunk_id, said in quotes.items():
+            proof.append(passage(hunks[hunk_id], said, fresh=hunk_id not in cited))
+            cited.add(hunk_id)
+        points.append(
             {
-                "number": number,
-                "id": f"claim-{number}",
-                "text": bullet["text"],
-                "evidence": evidence,
-                "elsewhere": elsewhere,
+                "id": f"claim-{number + 1}",
+                "title": lines[number]["line"] if lines else _first_sentence(bullet["text"]),
+                # The brief is the checked version; the Claim itself may call
+                # something new that the policy already said.
+                "text": None if lines else bullet["text"],
+                "minor": minor,
+                "passages": proof,
             }
         )
-    return claims, set(placed)
+    return points, cited
 
 
-def _coverage_note(record: dict[str, Any]) -> str | None:
-    summary = record.get("summary")
-    if not isinstance(summary, dict):
-        return None
-    coverage = summary.get("coverage")
-    if not isinstance(coverage, dict):
-        return None
-    covered, total = coverage.get("covered_hunks"), coverage.get("total_hunks")
-    if isinstance(covered, int) and isinstance(total, int) and covered < total:
-        return (
-            f"This summary covers {covered} of {total} changed passages; "
-            "the remaining passages appear below without a summary claim."
-        )
-    return None
+def _unexplained(hunks: list[dict[str, Any]], cited: set[str]) -> list[dict[str, Any]]:
+    """The Hunks no Claim quotes, without lines that only moved to or from
+    another passage and without an edit a quoted Hunk also makes."""
+
+    def words(line: str) -> str:  # a moved section gets a new number
+        return _letters(re.sub(r"\d+", "", line))
+
+    def edits(hunk: dict[str, Any]) -> set[str]:
+        return {_letters(text) for kind, text in segments(hunk) if kind and len(text) > 15}
+
+    everywhere = {side: {words(line) for hunk in hunks for line in _clean(hunk[side])} for side in ("removed", "added")}
+    known = {edit for hunk in hunks if hunk["id"] in cited for edit in edits(hunk)}
+    left = []
+    for hunk in hunks:
+        if hunk["id"] in cited or (edits(hunk) and edits(hunk) <= known):
+            continue
+        kept = {
+            side: [
+                line for line in hunk[side]
+                if not (texts := _clean([line])) or not all(words(text) in everywhere[other] for text in texts)
+            ]
+            for side, other in (("removed", "added"), ("added", "removed"))
+        }
+        if any(map(_clean, kept.values())):
+            left.append({**hunk, **kept})
+    return left
 
 
-def _change_view(record: dict[str, Any]) -> dict[str, Any]:
-    materiality = record["materiality"]
+def _change_view(record: dict[str, Any], this_year: str) -> dict[str, Any]:
     title = doc_title(record["doc"])
     date = record["detected_at"][:10]
-    bullets = record.get("summary", {}).get("bullets", [])
-    quotes: dict[str, dict[str, list[str]]] = {}
-    for bullet in bullets:
-        for citation in bullet["citations"]:
-            sides = quotes.setdefault(citation["hunk"], {})
-            sides.setdefault(citation["side"], []).append(citation["quote"])
-    total = len(record["hunks"])
-    hunks = [
-        _hunk_view(hunk, number, total, quotes.get(hunk["id"], {}))
-        for number, hunk in enumerate(record["hunks"], start=1)
+    points, cited = _points(record)
+    brief = (record.get("summary") or {}).get("brief") or {}
+    # Spacing is not an edit, nor is an address our copy once had masked.
+    worded = [
+        h
+        for h in record["hunks"]
+        if not spacing_only(h["removed"], h["added"]) and not schema.same_but_for_masking(h)
     ]
-    claims, placed = _claims(bullets, {hunk["id"]: hunk for hunk in hunks})
+    others = [h for h in worded if h["id"] not in cited and any(kind for kind, _ in segments(h))]
+    if points:  # a retitled section or a new date says nothing beside them
+        others = [hunk for hunk in _unexplained(worded, cited) if not _slight(hunk)]
+    edits = [
+        {"id": None, "title": _edit_title(hunk), "quoted": True, "text": None, "passages": [passage(hunk)]}
+        for hunk in ranked(others or ([] if points else record["hunks"]))
+    ]
+    edits = list({(e["title"], e["passages"][0]["before"], e["passages"][0]["now"]): e for e in edits}.values())
+    news = [point for point in points if not point["minor"]]
+    shown = 0 if points else EDITS_SHOWN
+    lead = next((point["title"] for point in points if not point["minor"]), None)
+    places = len(others) + len(cited)
+    minor = says_nothing_new(record)
     return {
         "id": record["id"],
         "url": f"/changes/{record['id']}/",
         "company": record["company"],
         "company_url": f"/companies/{record['company']}/",
         "company_name": record["company_name"],
+        "logo": _logo(record["company"]),
         "doc_title": title,
-        "headline": f"{record['company_name']} changed its {title}",
+        "name": f"{record['company_name']} {title}",
+        "headline": brief.get("headline") or lead or f"Wording changed in {places or 1} place{'s' if places > 1 else ''}",
+        "overview": brief.get("overview"),
+        "summarized": bool(points),
+        "important": brief.get("important", False) and not minor,
         "date": date,
+        "date_long": long_date(date),
+        "date_short": short_date(date),
+        "day": short_date(date, this_year),
+        "day_of_month": short_date(date, date[:4]),  # under a month's own heading
         "detected_at": record["detected_at"],
         "commit": record["commit"][:7],
-        "commit_url": f"{REPO_URL}/commit/{record['commit']}",
-        "parent_commit": record["parent_commit"][:7],
-        "parent_commit_url": f"{REPO_URL}/commit/{record['parent_commit']}",
-        "added_chars": f"{materiality['added_chars']:,}",
-        "removed_chars": f"{materiality['removed_chars']:,}",
-        "hunk_count": total,
-        "passages": _plural(total, "passage"),
-        "unchanged": _unchanged_text(materiality["similarity_badge"]),
-        "effective_date": _effective_date(materiality["effective_date_change"]),
-        "effective_date_fact": _effective_date(materiality["effective_date_change"], fact=True),
-        "claims": claims,
-        "first_claim": claims[0]["text"] if claims else None,
-        "coverage_note": _coverage_note(record),
-        "hunks": hunks,
-        "has_marks": any(hunk["marked"] for hunk in hunks),
-        "rest": [hunk for hunk in hunks if hunk["id"] not in placed],
+        "compare_url": f"{REPO_URL}/compare/{record['parent_commit']}...{record['commit']}",
+        "minor": minor,
+        "points": news or points or edits[:shown],
+        "rest": [*([p for p in points if p["minor"]] if news else []), *edits[shown:]],
         "source_url": record["source_url"],
-        "source_host": urlsplit(record["source_url"]).netloc or record["source_url"],
     }
 
 
 def _company_views(
-    catalog: list[dict[str, Any]], published: list[dict[str, Any]]
+    catalog: list[dict[str, Any]],
+    published: list[dict[str, Any]],
+    changes: list[dict[str, Any]],
+    this_year: str,
 ) -> list[dict[str, Any]]:
     """One view per company: the union of catalog entries and companies that
     appear in published records (a company dropped from the catalog keeps its
@@ -429,6 +833,7 @@ def _company_views(
             "slug": entry["slug"],
             "name": entry["name"],
             "url": f"/companies/{entry['slug']}/",
+            "logo": _logo(entry["slug"]),
             "doc_urls": dict(entry["policy_urls"]),
             "records": [],
         }
@@ -439,6 +844,7 @@ def _company_views(
                 "slug": record["company"],
                 "name": record["company_name"],
                 "url": f"/companies/{record['company']}/",
+                "logo": _logo(record["company"]),
                 "doc_urls": {},
                 "records": [],
             },
@@ -457,16 +863,61 @@ def _company_views(
                 "source_url": url,
                 "source_host": urlsplit(url).netloc or url,
                 "last_changed": last_changed.get(doc),
+                "last_changed_long": long_date(last_changed[doc]) if doc in last_changed else None,
             }
             for doc, url in sorted(company["doc_urls"].items())
         ]
         company["doc_list"] = ", ".join(doc["title"] for doc in company["docs"])
-        company["change_count"] = len(company["records"])
-        company["summary"] = (
-            f"{_plural(len(company['docs']), 'document')} watched. "
-            f"{_plural(company['change_count'], 'material change')} on record."
-        )
+        # The same changes the lists show, so the numbers agree.
+        news = [c["date"] for c in changes if c["company"] == company["slug"] and not c["minor"]]
+        company["change_count"] = len(news)
+        latest = max(news, default=None)
+        company["latest"] = latest
+        company["latest_short"] = short_date(latest, this_year) if latest else "—"
     return [companies[slug] for slug in sorted(companies)]
+
+
+def _by_month(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Newest first, and open until there is a screenful to read."""
+    months: list[dict[str, Any]] = []
+    shown = 0
+    for month, group in itertools.groupby(items, key=lambda item: item["date"][:7]):
+        changes = list(group)
+        name = f"{MONTHS[int(month[5:]) - 1]} {month[:4]}"
+        months.append({"name": name, "changes": changes, "open": shown < OPEN_ROWS})
+        shown += len(changes)
+    return months
+
+
+def undone(records: list[dict[str, Any]]) -> set[str]:
+    """The ids of changes that another change of the same Document put back,
+    word for word, and of the ones that did so. A page that flips between two
+    versions hasn't changed its policy."""
+
+    def edits(record: dict[str, Any], old: str, new: str) -> tuple[Any, ...]:
+        pairs = {tuple(_letters(" ".join(h[side])) for side in (old, new)) for h in record["hunks"]}
+        return (record["company"], record["doc"], frozenset(pairs))
+
+    made = {edits(record, "removed", "added") for record in records}
+    return {record["id"] for record in records if edits(record, "added", "removed") in made}
+
+
+def _worth_surfacing(changes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The home page: being on it says "this matters". So only changes an
+    ordinary user would care about, by the brief's judgement, and each story
+    once: a Company often says the same thing in its terms and its policy."""
+    shown: list[dict[str, Any]] = []
+    for change in changes:
+        words = set(re.findall(r"\w+", change["headline"].casefold()))
+        told = any(
+            change["company"] == other["company"]
+            and len(words & set(re.findall(r"\w+", other["headline"].casefold()))) >= 0.7 * len(words)
+            for other in shown
+        )
+        if change["important"] and not told:
+            shown.append(change)
+    # Before any brief is written, the newest real edits stand in.
+    return shown or [change for change in changes if not change["minor"]]
 
 
 # --------------------------------------------------------------------------
@@ -533,8 +984,13 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
         suppressed=len(records) - len(published),
     )
 
-    changes = [_change_view(record) for record in published]
-    companies = _company_views(catalog, published)
+    # The year of the newest record, never the clock's: rows in it omit it.
+    this_year = published[0]["detected_at"][:4] if published else ""
+    changes = [_change_view(record, this_year) for record in published]
+    flips = undone(published)
+    for change in changes:
+        change["important"] = change["important"] and change["id"] not in flips
+    companies = _company_views(catalog, published, changes, this_year)
     # Listings read alphabetically by name ("Amazon Web Services" files
     # under A, not under its slug "aws"); the slug breaks ties.
     by_name = sorted(companies, key=lambda c: (c["name"].casefold(), c["slug"]))
@@ -546,13 +1002,17 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
 
     site = {
         "published": len(published),
+        "listed": sum(not change["minor"] for change in changes),
         # The footer's "generated" moment is the newest record's date —
         # never the wall clock (deterministic rebuilds).
         "latest": published[0]["detected_at"][:10] if published else None,
+        "latest_long": long_date(published[0]["detected_at"]) if published else None,
         # What is watched, counted from the catalog; since a fixed date.
         "documents": sum(len(entry["policy_urls"]) for entry in catalog),
         "catalog_companies": len(catalog),
         "watch_since": WATCH_SINCE,
+        "watch_since_long": long_date(WATCH_SINCE),
+        "repo_url": REPO_URL,
     }
 
     env = Environment(
@@ -594,6 +1054,7 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
                 # current page; descendants mark section membership instead.
                 "is_changes_index": relpath == "changes/index.html",
                 "is_companies_index": relpath == "companies/index.html",
+                "is_about": relpath == "about/index.html",
             },
             **context,
         )
@@ -607,52 +1068,63 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
 
-    # static/ ships whole: the two stylesheets and the self-hosted Literata
-    # (SIL OFL 1.1). No font is ever requested from a third party.
+    # static/ ships whole: the two stylesheets, the self-hosted fonts (SIL OFL
+    # 1.1) and the Company icons. Nothing is requested from a third party.
     shutil.copytree(STATIC_DIR, out_dir / "static")
 
+    home = _worth_surfacing(changes)
+    watched = [c for c in by_name if c["slug"] in catalog_slugs]
     write_page(
         "index.html",
         "home.html",
-        title="inplain.ai — the record of policy changes",
+        title="inplain.ai: policy changes in plain English",
         description=(
-            "What changed in the privacy policies and terms of well-known "
-            "companies: the changed passages, a cited summary, and a link "
-            "to the source."
+            f"inplain.ai checks the privacy policies and terms of {len(catalog)} "
+            "companies every day and explains each change in plain English, next "
+            "to the exact words."
         ),
-        share={"title": "inplain.ai — the record of policy changes"},
         site=site,
-        items=changes[:FEED_LIMIT],
-        more=len(changes) > FEED_LIMIT,
-        watched=[c for c in by_name if c["slug"] in catalog_slugs],
+        items=home[:HOME_LIMIT],
+        watched=watched,
+    )
+    write_page(
+        "about/index.html",
+        "about.html",
+        title="About | inplain.ai",
+        description=(
+            "inplain.ai checks privacy policies and terms once a day and shows "
+            "what changed."
+        ),
+        nav="about",
+        site=site,
     )
     write_page(
         "404.html",
         "404.html",
-        title="Page not found · inplain.ai",
+        title="Page not found | inplain.ai",
         description="This page does not exist on inplain.ai.",
         site=site,
     )
     write_page(
         "changes/index.html",
         "changes_index.html",
-        title="All changes · inplain.ai",
+        title="All changes | inplain.ai",
         description=(
-            "Every material change to a watched privacy policy or terms "
-            "of service, newest first, with the evidence."
+            "Every change inplain.ai has found in the privacy policies and "
+            "terms it checks, newest first."
         ),
         nav="changes",
         site=site,
-        items=changes,
+        months=_by_month([c for c in changes if not c["minor"]]),
         companies_with_changes=[c for c in by_name if c["change_count"]],
     )
     write_page(
         "companies/index.html",
         "companies_index.html",
-        title="Companies · inplain.ai",
+        title="Companies | inplain.ai",
         description=(
             f"The {len(companies)} companies whose privacy policies and "
-            "terms of service inplain.ai watches."
+            "terms inplain.ai checks every day."
         ),
         nav="companies",
         site=site,
@@ -660,25 +1132,17 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
     )
     for change in changes:
         description = (
-            f"{change['headline']} on {change['date']}: "
-            f"{change['passages']} changed, "
-            "with citations and a link to the source."
+            change["overview"] or f"What changed in the {change['name']} on {change['date_long']}."
         )
         write_page(
             f"changes/{change['id']}/index.html",
             "change.html",
-            title=(
-                f"{change['company_name']} {change['doc_title']} — "
-                f"change of {change['date']} · inplain.ai"
-            ),
+            title=f"{change['headline']} ({change['date_long']}) | inplain.ai",
             nav="changes",
             description=description,
             share={
                 "type": "article",
-                "title": f"{change['headline']} ({change['date']})",
-                # The first Claim is what a share card should say; a
-                # summary-less record falls back to the plain facts.
-                "description": change["first_claim"] or description,
+                "title": change["headline"],
                 "published_time": change["detected_at"],
             },
             site=site,
@@ -688,10 +1152,9 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
         write_page(
             f"companies/{company['slug']}/index.html",
             "company.html",
-            title=f"{company['name']} — tracked policies · inplain.ai",
+            title=f"{company['name']} policy changes | inplain.ai",
             description=(
-                f"How {company['name']}'s watched policy documents have "
-                f"changed: {company['summary']}"
+                f"What changed in {company['name']}'s privacy policy and terms."
             ),
             nav="companies",
             company_feed={
@@ -700,12 +1163,14 @@ def _render(*, catalog_path: Path, changes_dir: Path, out_dir: Path) -> BuildRep
             },
             site=site,
             company=company,
-            items=items_by_company[company["slug"]],
+            items=[c for c in items_by_company[company["slug"]] if not c["minor"]],
+            smaller=[c for c in items_by_company[company["slug"]] if c["minor"]],
         )
 
-    # The feeds are part of the site build (AC-8): same publish filter,
-    # same output tree, so pages and feeds can never disagree.
-    report.feeds = len(feeds.write_feeds(records=published, companies=companies, out_dir=out_dir))
+    # The feeds are part of the site build (AC-8): the changes the lists show,
+    # in the same output tree, so pages and feeds can never disagree.
+    listed = [record for record in published if not says_nothing_new(record)]
+    report.feeds = len(feeds.write_feeds(records=listed, companies=companies, out_dir=out_dir))
     return report
 
 

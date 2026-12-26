@@ -23,10 +23,11 @@
 <meta property="article:published_time" content="{{ page.share.published_time }}">
 {%- endif %}
 <meta name="twitter:card" content="summary">
-<link rel="preload" href="/static/fonts/Literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/PublicSans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/tokens.css">
 <link rel="stylesheet" href="/static/site.css">
-<link rel="alternate" type="application/atom+xml" title="inplain.ai — material policy changes" href="/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="inplain.ai: every change" href="/feed.xml">
 {%- if page.company_feed %}
 <link rel="alternate" type="application/atom+xml" title="{{ page.company_feed.title }}" href="{{ page.company_feed.href }}">
 {%- endif %}
@@ -35,11 +36,10 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
 <div class="wrap">
-<a class="brand" href="/">inplain.ai</a>
+<a class="brand" href="/">in<span>plain</span>.ai</a>
 <nav class="site-nav" aria-label="Site">
 <a href="/changes/"{% if page.is_changes_index %} aria-current="page"{% elif page.nav == "changes" %} aria-current="true"{% endif %}>Changes</a>
 <a href="/companies/"{% if page.is_companies_index %} aria-current="page"{% elif page.nav == "companies" %} aria-current="true"{% endif %}>Companies</a>
-<a href="/feed.xml" type="application/atom+xml">Feed</a>
 </nav>
 </div>
 </header>
@@ -49,14 +49,11 @@
 </div>
 </main>
 <footer class="site-foot">
-<div class="wrap">
-<p>inplain.ai — what changed, why it matters, and the evidence.</p>
-{%- if site.latest %}
-<p>{{ site.published }} change record{{ "s" if site.published != 1 else "" }} · latest {{ site.latest }}</p>
-{%- else %}
-<p>Watching {{ site.documents }} documents from {{ site.catalog_companies }} companies.</p>
-{%- endif %}
-</div>
+<nav class="wrap" aria-label="More">
+<a href="/about/"{% if page.is_about %} aria-current="page"{% endif %}>About</a>
+<a href="/feed.xml" type="application/atom+xml">RSS</a>
+<a href="{{ site.repo_url }}" rel="external">GitHub</a>
+</nav>
 </footer>
 </body>
 </html>

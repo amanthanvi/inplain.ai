@@ -225,6 +225,39 @@
   "schema_version": 1,
   "source_url": "https://www.atlassian.com/legal/privacy-policy",
   "summary": {
+    "brief": {
+      "generated_at": "2026-12-25T03:55:00Z",
+      "headline": "Atlassian's privacy policy did not change; two tables loaded again",
+      "important": false,
+      "model": "claude-fable-5-2",
+      "overview": "Tables that came through blank in our last copy show their contents again. The page is identical to the copy from October 22.",
+      "points": [
+        {
+          "line": "Europe and UK table again shows uses such as AI training, marketing and support",
+          "new": false
+        },
+        {
+          "line": "It again shows which uses rely on a contract, your consent or a legal duty",
+          "new": false
+        },
+        {
+          "line": "The US table again shows why data is collected and which companies receive it",
+          "new": false
+        },
+        {
+          "line": "Login details and de-identified content are still marked as not sold or shared",
+          "new": false
+        },
+        {
+          "line": "Event sponsors are still listed as getting online activity, images and audio",
+          "new": false
+        },
+        {
+          "line": "The page again points to its former staff, careers and survey privacy notices",
+          "new": false
+        }
+      ]
+    },
     "bullets": [
       {
         "citations": [
