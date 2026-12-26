@@ -285,12 +285,18 @@ def select_hunks(
     the budget — a summary of the first hunk beats no summary at all, and
     coverage says so.
     """
+    if len(hunks) <= 1:
+        return list(hunks)
+    # With indent=2, joining two one-item lists replaces the closing
+    # newline + bracket and opening bracket + newline with ",\n".
+    # Count each hunk once instead of serializing every growing prefix.
+    size = 2
     selected: list[dict[str, Any]] = []
     for hunk in hunks:
-        candidate = [*selected, hunk]
-        if selected and len(dumps_hunks(candidate)) > budget:
+        size += len(dumps_hunks([hunk])) - 2
+        if selected and size > budget:
             break
-        selected = candidate
+        selected.append(hunk)
     return selected
 
 
@@ -589,8 +595,9 @@ class Summarizer:
     # -- reuse -------------------------------------------------------------
 
     def _prompt_key(self, record: dict[str, Any]) -> str:
-        """All the model would be told about this record, nonce aside."""
-        return build_prompt(record, select_hunks(record["hunks"]), nonce="key")
+        """Index the full prompt, nonce aside, without retaining its text."""
+        prompt = build_prompt(record, select_hunks(record["hunks"]), nonce="key")
+        return hashlib.sha256(prompt.encode("utf-8", "surrogatepass")).hexdigest()
 
     def published(self) -> dict[str, dict[str, Any]]:
         """Every published summary, by the prompt it answers; newest wins."""

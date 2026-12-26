@@ -364,6 +364,14 @@ class TestSelectHunks:
         sent = select_hunks(hunks, budget=100)
         assert [h["id"] for h in sent] == ["h1"]
 
+    def test_prefix_lengths_match_the_rendered_json_at_every_boundary(self):
+        lines = ["one", 'a "quote"', "two\nlines", "café", "🎈"]
+        hunks = [self._hunk(i, line) for i, line in enumerate(lines, 1)]
+        for n in range(2, len(hunks) + 1):
+            exact = len(summarize.dumps_hunks(hunks[:n]))
+            assert select_hunks(hunks, budget=exact) == hunks[:n]
+            assert select_hunks(hunks, budget=exact - 1) == hunks[: n - 1]
+
     def test_partial_payload_tells_the_model_what_it_is_missing(self):
         record = make_record(hunks=[dict(HUNK, id=f"h{i}") for i in (1, 2, 3)])
         prompt = build_prompt(record, record["hunks"][:1], nonce="x")
