@@ -9,6 +9,7 @@ conditional GET) runs for real against them.
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -174,11 +175,10 @@ CATALOG = [
 ]
 
 
-@pytest.fixture
-def repo(tmp_path: Path) -> Path:
-    """A real git repository, because git is the datastore under test."""
-    root = tmp_path / "repo"
-    root.mkdir()
+@pytest.fixture(scope="session")
+def _seed_repo(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Create the catalog commit once. Only copies are ever changed."""
+    root = tmp_path_factory.mktemp("seed")
     git(root, "init", "-b", "main")
     git(root, "config", "user.email", "crawler@inplain.test")
     git(root, "config", "user.name", "inplain test")
@@ -189,6 +189,12 @@ def repo(tmp_path: Path) -> Path:
     git(root, "add", "catalog.json")
     git(root, "commit", "-m", "seed catalog")
     return root
+
+
+@pytest.fixture
+def repo(tmp_path: Path, _seed_repo: Path) -> Path:
+    """Each test owns a real worktree, index, config and object database."""
+    return shutil.copytree(_seed_repo, tmp_path / "repo", symlinks=True)
 
 
 def commit_count(root: Path) -> int:
