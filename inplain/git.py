@@ -82,14 +82,14 @@ class Git:
 
     def document_commits(
         self, docs_relpath: str
-    ) -> list[tuple[str, str, str, list[tuple[str, str, str]]]]:
-        """(sha, author_date_iso, message, [(path, old_blob, new_blob)]) for
-        every commit that touched ``docs_relpath``, oldest first. A deleted
-        file is not listed: it has no Snapshot to read."""
+    ) -> list[tuple[str, str, str, str, list[tuple[str, str, str]]]]:
+        """(sha, first_parent, author_date_iso, message, files), oldest first.
+        Each file is (path, old_blob, new_blob). Additions have an all-zero
+        old blob. Deleted paths have no Snapshot to read and are omitted."""
         out = self._run(
             "log",
             "--reverse",
-            "--format=%x1e%H%x1f%aI%x1f%B%x1f",
+            "--format=%x1e%H%x1f%P%x1f%aI%x1f%B%x1f",
             "--raw",
             "--no-abbrev",
             "--no-renames",
@@ -101,30 +101,16 @@ class Git:
         for chunk in out.split("\x1e"):
             if not chunk.strip():
                 continue
-            sha, author_date, message, raw = chunk.split("\x1f", 3)
+            sha, parents, author_date, message, raw = chunk.split("\x1f", 4)
             files = []
             for line in raw.split("\n"):
                 if line.startswith(":"):
                     fields, path = line.split("\t", 1)
                     _, _, old_blob, new_blob, _ = fields.split()
                     files.append((path, old_blob, new_blob))
-            commits.append((sha.strip(), author_date.strip(), message, files))
+            first_parent = parents.partition(" ")[0]
+            commits.append((sha.strip(), first_parent, author_date.strip(), message, files))
         return commits
-
-    def parent_sha(self, sha: str) -> str | None:
-        """The first parent's full sha, or None for a root commit."""
-        try:
-            out = self._run("rev-parse", "--verify", "--quiet", f"{sha}^")
-        except GitError:
-            return None
-        return out.decode("ascii", "replace").strip() or None
-
-    def path_exists_at(self, sha: str, relpath: str) -> bool:
-        try:
-            self._run("cat-file", "-e", f"{sha}:{relpath}")
-            return True
-        except GitError:
-            return False
 
     def blob_text(self, sha: str, relpath: str) -> str:
         return self._run("show", f"{sha}:{relpath}").decode("utf-8", "replace")
