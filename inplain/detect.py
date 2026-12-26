@@ -351,6 +351,7 @@ class Detector:
     def detect_one(
         self,
         sha: str,
+        parent_sha: str,
         author_date_iso: str,
         message: str,
         relpath: str,
@@ -358,18 +359,7 @@ class Detector:
         doc: str,
         returned: bool,
     ) -> ChangeRecord | None:
-        """The change record for one (commit, document), or None for a first
-        snapshot / no-op. Raises GitError when git itself fails."""
-        parent_sha = self.git.parent_sha(sha)
-        if parent_sha is None or not self.git.path_exists_at(parent_sha, relpath):
-            log.info(
-                "track-start %s/%s at %s — first snapshot, not a change; "
-                "no record is produced",
-                company,
-                doc,
-                sha[:7],
-            )
-            return None
+        """Compare an existing document with its parent, returning None for a no-op."""
         old_lines = self.git.blob_text(parent_sha, relpath).splitlines()
         new_lines = self.git.blob_text(sha, relpath).splitlines()
         if old_lines == new_lines:
@@ -394,7 +384,7 @@ class Detector:
     def run(self) -> DetectReport:
         report = DetectReport()
         replaced_at: dict[tuple[str, str], datetime] = {}  # by (path, blob)
-        for sha, author_date, message, files in self.git.document_commits("documents"):
+        for sha, parent, author_date, message, files in self.git.document_commits("documents"):
             made_at = datetime.fromisoformat(author_date)
             for relpath, old_blob, new_blob in files:
                 match = _DOCUMENT_FILE.match(relpath)
@@ -412,8 +402,18 @@ class Detector:
                     # The ledger: this commit's change is already recorded.
                     report.skipped += 1
                     continue
+                if not old_blob.strip("0"):  # added, including after a deletion
+                    log.info(
+                        "track-start %s/%s at %s — first snapshot, not a change; "
+                        "no record is produced",
+                        company,
+                        doc,
+                        sha[:7],
+                    )
+                    report.skipped += 1
+                    continue
                 record = self.detect_one(
-                    sha, author_date, message, relpath, company, doc, returned
+                    sha, parent, author_date, message, relpath, company, doc, returned
                 )
                 if record is None:
                     report.skipped += 1

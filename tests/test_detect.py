@@ -421,14 +421,24 @@ def test_sentence_insert_into_large_document_is_material(repo):
     assert hunk["removed"] == []
 
 
-def test_rerun_is_idempotent(repo):
+def test_rerun_is_idempotent(repo, monkeypatch):
     commit_doc(repo, BASE_LINES)
     sha = commit_doc(repo, BASE_LINES[:4] + [SELL_SENTENCE] + BASE_LINES[4:])
     first = Detector(repo).run()
     assert first.created == 1
     path = repo / "changes" / f"example-privacy-{sha[:7]}.json"
     before = path.read_bytes()
-    second = Detector(repo).run()
+    detector = Detector(repo)
+    calls = []
+    run = detector.git._run
+
+    def counted(*args):
+        calls.append(args[0])
+        return run(*args)
+
+    monkeypatch.setattr(detector.git, "_run", counted)
+    second = detector.run()
+    assert calls == ["log"]  # no per-document probes for first snapshots
     assert (second.created, second.suppressed) == (0, 0)
     assert second.skipped >= 2  # the first snapshot and the recorded change
     assert path.read_bytes() == before
@@ -436,6 +446,16 @@ def test_rerun_is_idempotent(repo):
     # A newer change is still recorded after an already recorded one.
     commit_doc(repo, BASE_LINES[:4])
     assert Detector(repo).run().created == 1
+
+
+def test_parent_is_the_immediate_commit_even_when_it_touched_no_documents(repo):
+    commit_doc(repo, BASE_LINES)
+    git(repo, "commit", "--allow-empty", "-m", "unrelated work")
+    parent = git(repo, "rev-parse", "HEAD").strip()
+    commit_doc(repo, BASE_LINES + [SELL_SENTENCE])
+    assert Detector(repo).run().created == 1
+    (path,) = records_in(repo)
+    assert schema.load_record(path)["parent_commit"] == parent
 
 
 def test_identity_falls_back_to_catalog_for_manual_commits(repo):
