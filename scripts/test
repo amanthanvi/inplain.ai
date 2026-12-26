@@ -1,0 +1,10 @@
+#!/bin/sh
+# Keep a custom Git on PATH. Only bypass Apple's launcher when the helper
+# directory contains the very same Git executable selected by Xcode.
+if [ "$(uname -s)" = Darwin ] && [ "$(command -v git)" = /usr/bin/git ] &&
+    [ -z "${GIT_EXEC_PATH+x}" ] && git_dir=$(git --exec-path) &&
+    [ "$git_dir/git" -ef "$(xcrun --find git)" ]; then
+    export PATH="$git_dir:$PATH"
+fi
+
+exec python -m pytest "$@"
