@@ -5,19 +5,19 @@
     },
     "https://aws.amazon.com/agreement/": {
       "content_sha256": "e3151e29cebf8d481e959fc6f2e5581316c4f8851a3cc20f8340bcb514527e66",
-      "last_modified": "Thu, 17 Dec 2026 03:38:41 GMT"
+      "last_modified": "Thu, 17 Dec 2026 03:38:40 GMT"
     },
     "https://aws.amazon.com/privacy/": {
       "content_sha256": "22d2caef2574399b5f29e7432b9c6c2d81b07a429d475032204a566308b62d75",
-      "last_modified": "Thu, 17 Dec 2026 03:33:47 GMT"
+      "last_modified": "Thu, 17 Dec 2026 03:33:46 GMT"
     },
     "https://discord.com/privacy": {
       "content_sha256": "dc717f25bf403eb64cc0fcd86f07a810f1822b2ebad43be5568359b2e7b9aba4",
-      "last_modified": "Mon, 21 Dec 2026 19:56:00 GMT"
+      "last_modified": "Mon, 21 Dec 2026 19:47:02 GMT"
     },
     "https://discord.com/terms": {
       "content_sha256": "032123ec7f16851105609ce53ea2b857f262481922b100415553873311e1106b",
-      "last_modified": "Mon, 21 Dec 2026 19:55:59 GMT"
+      "last_modified": "Mon, 21 Dec 2026 19:46:50 GMT"
     },
     "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service": {
       "content_sha256": "000c7a84064e426e18005aea4884b8fd27f941f36279169ed1b23daffa099176"
@@ -41,11 +41,11 @@
     },
     "https://foundation.wikimedia.org/wiki/Policy:Privacy_policy": {
       "content_sha256": "e2a6b5ffaa9dd78e6592df77c43ecdbd80b532c1b4817eb888cd95f468e1c27c",
-      "last_modified": "Fri, 25 Dec 2026 03:01:17 GMT"
+      "last_modified": "Sat, 26 Dec 2026 03:25:20 GMT"
     },
     "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use": {
       "content_sha256": "83d332d7698c7c934d5ecb2cd5e41aa94fc698e2286e5c984d11ba43cfd4e9b3",
-      "last_modified": "Fri, 25 Dec 2026 03:45:02 GMT"
+      "last_modified": "Sat, 26 Dec 2026 02:33:15 GMT"
     },
     "https://help.netflix.com/legal/privacy": {
       "content_sha256": "52aa3bcde4f9fff3ec5ed75c20fa2be966fd88ec71f326e8313cc44c1fd36f54"
@@ -61,19 +61,22 @@
     },
     "https://proton.me/legal/privacy": {
       "content_sha256": "92a713d58b60514d35b49432877de7e1d097af21b167032aee12c54f6e08716e",
-      "etag": "\"79dc-66361ef4d57c8\"",
-      "last_modified": "Thu, 24 Dec 2026 14:22:18 GMT"
+      "etag": "\"79d8-66371bf51b973\"",
+      "last_modified": "Fri, 25 Dec 2026 09:14:12 GMT"
     },
     "https://proton.me/legal/terms": {
       "content_sha256": "aa70994470e30aa0500ae4ea5684d17552ccb4cad1ea126748495df8fe40d3ad",
-      "etag": "\"9a6b-66361f0f14d73\"",
-      "last_modified": "Thu, 24 Dec 2026 14:22:45 GMT"
+      "etag": "\"9a6a-66371bf84bb41\"",
+      "last_modified": "Fri, 25 Dec 2026 09:14:15 GMT"
     },
     "https://slack.com/privacy-policy": {
       "content_sha256": "ed782509630316e10f47cf550969369cf61897b981e1cef7fd1d6e05ec43a6a2"
     },
     "https://slack.com/terms-of-service": {
       "content_sha256": "8d7c5df5616cf2df4b05ffe46d59763f43b33c1a5a47898a5866c8b55fd97916"
+    },
+    "https://slack.com/terms-of-service/user": {
+      "content_sha256": "895fbc31b0b4271fb5f25d229c1f4a2167866a71d5daf32ed25ca7781758d43f"
     },
     "https://stripe.com/legal/ssa": {
       "content_sha256": "823948ad9019b8a24b5ca8b8c8cf47cb5235dc53c92110ed1a398cab55fa71b4"
@@ -110,19 +113,19 @@
     },
     "https://www.coursera.org/about/privacy": {
       "content_sha256": "f590e29d3305b4d84a065a7d6ee4ce16b754ff9e75267ec3482dd2fc6a3df24a",
-      "etag": "W/\"8a3a4-Vp3Mtp40Rabzvt8ndN1tDi9+WhM\""
+      "etag": "W/\"8a3a0-efXugzIOf4Hf0W096D4pgOF9Ywc\""
     },
     "https://www.coursera.org/about/terms": {
       "content_sha256": "bc451ea98a5430cbbb7d354a60d3ac5bd3598c8944c539bb3f3183c0b0886af9",
-      "etag": "W/\"6d592-37xmoYH5YacLgBY3f2FCorxe83Q\""
+      "etag": "W/\"6d58e-HG/Pv3xGmgSh6uWkA0X0Wmw2P/U\""
     },
     "https://www.digitalocean.com/legal/privacy-policy": {
       "content_sha256": "8ad9dfea6ca8b25c92a959376fdc421f7946615205f2915182425800d4b95279",
-      "etag": "W/\"7er7jn0e0t5bio\""
+      "etag": "W/\"17o8mvabhor5bfu\""
     },
     "https://www.digitalocean.com/legal/terms-of-service-agreement": {
       "content_sha256": "242328760244deac4fe9a42fbcb265c24a8d899faf26f16ed2d02d881b538252",
-      "etag": "W/\"126431ykivl6xsr\""
+      "etag": "W/\"y8xjqdlrcw6xsr\""
     },
     "https://www.dropbox.com/privacy": {
       "content_sha256": "9d9569e24e58e16513a810700bebed2b8ceb001ed498803286acd88597a2c659"
@@ -147,11 +150,11 @@
     },
     "https://www.paypal.com/us/legalhub/paypal/useragreement-full": {
       "content_sha256": "9566c248194545bd901cec726be43fc827efc9d66df8a51d86e3957a6f80996e",
-      "etag": "W/\"25851f-oh9e7oHV6AbzSrfoshzJm8ePEGQ\""
+      "etag": "W/\"25851f-Ba2TV+jJEQUmDMJEO8aj6CD37mE\""
     },
     "https://www.paypal.com/us/legalhub/privacy-full": {
       "content_sha256": "787b57254b174a2eb567fc6ea7f1ea9aaaaebf22b680c00aeaa6362628fe6e6b",
-      "etag": "W/\"1aca2e-IH3FX2xS4IUH+sdVoaep9SyT/TI\""
+      "etag": "W/\"1aca2e-fAmQulvDxfs4nxmGqlVsaludzvU\""
     },
     "https://www.redditinc.com/policies/user-agreement": {
       "content_sha256": "800534f7386cb32ca2d7380da6361f56aaed25ee4470348257fb7e1bb461290b",
@@ -163,29 +166,29 @@
     },
     "https://www.shopify.com/legal/privacy": {
       "content_sha256": "c8162b2c55996747c359d4e87419ec758c9bbfac784eae66cc5d7e80d6133a34",
-      "last_modified": "Thu, 24 Dec 2026 13:44:37 GMT"
+      "last_modified": "Fri, 25 Dec 2026 11:30:23 GMT"
     },
     "https://www.shopify.com/legal/terms": {
       "content_sha256": "0d156e79b179fa43e4bf228bcef54734295f333f16c73b9f03ca8bb3d8a1e26d",
-      "last_modified": "Thu, 24 Dec 2026 08:14:06 GMT"
+      "last_modified": "Fri, 25 Dec 2026 23:27:25 GMT"
     },
     "https://www.spotify.com/us/legal/end-user-agreement/": {
       "content_sha256": "555d772e9da0dee9c45a37def90c93aef5b0bf5417e8a8c7769c54e04de3ee6b",
-      "etag": "\"pcnk29hyvm41kh\""
+      "etag": "\"eyuru38cir41kh\""
     },
     "https://www.spotify.com/us/legal/privacy-policy/": {
       "content_sha256": "dfd8e48cac72ff05cc3d8f611d552b4d83bbed0d93a282f8f4980a92ab41ebe9",
-      "etag": "\"o5cjwpi6u046hy\""
+      "etag": "\"pun9kicsk146hy\""
     },
     "https://www.twitch.tv/p/en/legal/privacy-notice/": {
       "content_sha256": "e303134f74f6a2c64cd3df158b175ecc616f82901d96ad37cee40d3705e5e3b1",
       "etag": "\"106548df0fc479a33c7e55c433839b17\"",
-      "last_modified": "Fri, 25 Dec 2026 00:12:19 GMT"
+      "last_modified": "Sat, 26 Dec 2026 00:11:47 GMT"
     },
     "https://www.twitch.tv/p/en/legal/terms-of-service/": {
       "content_sha256": "2692038807d588317df617332d91363d056f09cfa6ec88612efc27fcd799f327",
       "etag": "\"443e44b01bc477264ce6b2f230ecb55e\"",
-      "last_modified": "Fri, 25 Dec 2026 00:12:20 GMT"
+      "last_modified": "Sat, 26 Dec 2026 00:11:48 GMT"
     }
   },
   "version": 1
